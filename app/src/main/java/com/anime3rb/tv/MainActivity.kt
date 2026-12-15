@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.webkit.CookieManager as WebCookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -58,6 +59,14 @@ import java.util.Locale
  * runs in a Media3 ExoPlayer PlayerView on top of it; if ExoPlayer cannot play
  * the URL the page falls back to its own <video>, then to the site's player.
  *
+ * A second, hidden WebView (`origin`) sits loaded at https://anime3rb.com/ and
+ * is the app's fetch tunnel: the page asks it for every site page through the
+ * AndroidPlayer bridge, the fetch runs from inside the site's own page, and
+ * the answer comes back through the A3Origin bridge (see js/origin.js). That
+ * is what passes Cloudflare's challenge, which no header on an app request
+ * does - on 15 Dec 2026 the phone's IP was refused on every route, search
+ * first and then the home page. The old native fetch stays as the fallback.
+ *
  * D-pad and media keys are turned into the page's own key codes, so a remote on
  * an Android TV box and a game pad drive the same navigation. A phone has no
  * D-pad, so js/touch.js turns a finger into the same activation the Enter key
@@ -67,6 +76,17 @@ class MainActivity : Activity() {
 
     private lateinit var root: FrameLayout
     private lateinit var web: WebView
+
+    /* The hidden WebView at the site's own address. Every page fetch travels
+     * through it, because only a browser engine running the site's own
+     * JavaScript passes the challenge the site serves to app traffic. */
+    private lateinit var origin: WebView
+    @Volatile private var originReady = false
+    @Volatile private var originFailed = false
+    @Volatile private var originLoaded = false
+    private var originProbeTries = 0
+    private var originReloads = 0
+    private val originTimeout = Runnable { originGiveUp() }
     private lateinit var playerView: PlayerView
     private lateinit var debugLine: TextView
     private var exo: ExoPlayer? = null
@@ -83,6 +103,20 @@ class MainActivity : Activity() {
     companion object {
         private const val START_URL = "file:///android_asset/index.html"
         private const val BRIDGE = "AndroidPlayer"
+
+        /* The hidden WebView and the interface it answers through. */
+        private const val ORIGIN_JS = "A3Origin"
+        private const val SITE_URL = "https://anime3rb.com/"
+        private const val ORIGIN_MAX_RELOADS = 3
+        private const val ORIGIN_PAGE_TIMEOUT_MS = 15000L
+        private const val ORIGIN_PROBE_DELAY_MS = 2500L
+
+        /* The hosts a media request needs the site's cookies for: the site
+         * itself and the video host its player page lives on. */
+        private val MEDIA_COOKIE_URLS = listOf(
+            "https://anime3rb.com/",
+            "https://video.vid3rb.com/"
+        )
 
         /* The site serves a challenge to obvious app traffic; it answers this
          * desktop Chrome user agent the way it answers a browser. */
@@ -107,6 +141,7 @@ class MainActivity : Activity() {
         ensurePlayer()
         immersive()
         web.loadUrl(START_URL)
+        loadOrigin()
     }
 
     @Suppress("SetJavaScriptEnabled", "DEPRECATION")
@@ -143,6 +178,49 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
+        )
+
+        /* The bridge: 1x1 px in the corner, never focused, never touched. It
+         * is a real page at the site's own address, so it holds the site's
+         * cookies and passes what a browser passes. It draws one pixel of
+         * black under the debug line; nothing else shows. */
+        origin = WebView(this)
+        origin.setBackgroundColor(Color.BLACK)
+        origin.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            cacheMode = WebSettings.LOAD_DEFAULT
+            userAgentString = UA_DESKTOP
+            mediaPlaybackRequiresUserGesture = false
+            javaScriptCanOpenWindowsAutomatically = true
+            setSupportMultipleWindows(false)
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+        }
+        origin.isFocusable = false
+        origin.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        origin.setOnTouchListener { _, _ -> true }
+        try {
+            WebCookieManager.getInstance().setAcceptCookie(true)
+            WebCookieManager.getInstance().setAcceptThirdPartyCookies(origin, true)
+        } catch (e: Exception) {
+            // an old WebView with no per-view cookie switch
+        }
+        origin.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                originLoaded = true
+                originProbeTries = 1
+                if (!originReady && !originFailed) probeOrigin()
+            }
+        }
+        origin.webChromeClient = WebChromeClient()
+        origin.addJavascriptInterface(OriginBridge(), ORIGIN_JS)
+        root.addView(
+            origin,
+            FrameLayout.LayoutParams(1, 1, Gravity.BOTTOM or Gravity.END)
         )
 
         playerView = PlayerView(this)
@@ -253,6 +331,57 @@ class MainActivity : Activity() {
             runOnUiThread { finish() }
         }
 
+        /* ---------- the bridge, for js/origin.js ---------- */
+
+        /** loading | ready | failed, as the hidden WebView stands right now. */
+        @JavascriptInterface
+        fun originState(): String {
+            return when {
+                originReady -> "ready"
+                originFailed -> "failed"
+                else -> "loading"
+            }
+        }
+
+        /**
+         * One page, asked for from inside the site's own page: the answer
+         * arrives at window.Origin.onFetch(id, status, body). "reject" means
+         * this shell will not take it (not http, not the site's host, or the
+         * bridge is not up), and the page falls back to the native fetch.
+         */
+        @JavascriptInterface
+        fun originFetch(url: String?, id: String?): String {
+            val tag = id ?: return "reject"
+            if (url.isNullOrBlank() || !url.startsWith("http")) return "reject"
+            if (!originAllowed(url)) return "reject"
+            if (!originReady) return "reject"
+            runOnUiThread { evalOriginFetch(url, tag) }
+            return "ok"
+        }
+
+        /** Reload the bridge once, after a fetch came back refused. */
+        @JavascriptInterface
+        fun originReload(): String {
+            if (originReloads >= ORIGIN_MAX_RELOADS) return "reject"
+            originReloads += 1
+            originReady = false
+            originFailed = false
+            originLoaded = false
+            originProbeTries = 0
+            pushOriginState("loading")
+            runOnUiThread {
+                origin.removeCallbacks(originTimeout)
+                origin.postDelayed({
+                    try {
+                        origin.reload()
+                    } catch (e: Exception) {
+                        originGiveUp()
+                    }
+                }, 300L)
+            }
+            return "ok"
+        }
+
         /**
          * One page of the site, fetched by the shell instead of by the page's
          * XHR. An XHR from a page loaded out of the APK cannot set a Referer
@@ -355,6 +484,140 @@ class MainActivity : Activity() {
             } catch (e: Exception) {
                 "fail"
             }
+        }
+    }
+
+    /* ---------- the hidden WebView's own interface ---------- */
+
+    /** What the bridge WebView answers with: its probe, and one fetched page. */
+    private inner class OriginBridge {
+
+        @JavascriptInterface
+        fun onProbe(status: Int) {
+            runOnUiThread { originProbeAnswer(status) }
+        }
+
+        /** fetch(url) answered: the status and the whole body, as text. */
+        @JavascriptInterface
+        fun onFetch(id: String?, status: Int, body: String?) {
+            val tag = id ?: return
+            var text = body ?: ""
+            if (text.length > MAX_PAGE_CHARS) text = text.substring(0, MAX_PAGE_CHARS)
+            jsOriginFetch(tag, status, text)
+        }
+    }
+
+    /* ---------- the hidden WebView's life ---------- */
+
+    private fun loadOrigin() {
+        originLoaded = false
+        originProbeTries = 0
+        try {
+            origin.loadUrl(SITE_URL)
+        } catch (e: Exception) {
+            originGiveUp()
+            return
+        }
+        origin.removeCallbacks(originTimeout)
+        origin.postDelayed(originTimeout, ORIGIN_PAGE_TIMEOUT_MS)
+    }
+
+    /**
+     * Has the bridge a real page? The probe is the answer: a fetch from the
+     * site's own document, with the site's cookies, that the site answers 200.
+     * A wall or no answer gets three tries (the challenge's own JavaScript may
+     * still be running), then one reload of the bridge, then the bridge is
+     * declared dead and every fetch goes the native way.
+     */
+    private fun probeOrigin() {
+        if (originReady || originFailed) return
+        val script = "(function(){try{fetch(" + jsString(SITE_URL) + "," +
+            "{credentials:'include',cache:'no-store',headers:{" +
+            "'Accept':'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'," +
+            "'Accept-Language':'ar,en;q=0.8'}})" +
+            ".then(function(r){A3Origin.onProbe(r.status)})" +
+            ".catch(function(e){A3Origin.onProbe(0)});" +
+            "}catch(e){A3Origin.onProbe(-1)}})()"
+        try {
+            origin.evaluateJavascript(script, null)
+        } catch (e: Exception) {
+            originGiveUp()
+        }
+    }
+
+    private fun originProbeAnswer(status: Int) {
+        if (originReady || originFailed) return
+        if (status in 200..299) {
+            originReady = true
+            originFailed = false
+            origin.removeCallbacks(originTimeout)
+            pushOriginState("ready")
+            return
+        }
+        originProbeTries += 1
+        if (originProbeTries <= 3) {
+            origin.postDelayed({
+                if (!originReady && !originFailed) probeOrigin()
+            }, ORIGIN_PROBE_DELAY_MS)
+            return
+        }
+        if (originReloads < ORIGIN_MAX_RELOADS) {
+            originReloads += 1
+            originReady = false
+            originProbeTries = 0
+            originLoaded = false
+            pushOriginState("loading")
+            origin.postDelayed({
+                try {
+                    origin.reload()
+                } catch (e: Exception) {
+                    originGiveUp()
+                }
+            }, 500L)
+            return
+        }
+        originGiveUp()
+    }
+
+    private fun originGiveUp() {
+        if (originReady || originFailed) return
+        originFailed = true
+        pushOriginState("failed")
+    }
+
+    private fun pushOriginState(state: String) {
+        js("window.Origin && window.Origin.onState(" + jsString(state) + ")")
+    }
+
+    private fun jsOriginFetch(id: String, status: Int, body: String) {
+        js("window.Origin && window.Origin.onFetch(" + jsString(id) + "," + status + "," +
+            jsString(body) + ")")
+    }
+
+    /** The site's own host only: any other host would be answered by CORS. */
+    private fun originAllowed(url: String): Boolean {
+        return try {
+            val host = Uri.parse(url).host?.lowercase(Locale.ROOT) ?: return false
+            host == "anime3rb.com" || host == "www.anime3rb.com"
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** One page, fetched by the bridge: fetch() from the site's own document. */
+    private fun evalOriginFetch(url: String, id: String) {
+        val script = "(function(){try{" +
+            "fetch(" + jsString(url) + ",{credentials:'include',cache:'no-store',headers:{" +
+            "'Accept':'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'," +
+            "'Accept-Language':'ar,en;q=0.8'}})" +
+            ".then(function(r){return r.text().then(function(b){A3Origin.onFetch(" +
+            jsString(id) + ",r.status,b)})})" +
+            ".catch(function(e){A3Origin.onFetch(" + jsString(id) + ",0,'')});" +
+            "}catch(e){A3Origin.onFetch(" + jsString(id) + ",0,'')}})()"
+        try {
+            origin.evaluateJavascript(script, null)
+        } catch (e: Exception) {
+            jsOriginFetch(id, 0, "")
         }
     }
 
@@ -622,7 +885,7 @@ class MainActivity : Activity() {
 
         override fun open(dataSpec: DataSpec): Long {
             transferInitializing(dataSpec)
-            val length = inner.open(dataSpec)
+            val length = inner.open(withSiteCookies(dataSpec))
             val type = contentType()
             if (type.contains("text/") || type.contains("html") || type.contains("json") || type.contains("xml")) {
                 try {
@@ -634,6 +897,39 @@ class MainActivity : Activity() {
             }
             transferStarted(dataSpec)
             return length
+        }
+
+        /**
+         * A media URL whose token is tied to the session needs the session:
+         * the cookies the bridge WebView was given by the site (its clearance
+         * cookie included) go on the request, unless ExoPlayer already set a
+         * Cookie header of its own.
+         */
+        private fun withSiteCookies(spec: DataSpec): DataSpec {
+            val jar = try {
+                WebCookieManager.getInstance()
+            } catch (e: Exception) {
+                null
+            } ?: return spec
+            val parts = StringBuilder()
+            for (url in MEDIA_COOKIE_URLS) {
+                val cookie = try {
+                    jar.getCookie(url)
+                } catch (e: Exception) {
+                    null
+                }
+                if (!cookie.isNullOrBlank()) {
+                    if (parts.isNotEmpty()) parts.append("; ")
+                    parts.append(cookie)
+                }
+            }
+            if (parts.isEmpty()) return spec
+            val headers = HashMap(spec.httpRequestHeaders)
+            for (name in headers.keys) {
+                if (name.equals("Cookie", true)) return spec
+            }
+            headers["Cookie"] = parts.toString()
+            return spec.buildUpon().setHttpRequestHeaders(headers).build()
         }
 
         private fun contentType(): String {
@@ -855,6 +1151,16 @@ class MainActivity : Activity() {
             // already gone
         }
         exo = null
+        try {
+            origin.removeCallbacks(originTimeout)
+        } catch (e: Exception) {
+            // never armed
+        }
+        try {
+            origin.destroy()
+        } catch (e: Exception) {
+            // already gone
+        }
         try {
             web.destroy()
         } catch (e: Exception) {
