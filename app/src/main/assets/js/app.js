@@ -11,6 +11,7 @@
     'use strict';
 
     var P = global.Parse;
+    var S = global.Season || {};
     var Net = global.Net;
     var Player = global.Player;
 
@@ -30,11 +31,15 @@
     var state = {
         screen: 'home',
         home: { sections: [], loaded: false },
-        series: { slug: '', title: '', episodes: [], from: 'home' },
+        series: { slug: '', title: '', episodes: [], seasons: [], seasonIndex: 0, from: 'home' },
         search: { query: '', items: [] },
         player: { entry: null, title: '' },
         overlay: { open: false, retry: null }
     };
+
+    /* One fetch per season: switching back to a season he already looked at
+     * must not ask the site again. */
+    var seasonCache = {};
 
     var focus = { rows: [], r: 0, c: 0, el: null };
     var closing = {};   /* ignores the second back key some remotes send */
@@ -72,6 +77,12 @@
         if (!els.homeStatus) { return; }
         els.homeStatus.textContent = text || '';
         els.homeStatus.className = isError ? 'status err' : 'status';
+    }
+
+    function setSeriesStatus(text, isError) {
+        if (!els.seriesStatus) { return; }
+        els.seriesStatus.textContent = text || '';
+        els.seriesStatus.className = isError ? 'status err' : 'status';
     }
 
     /* ---------- focus ---------- */
@@ -162,6 +173,7 @@
         if (!payload) { return; }
         if (payload.kind === 'episode') { return openEpisode(payload); }
         if (payload.kind === 'series') { return openSeries(payload); }
+        if (payload.kind === 'season') { return selectSeason(payload.index); }
     }
 
     /* ---------- overlay ---------- */
@@ -390,51 +402,179 @@
     /* ---------- series ---------- */
 
     function openSeries(payload) {
-        state.series = { slug: payload.slug, title: payload.title || payload.slug, episodes: [], from: state.screen };
+        seasonCache = {};
+        state.series = {
+            slug: payload.slug,
+            title: payload.title || payload.slug,
+            episodes: [],
+            seasons: [],
+            seasonIndex: 0,
+            from: state.screen
+        };
         showScreen('series');
         els.seriesTitle.textContent = state.series.title;
+        renderSeasons();
         renderSeries([]);
+        setSeriesStatus('جاري تحميل الحلقات…');
         showOverlay('جاري تحميل الحلقات…', null);
+        loadSeason(payload.slug, payload.title || '', true);
+    }
 
-        var seriesUrl = Net.absolute('/titles/' + payload.slug);
+    /* A season is its own /titles/<slug> page: this loads one of them, and
+     * with it the family's season list the first time round. */
+    function loadSeason(slug, titleGuess, isFirst, keepChip) {
+        if (seasonCache[slug]) {
+            var hit = seasonCache[slug];
+            return seasonReady(hit.episodes, hit.seasons, slug, hit.index, hit.name, keepChip);
+        }
 
-        Net.get(seriesUrl, function (err, html) {
-            if (!err) {
-                var name = P.parseH1(html);
-                if (name) { els.seriesTitle.textContent = name; state.series.title = name; }
-                var eps = P.parseEpisodes(html, payload.slug);
-                /* a /titles page whose episode links use another slug still
-                 * belongs to one series: take them all rather than show none */
-                if (!eps.length) { eps = P.parseEpisodes(html, ''); }
-                if (eps.length) { return seriesReady(eps); }
+        Net.get(Net.absolute('/titles/' + slug), function (err, html) {
+            if (err) {
+                if (isFirst) { return seriesFallback(slug, err); }
+                hideOverlay();
+                setSeriesStatus(err.message, true);
+                dbg('season ' + slug + ': ' + err.kind, true);
+                return;
             }
-            /* the series page can sit behind a challenge while the episode
-             * page of the same series does not: try its first episode */
-            Net.get(Net.absolute('/episode/' + payload.slug + '/1'), function (err2, html2) {
-                if (err2) {
-                    showOverlay(err2.message, function () { openSeries(payload); });
-                    dbg('series: ' + err2.kind, true);
-                    return;
+            var name = P.parseH1(html) || titleGuess || slug;
+            var seasons = S.parseSeasons ? (S.parseSeasons(html, slug, name) || []) : [];
+            var index = 0;
+            for (var i = 0; i < seasons.length; i++) {
+                if (seasons[i].current || seasons[i].slug === slug) { index = i; }
+            }
+            collectEpisodes(html, slug, 1, function (episodes) {
+                if (!episodes.length && isFirst) {
+                    return seriesFallback(slug, { kind: 'empty', message: 'ما لقيناش الحلقات فهاد الصفحة' });
                 }
-                var eps2 = P.parseEpisodes(html2, payload.slug);
-                if (!eps2.length) { eps2 = P.parseEpisodes(html2, ''); }
-                if (!eps2.length) {
-                    showOverlay('ما لقيناش الحلقات فهاد الصفحة — جرب مرة أخرى', function () { openSeries(payload); });
-                    dbg('series: 0 episodes', true);
-                    return;
-                }
-                seriesReady(eps2);
+                seasonCache[slug] = { episodes: episodes, seasons: seasons, index: index, name: name };
+                seasonReady(episodes, seasons, slug, index, name, keepChip);
             });
         });
     }
 
-    function seriesReady(episodes) {
+    /* The episode list of one season, complete: a page that hides older
+     * episodes behind 'المزيد' is followed page by page, and the screen says
+     * how many are in hand while it grows. */
+    function collectEpisodes(html, slug, page, done) {
+        var out = [];
+        var seen = {};
+        var visited = {};
+
+        function merge(list) {
+            for (var i = 0; i < (list || []).length; i++) {
+                var ep = list[i];
+                if (!ep || seen[ep.num]) { continue; }
+                seen[ep.num] = true;
+                out.push(ep);
+            }
+            out.sort(function (a, b) { return a.num - b.num; });
+        }
+
+        function read(pageHtml, nextUrl) {
+            var list = P.parseEpisodes(pageHtml, slug);
+            if (!list.length) { list = P.parseEpisodes(pageHtml, ''); }
+            merge(list);
+
+            var next = nextUrl || (S.parseNextPage ? S.parseNextPage(pageHtml) : '');
+            if (!next || visited[next] || page >= 6) { return done(out); }
+            visited[next] = true;
+            setSeriesStatus('جاري تحميل باقي الحلقات… ' + out.length);
+            Net.get(next, function (err, more) {
+                if (err) { return done(out); }
+                read(more, '');
+            });
+        }
+
+        read(html, '');
+    }
+
+    /* The series page can sit behind a challenge while the episode page of
+     * the same series does not: its first episode still carries the list. */
+    function seriesFallback(slug, err) {
+        Net.get(Net.absolute('/episode/' + slug + '/1'), function (err2, html2) {
+            if (err2) {
+                var message = (err && err.message) || err2.message;
+                showOverlay(message, function () { openSeries({ slug: slug, title: state.series.title }); });
+                setSeriesStatus(message, true);
+                dbg('series: ' + (err ? err.kind : err2.kind), true);
+                return;
+            }
+            var eps = P.parseEpisodes(html2, slug);
+            if (!eps.length) { eps = P.parseEpisodes(html2, ''); }
+            if (!eps.length) {
+                showOverlay('ما لقيناش الحلقات فهاد الصفحة — جرب مرة أخرى', function () { openSeries({ slug: slug }); });
+                setSeriesStatus('ما لقيناش الحلقات', true);
+                dbg('series: 0 episodes', true);
+                return;
+            }
+            seasonCache[slug] = { episodes: eps, seasons: state.series.seasons, index: 0, name: state.series.title };
+            seasonReady(eps, state.series.seasons, slug, 0, state.series.title, null);
+        });
+    }
+
+    function seasonReady(episodes, seasons, slug, index, name, keepChip) {
+        state.series.slug = slug;
         state.series.episodes = episodes;
+        if (seasons && seasons.length) { state.series.seasons = seasons; }
+        state.series.seasonIndex = (typeof index === 'number') ? index : 0;
+        if (name) {
+            state.series.title = name;
+            els.seriesTitle.textContent = name;
+        }
         hideOverlay();
+        renderSeasons();
         renderSeries(episodes);
+        setSeriesStatus(episodes.length + ' حلقة' +
+            (state.series.seasons.length > 1 ? ' · ' + state.series.seasons.length + ' مواسم' : ''));
+
         var rows = buildSeriesFocusRows();
-        setFocusRows(rows, (rows[1] && rows[1].length) ? 1 : 0);
-        dbg('series ' + episodes.length + ' eps');
+        var grid = rows.length - 1;
+        var startRow = (rows[grid] && rows[grid].length) ? grid : 0;
+        var chipRow = seasonRowIndex(rows);
+        if (chipRow !== -1 && keepChip !== null && keepChip !== undefined) { startRow = chipRow; }
+        setFocusRows(rows, startRow);
+        if (startRow === chipRow && chipRow !== -1 && keepChip !== null && keepChip !== undefined) {
+            focus.c = Math.min(keepChip, rows[chipRow].length - 1);
+            paintFocus();
+        }
+        dbg('series ' + slug + ' seasons ' + state.series.seasons.length + ' episodes ' + episodes.length);
+    }
+
+    /* Left/right along the season bar, Enter picks one. A single-season title
+     * shows no bar at all, exactly as before. */
+    function renderSeasons() {
+        var wrap = els.seriesSeasons;
+        if (!wrap) { return; }
+        clear(wrap);
+        var list = state.series.seasons || [];
+        if (list.length < 2) {
+            wrap.className = 'season-bar hidden';
+            return;
+        }
+        wrap.className = 'season-bar';
+        for (var i = 0; i < list.length; i++) {
+            var chip = el('button', 'season-chip' + (i === state.series.seasonIndex ? ' current' : ''),
+                list[i].label || list[i].title || ('الموسم ' + (i + 1)));
+            chip.setAttribute('data-payload', JSON.stringify({
+                kind: 'season', index: i, slug: list[i].slug, title: list[i].title
+            }));
+            wrap.appendChild(chip);
+        }
+    }
+
+    function selectSeason(i) {
+        var list = state.series.seasons || [];
+        if (typeof i !== 'number' || i < 0 || i >= list.length) { return; }
+        var target = list[i];
+        state.series.seasonIndex = i;
+        renderSeasons();
+        if (target.slug === state.series.slug && state.series.episodes.length) {
+            paintFocus();
+            return;
+        }
+        setSeriesStatus('جاري تحميل ' + (target.title || target.label) + '…');
+        showOverlay('جاري تحميل الحلقات…', null);
+        loadSeason(target.slug, target.title, false, i);
     }
 
     function renderSeries(episodes) {
@@ -463,12 +603,29 @@
         rows.appendChild(rowNode);
     }
 
+    /* Which focus row is the season bar, -1 when there is none. */
+    function seasonRowIndex(rows) {
+        for (var i = 0; i < rows.length - 1; i++) {
+            var row = rows[i] || [];
+            if (row.length && /season-chip/.test(row[0].className || '')) { return i; }
+        }
+        return -1;
+    }
+
     function buildSeriesFocusRows() {
+        /* row 0 is the series header (where تشخيص sits), then the season bar
+         * when there is more than one season, then the episode grid */
+        var rows = [collectAll('#screen-series [data-action="diag"]')];
+        var chips = els.seriesSeasons ? els.seriesSeasons.getElementsByClassName('season-chip') : [];
+        var chipList = [];
+        for (var i = 0; i < chips.length; i++) { chipList.push(chips[i]); }
+        if (chipList.length) { rows.push(chipList); }
+
         var cards = els.seriesRows ? els.seriesRows.getElementsByClassName('ep-card') : [];
         var list = [];
-        for (var i = 0; i < cards.length; i++) { list.push(cards[i]); }
-        /* row 0 is the series header, where تشخيص sits; the grid is row 1 */
-        return [collectAll('#screen-series [data-action="diag"]'), list];
+        for (var c = 0; c < cards.length; c++) { list.push(cards[c]); }
+        rows.push(list);
+        return rows;
     }
 
     /* ---------- search ---------- */
@@ -521,10 +678,18 @@
         if (!q) { return; }
         setStatus('');
         showOverlay('جاري البحث…', null);
+        dbg('search… ' + q);
         Net.get(P.searchUrl(q), function (err, html) {
             if (err) {
-                showOverlay(err.message, runSearch);
-                dbg('search: ' + err.kind, true);
+                /* The site refused its search route to this request while it
+                 * still serves the same page to a browser navigation: open it
+                 * the way a browser asks for it (a real page load, which also
+                 * sets the cookies the next search asks with) instead of
+                 * leaving him on the wall. */
+                hideOverlay();
+                openFrame(P.searchUrl(q));
+                setStatus('الموقع حجب البحث — فتحنا بحث الموقع', true);
+                dbg('search: ' + err.kind + ' → site search', true);
                 return;
             }
             var res = P.parseSearch(html, q);
@@ -533,6 +698,13 @@
             renderSearchResults(res.items);
             setFocusRows(buildSearchFocusRows(), 1);
             dbg('search ' + res.items.length + ' results for ' + q);
+        }, {
+            /* every blocked attempt says so while it is being retried, so a
+             * photo of the screen shows the block was real and not imagined */
+            onRetry: function (kind, attempt) {
+                showOverlay('جاري البحث… محاولة ' + (attempt + 1), null);
+                dbg('search: ' + kind + ' → retry ' + attempt, true);
+            }
         });
     }
 
@@ -873,6 +1045,8 @@
             searchEcho: $('search-echo'),
             keyboard: $('keyboard'),
             searchResults: $('search-results'),
+            seriesSeasons: $('series-seasons'),
+            seriesStatus: $('series-status'),
             playerStage: $('player-stage'),
             playerTitle: $('player-title'),
             playerHint: $('player-hint'),
@@ -936,6 +1110,8 @@
             goBack: goBack,
             loadHome: loadHome,
             openSeries: openSeries,
+            selectSeason: selectSeason,
+            loadSeason: loadSeason,
             runSearch: runSearch,
             openEpisode: openEpisode,
             openDiag: openDiag,
