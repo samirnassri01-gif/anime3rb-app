@@ -1,8 +1,10 @@
 package com.anime3rb.tv
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
@@ -21,12 +23,20 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.BaseDataSource
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import java.io.IOException
+import java.util.Locale
 
 /**
  * Anime3rb for Android.
@@ -215,12 +225,90 @@ class MainActivity : Activity() {
         }
     }
 
+    /* ---------- the media request ---------- */
+
+    /**
+     * The site hands a media URL to a request that looks like the page which
+     * asked for it. A /download/ URL fetched without the Referer answers with
+     * HTML, and ExoPlayer sits in "buffering" on that body forever without an
+     * error, which is exactly the black picture he photographed.
+     *
+     * So every media request carries the same desktop browser identity as the
+     * WebView, keeps it across redirects, and a body that is not video fails
+     * the tier at once so the page can move on.
+     */
+    private class SiteDataSource(context: Context) : BaseDataSource(true) {
+
+        private val inner: DataSource = DefaultHttpDataSource.Factory()
+            .setUserAgent(UA_DESKTOP)
+            .setDefaultRequestProperties(
+                mapOf(
+                    "Referer" to "https://anime3rb.com/",
+                    "Accept" to "video/mp4,video/*;q=0.9,*/*;q=0.5",
+                    "Accept-Language" to "ar,en;q=0.8"
+                )
+            )
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(15_000)
+            .setReadTimeoutMs(15_000)
+            .createDataSource()
+
+        override fun open(dataSpec: DataSpec): Long {
+            transferInitializing(dataSpec)
+            val length = inner.open(dataSpec)
+            val type = contentType()
+            if (type.contains("text/") || type.contains("html") || type.contains("json") || type.contains("xml")) {
+                try {
+                    inner.close()
+                } catch (ignored: Exception) {
+                    // nothing to release
+                }
+                throw IOException("content-type " + type + " (not video)")
+            }
+            transferStarted(dataSpec)
+            return length
+        }
+
+        private fun contentType(): String {
+            for ((name, values) in inner.responseHeaders) {
+                if (name.equals("Content-Type", true)) {
+                    return (values.firstOrNull() ?: "").lowercase(Locale.ROOT)
+                }
+            }
+            return ""
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            val read = inner.read(buffer, offset, length)
+            if (read == C.RESULT_END_OF_INPUT) transferEnded() else bytesTransferred(read)
+            return read
+        }
+
+        override fun getUri(): Uri? = inner.uri
+
+        override fun getResponseHeaders(): Map<String, List<String>> = inner.responseHeaders
+
+        override fun close() {
+            try {
+                inner.close()
+            } finally {
+                transferEnded()
+            }
+        }
+
+        class Factory(private val context: Context) : DataSource.Factory {
+            override fun createDataSource(): DataSource = SiteDataSource(context)
+        }
+    }
+
     /* ---------- ExoPlayer ---------- */
 
     private fun ensurePlayer(): ExoPlayer {
         exo?.let { return it }
 
-        val player = ExoPlayer.Builder(this).build()
+        val player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(SiteDataSource.Factory(this)))
+            .build()
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 when (state) {
@@ -237,7 +325,9 @@ class MainActivity : Activity() {
 
             override fun onPlayerError(error: PlaybackException) {
                 hideVideo()
-                jsExoError(error.errorCodeName)
+                val code = error.errorCodeName.replace("ERROR_CODE_", "")
+                val cause = error.cause?.message
+                jsExoError(if (cause.isNullOrBlank()) code else code + ": " + cause)
             }
         })
         playerView.player = player
