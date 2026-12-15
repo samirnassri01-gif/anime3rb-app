@@ -1,0 +1,373 @@
+/* Anime3rb TV - dark, RTL, sized in vmin so a 1080p and a 4K panel
+   lay out the same.
+   Written for the Tizen 5.5 web engine: no flex `gap`, no `inset` shorthand,
+   no `aspect-ratio` - those are newer than the TV's Chromium. Spacing comes
+   from margins, and every offset is written out. */
+
+:root {
+    --bg: #08080c;
+    --surface: #14141d;
+    --surface-high: #1d1d29;
+    --accent: #ff3d5a;
+    --text: #f4f4f8;
+    --muted: #9b9bb0;
+    --good: #3ddc84;
+    --warn: #ffc857;
+    --line: #26263a;
+    --radius: 1.2vmin;
+    --pad: 3vmin;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Samsung One", "SamsungOne", "Noto Naskh Arabic", "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body { direction: rtl; }
+
+#app { position: relative; width: 100%; height: 100%; overflow: hidden; }
+
+/* ---------- screens ---------- */
+
+.screen {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    padding: var(--pad) var(--pad) 7vmin var(--pad);
+}
+
+.screen.active { display: flex; }
+
+/* ---------- top bar ---------- */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    padding-bottom: 1.6vmin;
+}
+
+.brand {
+    font-size: 3vmin;
+    font-weight: 700;
+    letter-spacing: 0.3vmin;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    max-width: 60%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.brand-dot {
+    width: 1.6vmin;
+    height: 1.6vmin;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 2vmin var(--accent);
+    flex: 0 0 auto;
+    margin-left: 1.4vmin;
+}
+
+.topbar-actions { display: flex; }
+
+.topbar-actions > * + * { margin-left: 1.4vmin; }
+
+.btn {
+    font: inherit;
+    font-size: 2vmin;
+    color: var(--text);
+    background: var(--surface);
+    border: 0.25vmin solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1vmin 2.2vmin;
+    cursor: pointer;
+}
+
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.btn.focused, .key.focused, .card.focused, .ep-card.focused {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.35vmin var(--accent), 0 0 3vmin rgba(255, 61, 90, 0.45);
+    background: var(--surface-high);
+}
+
+.btn.primary.focused { background: #ff5570; color: #fff; }
+
+/* ---------- rows of cards ---------- */
+
+.rows {
+    flex: 1 1 auto;
+    overflow: hidden;
+    position: relative;
+    min-height: 0;
+}
+
+.row { margin-bottom: 2.4vmin; }
+
+.row-title {
+    font-size: 2.3vmin;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 1.2vmin 0;
+}
+
+.strip {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.8vmin 0.4vmin 1.2vmin 0.4vmin;
+}
+
+.strip > * + * { margin-left: 1.6vmin; }
+
+.strip::-webkit-scrollbar { height: 0; display: none; }
+
+.card {
+    flex: 0 0 auto;
+    width: 22vmin;
+    background: var(--surface);
+    border: 0.25vmin solid transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+}
+
+.card.focused { transform: scale(1.04); }
+
+.poster {
+    width: 100%;
+    height: 31vmin;
+    background: #101018;
+    position: relative;
+}
+
+.poster-ph {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3a3a52;
+    font-size: 2.6vmin;
+    font-weight: 700;
+}
+
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.card-label {
+    padding: 1vmin 1.2vmin 1.3vmin 1.2vmin;
+    font-size: 1.8vmin;
+    line-height: 1.35;
+    color: var(--text);
+    max-height: 7.4vmin;
+    overflow: hidden;
+}
+
+.card-sub { color: var(--muted); font-size: 1.6vmin; margin-top: 0.4vmin; }
+
+.ep-card {
+    flex: 0 0 auto;
+    width: 20vmin;
+    background: var(--surface);
+    border: 0.25vmin solid transparent;
+    border-radius: var(--radius);
+    padding: 1.4vmin;
+    margin: 0 0 1.2vmin 1.2vmin;
+    cursor: pointer;
+}
+
+.ep-card .ep-num { font-size: 2.6vmin; font-weight: 700; }
+
+.ep-card .ep-name {
+    font-size: 1.6vmin;
+    color: var(--muted);
+    margin-top: 0.6vmin;
+    max-height: 4.4vmin;
+    overflow: hidden;
+}
+
+.rows-grid .strip { flex-wrap: wrap; overflow-y: auto; }
+
+/* ---------- search ---------- */
+
+.search-body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+
+.search-body > * + * { margin-top: 1.6vmin; }
+
+.search-echo {
+    min-height: 6vmin;
+    background: var(--surface);
+    border: 0.25vmin solid var(--line);
+    border-radius: var(--radius);
+    font-size: 2.6vmin;
+    padding: 1.2vmin 2vmin;
+    color: var(--text);
+    letter-spacing: 0.2vmin;
+}
+
+.keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    max-height: 36vmin;
+    overflow: hidden;
+}
+
+.key {
+    font: inherit;
+    font-size: 2vmin;
+    min-width: 5.2vmin;
+    height: 5.6vmin;
+    color: var(--text);
+    background: var(--surface);
+    border: 0.25vmin solid var(--line);
+    border-radius: 0.9vmin;
+    margin: 0 0 0.9vmin 0.9vmin;
+    cursor: pointer;
+}
+
+.key.wide { min-width: 13vmin; }
+
+/* ---------- player ---------- */
+
+.player { padding: 0; background: #000; }
+
+.player-stage {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: #000;
+}
+
+.player-stage video,
+.player-stage iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+}
+
+.player-hud {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2vmin 3vmin 5.4vmin 3vmin;
+    background: rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+}
+
+.player-title { font-size: 2.6vmin; font-weight: 600; }
+
+.player-hint { font-size: 1.7vmin; color: var(--muted); margin-top: 0.6vmin; }
+
+/* ---------- debug line ---------- */
+
+.dbg {
+    position: absolute;
+    z-index: 60;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.5vmin 1.6vmin;
+    font-family: "Courier New", monospace;
+    font-size: 1.5vmin;
+    line-height: 1.3;
+    direction: ltr;
+    text-align: left;
+    color: #79ffb0;
+    background: rgba(0, 0, 0, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+.dbg.err { color: #ff8f9c; }
+
+/* ---------- status / overlay ---------- */
+
+.status {
+    flex: 0 0 auto;
+    min-height: 3vmin;
+    font-size: 1.8vmin;
+    color: var(--muted);
+}
+
+.status.err { color: var(--warn); }
+
+.overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 6, 10, 0.92);
+}
+
+.overlay.active { display: flex; }
+
+.overlay-box {
+    max-width: 70vmin;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.overlay-box > * + * { margin-top: 2.4vmin; }
+
+.overlay-text { font-size: 2.4vmin; line-height: 1.6; color: var(--text); }
+
+.overlay.nobtn #overlay-btn { display: none; }
+
+.iframe-wrap {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: none;
+    background: #000;
+}
+
+.iframe-wrap.active { display: block; }
+
+.iframe-wrap iframe { width: 100%; height: 100%; border: 0; }
