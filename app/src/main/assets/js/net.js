@@ -25,7 +25,9 @@
  * no Referer, no Accept-Language, and Origin: null. The shell's fetch removes
  * those three differences, keeps the cookies the home page was given, and the
  * page falls back to the site's own search page (a real navigation) when the
- * route is refused all the same. */
+ * route is refused all the same. A search that is refused even there is asked
+ * for as a document (options.mode = 'doc'): a browser navigating to the form's
+ * own URL, inside the site's own page. */
 
 (function (global) {
     'use strict';
@@ -238,6 +240,24 @@
             viaXhr(url, timeout, function (status, text) { answer(status, text, 'xhr'); });
         }
 
+        /* mode:'doc' asks the bridge for the page the way a browser asks for
+         * it - a real document load inside the site's own page - which is what
+         * its search form does and what its wall lets through, where a
+         * script's fetch of the same URL is refused. */
+        var doc = (opts.mode === 'doc') && O && typeof O.requestDoc === 'function';
+
+        if (doc && typeof O.takeable === 'function' && O.takeable(url)) {
+            O.requestDoc(url, { timeout: timeout, trace: note }, function (res) {
+                if (res && res.ok) {
+                    var body = res.text || '';
+                    note('fetch via document ' + res.status + ' ' + body.length);
+                    return answer(res.status, body, 'doc');
+                }
+                native();
+            });
+            return;
+        }
+
         if (O && typeof O.takeable === 'function' && O.takeable(url)) {
             O.request(url, { timeout: timeout, trace: note }, function (res) {
                 if (res && res.ok) {
@@ -260,6 +280,9 @@
      *   options.retryDelays - ms between attempts; the tests pass tiny ones
      *   options.timeout     - ms for one attempt (default 15 s; the diagnostics
      *                         screen asks for less so it stays inside 30 s)
+     *   options.mode        - 'doc' asks the bridge for a real document load,
+     *                         the way the site's own search form asks, instead
+     *                         of a script's fetch of the same URL
      *   options.onRetry     - function (kind, attempt) called before each retry,
      *                         1-based, so the screen can say 'محاولة 2' */
     function get(url, cb, options) {
