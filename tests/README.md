@@ -8,6 +8,7 @@ test.
     node tests/run.js app/src/main/assets touch   # taps: posters and episodes
     node tests/run.js app/src/main/assets         # the same page without js/touch.js
     node tests/playback.js app/src/main/assets    # the tier order and the player
+    node tests/diag.js app/src/main/assets        # the diagnostics report
 
 The second run is the bug that shipped in anime-apk-1..2: the page answered the
 remote's keydown and nothing else, so on a phone a tap on a poster was a click
@@ -45,5 +46,28 @@ site's real markup:
 - an episode page with no player address still ends on a live tier: the
   episode page itself in an iframe, never a dead end;
 - a plain `/video/<uuid>` that is refused is retried once with `?speed=`.
+
+What `diag.js` proves (42 checks), against the same fixtures:
+
+- the report opens with its version and the time, and closes with the run time;
+- the home line carries the status, the byte count and the rows/cards the real
+  parser found, and the search line its status and hit count;
+- the episode and player lines name the fetches that were made, and an episode
+  page with no player address reads `player: none` and still ends on the
+  episode page as the site-player tier;
+- `tiers: <n>` is the length of the ladder `App.tierEntries` builds - the same
+  function the player uses, so a report cannot describe a different ladder
+  than the one that plays - and every tier line is
+  `<n> <tier> <url> -> HEAD <status> <content-type>`, numbered from 1, first
+  tier a vid3rb source and last the site player;
+- the ExoPlayer attempt is announced with its 8 s window and its verdict reads
+  `exo: READY 1920x1080`, `exo: stall`, `exo: error <code> <reason>`, or
+  `exo: no answer` when the shell said nothing;
+- the request identity (UA and Referer), the app version, the build tag and the
+  device are in the report, and so is the path of the written file;
+- a refused home page, a page that never answers, and a run that outlives its
+  budget all end with a report and a `done:` line instead of a hang;
+- the تشخيص button is on the home header and the series header, and tapping it
+  opens the pane and fills it with the same report.
 
 Not covered here: the native shell (MainActivity.kt), which only a device runs.
