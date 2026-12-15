@@ -1,8 +1,9 @@
 /* app.js - screens, focus, and the route from a home card to a picture.
  *
- * Remote only: arrows move a focus ring, Enter activates, Back (10009) goes
- * one screen up and leaves the app from home. Nothing on the page ever takes
- * text input focus, so the TV never opens its own keyboard.
+ * Remote first: arrows move a focus ring, Enter activates, Back (10009) goes
+ * one screen up and leaves the app from home. A phone types in its search
+ * field with its own keyboard; nothing else on the page takes text focus, so
+ * the TV never opens its own keyboard.
  *
  * On Android the shell forwards its keys into __a3key, its back button into
  * __a3back, and playback to the AndroidPlayer bridge (see player.js). */
@@ -31,7 +32,14 @@
     var state = {
         screen: 'home',
         home: { sections: [], loaded: false },
-        series: { slug: '', title: '', episodes: [], seasons: [], seasonIndex: 0, from: 'home' },
+        series: {
+            slug: '', title: '', episodes: [], seasons: [], seasonIndex: 0, from: 'home',
+            /* the episode a card asked for, the one شاهد الآن plays, and the
+             * one the grid marks as the episode being watched */
+            wantNum: 0, watchNum: 0, markNum: 0
+        },
+        /* A phone types with its own keyboard; a TV box has a remote. */
+        phone: false,
         search: { query: '', items: [] },
         player: { entry: null, title: '' },
         overlay: { open: false, retry: null }
@@ -163,15 +171,37 @@
         case 'clear': return clearSearchText();
         case 'overlay-retry': return closeOverlayAndRetry();
         case 'key': return pressKey(node.getAttribute('data-key'));
+        case 'watch-now': return watchEpisode();
+        case 'all-episodes': return backToEpisodes();
         case 'search-run': return runSearch();
         case 'back-home': return goHome();
         default: return;
         }
     }
 
+    /* Where a card leads.
+     *
+     * A card on the home screen or in the search results is a link to ONE
+     * episode of a series: tapping it opens the SERIES - every episode it has
+     * and its season bar - with that episode marked and one شاهد الآن press
+     * away. A sole player screen was the whole bug he reported: One Piece
+     * opened on episode 1180 and nothing else.
+     *
+     * Only inside an open series grid does an episode card play that episode. */
     function handlePayload(payload) {
         if (!payload) { return; }
-        if (payload.kind === 'episode') { return openEpisode(payload); }
+        if (payload.kind === 'episode') {
+            if (state.screen === 'series' && state.series.slug &&
+                (!payload.slug || payload.slug === state.series.slug)) {
+                return openEpisode(payload);
+            }
+            return openSeries({
+                slug: payload.slug,
+                title: payload.title,
+                num: payload.num,
+                from: 'episode-card'
+            });
+        }
         if (payload.kind === 'series') { return openSeries(payload); }
         if (payload.kind === 'season') { return selectSeason(payload.index); }
     }
@@ -226,6 +256,9 @@
             if (node) { node.className = node.className.replace(/\s*active/g, '') + (names[i] === name ? ' active' : ''); }
         }
         state.screen = name;
+        /* The phone's keyboard belongs to the search screen: leaving it puts
+         * the keyboard away. */
+        if (name !== 'search') { blurSearch(); }
         dbg('');
     }
 
@@ -403,15 +436,20 @@
 
     function openSeries(payload) {
         seasonCache = {};
+        blurSearch();
         state.series = {
             slug: payload.slug,
             title: payload.title || payload.slug,
             episodes: [],
             seasons: [],
             seasonIndex: 0,
-            from: state.screen
+            from: state.screen,
+            wantNum: payload.num || 0,
+            watchNum: payload.num || 0,
+            markNum: payload.num || 0
         };
         showScreen('series');
+        updateWatchButton();
         els.seriesTitle.textContent = state.series.title;
         renderSeasons();
         renderSeries([]);
@@ -532,6 +570,15 @@
                 dbg('series: ' + (err ? err.kind : err2.kind), true);
                 return;
             }
+            /* An episode page carries the whole list of its series: if the
+             * page we asked for is only an episode (the series page answered
+             * nothing), the list names the real series and that page is tried
+             * once. */
+            var derived = P.deriveSeriesSlug ? P.deriveSeriesSlug(html2, slug) : '';
+            if (derived && derived !== slug && !state.series.retried) {
+                state.series.retried = derived;
+                return loadSeason(derived, state.series.title, true);
+            }
             var eps = P.parseEpisodes(html2, slug);
             if (!eps.length) { eps = P.parseEpisodes(html2, ''); }
             if (!eps.length) {
@@ -557,18 +604,34 @@
         hideOverlay();
         renderSeasons();
         renderSeries(episodes);
-        setSeriesStatus(episodes.length + ' حلقة' +
-            (state.series.seasons.length > 1 ? ' · ' + state.series.seasons.length + ' مواسم' : ''));
+        /* The whole run is in hand: say how many, in the way he asked to see
+         * it, and keep the episode a card asked for in reach. */
+        setSeriesStatus('الحلقات ' + episodes.length +
+            (state.series.seasons.length > 1 ? ' · المواسم ' + state.series.seasons.length : ''));
+
+        var want = state.series.wantNum || 0;
+        var newest = episodes.length ? episodes[episodes.length - 1].num : 0;
+        state.series.watchNum = hasEpisode(episodes, want) ? want : newest;
+        if (!state.series.markNum) { state.series.markNum = state.series.watchNum; }
+        updateWatchButton();
+        renderSeries(episodes);
 
         var rows = buildSeriesFocusRows();
-        var grid = rows.length - 1;
-        var startRow = (rows[grid] && rows[grid].length) ? grid : 0;
         var chipRow = seasonRowIndex(rows);
-        if (chipRow !== -1 && keepChip !== null && keepChip !== undefined) { startRow = chipRow; }
-        setFocusRows(rows, startRow);
-        if (startRow === chipRow && chipRow !== -1 && keepChip !== null && keepChip !== undefined) {
+        if (keepChip !== null && keepChip !== undefined && chipRow !== -1) {
+            setFocusRows(rows, chipRow);
             focus.c = Math.min(keepChip, rows[chipRow].length - 1);
             paintFocus();
+        } else {
+            /* A card that named its episode puts the ring on that tile;
+             * anything else starts on شاهد الآن. */
+            var at = episodeRowIndex(rows, state.series.wantNum);
+            if (at === -1) { at = 0; }
+            setFocusRows(rows, at);
+            if (at > 0) {
+                var col = episodeColumn(rows[at], state.series.markNum);
+                if (col > -1) { focus.c = col; paintFocus(); }
+            }
         }
         var counts = S.seasonCounts ? S.seasonCounts(state.series.seasons) : {};
         dbg('series ' + slug + ' seasons ' + state.series.seasons.length +
@@ -589,8 +652,11 @@
         }
         wrap.className = 'season-bar';
         for (var i = 0; i < list.length; i++) {
-            var chip = el('button', 'season-chip' + (i === state.series.seasonIndex ? ' current' : ''),
-                list[i].label || list[i].title || ('الموسم ' + (i + 1)));
+            /* The count the site's own card names comes with the label, so he
+             * can see what a season holds before opening it. */
+            var text = list[i].label || list[i].title || ('الموسم ' + (i + 1));
+            if (list[i].count) { text += ' · ' + list[i].count; }
+            var chip = el('button', 'season-chip' + (i === state.series.seasonIndex ? ' current' : ''), text);
             chip.setAttribute('data-payload', JSON.stringify({
                 kind: 'season', index: i, slug: list[i].slug, title: list[i].title
             }));
@@ -613,6 +679,73 @@
         loadSeason(target.slug, target.title, false, i);
     }
 
+    function hasEpisode(episodes, num) {
+        if (!num) { return false; }
+        for (var i = 0; i < (episodes || []).length; i++) {
+            if (episodes[i].num === num) { return true; }
+        }
+        return false;
+    }
+
+    function updateWatchButton() {
+        if (!els.seriesWatch) { return; }
+        var num = state.series.watchNum || 0;
+        els.seriesWatch.textContent = num ? 'شاهد الآن · الحلقة ' + num : 'شاهد الآن';
+    }
+
+    /* شاهد الآن: the episode the card asked for, else the newest one, always
+     * from the grid he is looking at - never a bare player for the series. */
+    function watchEpisode() {
+        var eps = state.series.episodes || [];
+        if (!eps.length) { return; }
+        var num = state.series.watchNum || 0;
+        var ep = null;
+        for (var i = 0; i < eps.length; i++) {
+            if (eps[i].num === num) { ep = eps[i]; }
+        }
+        if (!ep) { ep = eps[eps.length - 1]; }
+        openEpisode({ slug: ep.slug, num: ep.num, url: ep.url, title: ep.title });
+    }
+
+    /* كل الحلقات from the player: back to this series' grid, the episode he
+     * was watching marked and under the ring. */
+    function backToEpisodes() {
+        Player.stop();
+        closeFrame();
+        if (!state.series.episodes.length) { return goHome(); }
+        showScreen('series');
+        renderSeries(state.series.episodes);
+        renderSeasons();
+        var rows = buildSeriesFocusRows();
+        var at = episodeRowIndex(rows, state.series.markNum);
+        setFocusRows(rows, at === -1 ? 0 : at);
+        if (at > 0) {
+            var col = episodeColumn(rows[at], state.series.markNum);
+            if (col > -1) { focus.c = col; paintFocus(); }
+        }
+        setSeriesStatus('الحلقات ' + state.series.episodes.length +
+            (state.series.seasons.length > 1 ? ' · المواسم ' + state.series.seasons.length : ''));
+    }
+
+    /* The grid is one focus row, so a marked tile is a column in it. */
+    function episodeRowIndex(rows, num) {
+        if (!num) { return -1; }
+        var last = rows.length - 1;
+        if (last < 1 || !rows[last] || !rows[last].length) { return -1; }
+        return episodeColumn(rows[last], num) === -1 ? -1 : last;
+    }
+
+    function episodeColumn(list, num) {
+        for (var i = 0; i < (list || []).length; i++) {
+            var payload = list[i].getAttribute('data-payload');
+            if (!payload) { continue; }
+            try {
+                if (JSON.parse(payload).num === num) { return i; }
+            } catch (e) { /* a tile without a payload */ }
+        }
+        return -1;
+    }
+
     function renderSeries(episodes) {
         var rows = els.seriesRows;
         clear(rows);
@@ -627,7 +760,7 @@
 
         for (var i = 0; i < episodes.length; i++) {
             var ep = episodes[i];
-            var card = el('div', 'ep-card');
+            var card = el('div', 'ep-card' + (ep.num === state.series.markNum ? ' current' : ''));
             card.setAttribute('data-payload', JSON.stringify({
                 kind: 'episode', slug: ep.slug, num: ep.num, url: ep.url, title: ep.title
             }));
@@ -649,9 +782,10 @@
     }
 
     function buildSeriesFocusRows() {
-        /* row 0 is the series header (where تشخيص sits), then the season bar
-         * when there is more than one season, then the episode grid */
-        var rows = [collectAll('#screen-series [data-action="diag"]')];
+        /* row 0 is the series header: شاهد الآن first, then تشخيص - then the
+         * season bar when there is more than one season, then the grid */
+        var rows = [collectAll('#screen-series [data-action="watch-now"]')
+            .concat(collectAll('#screen-series [data-action="diag"]'))];
         var chips = els.seriesSeasons ? els.seriesSeasons.getElementsByClassName('season-chip') : [];
         var chipList = [];
         for (var i = 0; i < chips.length; i++) { chipList.push(chips[i]); }
@@ -666,11 +800,78 @@
 
     /* ---------- search ---------- */
 
+    /* A phone gets a real text field and its own keyboard; a TV box keeps the
+     * remote keypad. Both end in the same runSearch. */
+    function applySearchMode() {
+        var phone = !!state.phone;
+        if (els.searchInput) {
+            els.searchInput.className = phone ? 'search-input' : 'search-input hidden';
+            if (phone) { els.searchInput.value = state.search.query || ''; }
+        }
+        if (els.keyboard) { els.keyboard.className = phone ? 'keyboard hidden' : 'keyboard'; }
+        if (els.searchEcho) { els.searchEcho.className = phone ? 'search-echo hidden' : 'search-echo'; }
+        if (els.searchResults) {
+            els.searchResults.className = phone ? 'rows sr-list' : 'rows rows-grid';
+        }
+    }
+
+    function focusSearchInput() {
+        var input = els.searchInput;
+        if (!input || typeof input.focus !== 'function') { return; }
+        try { input.focus(); } catch (e) { /* not focusable here */ }
+        try {
+            if (global.AndroidPlayer && typeof AndroidPlayer.showKeyboard === 'function') {
+                AndroidPlayer.showKeyboard(true);
+            }
+        } catch (e2) { /* no shell */ }
+    }
+
+    function blurSearch() {
+        try {
+            if (global.AndroidPlayer && typeof AndroidPlayer.showKeyboard === 'function') {
+                AndroidPlayer.showKeyboard(false);
+            }
+        } catch (e) { /* no shell */ }
+        var input = els.searchInput;
+        if (input && typeof input.blur === 'function') {
+            try { input.blur(); } catch (e2) { /* already gone */ }
+        }
+    }
+
     function openSearch() {
         showScreen('search');
-        els.searchEcho.textContent = state.search.query || '';
+        applySearchMode();
+        if (els.searchEcho) { els.searchEcho.textContent = state.search.query || ''; }
         renderSearchResults(state.search.items);
         setFocusRows(buildSearchFocusRows(), 1);
+        if (state.phone) { focusSearchInput(); }
+        dbg(state.phone ? 'search: keyboard' : 'search: keypad');
+    }
+
+    /* One result as a row of a vertical list: a thumb, the name, and nothing
+     * to read twice. A finger taps the row; the remote rings it. */
+    function searchRowNode(item) {
+        var row = el('div', 'sr-row');
+        row.setAttribute('data-payload', JSON.stringify({
+            kind: 'series', slug: item.slug, url: item.url, title: item.title
+        }));
+        row.appendChild(posterNode(item));
+        var label = el('div', 'sr-label');
+        label.appendChild(el('div', 'sr-title', item.title || ''));
+        if (item.sub) { label.appendChild(el('div', 'sr-sub', item.sub)); }
+        row.appendChild(label);
+        return row;
+    }
+
+    function showResults(html, q) {
+        var res = P.parseSearch(html, q);
+        state.search.items = res.items;
+        hideOverlay();
+        applySearchMode();
+        renderSearchResults(res.items);
+        setFocusRows(buildSearchFocusRows(), 1);
+        if (!res.items.length) { setStatus('ما لقيناش نتائج — بدل الكتابة', true); }
+        dbg('search ' + res.items.length + ' results for ' + q);
     }
 
     function renderKeyboard() {
@@ -706,7 +907,8 @@
 
     function clearSearchText() {
         state.search.query = '';
-        els.searchEcho.textContent = '';
+        if (els.searchEcho) { els.searchEcho.textContent = ''; }
+        if (els.searchInput) { els.searchInput.value = ''; }
     }
 
     function runSearch() {
@@ -717,23 +919,26 @@
         dbg('search… ' + q);
         Net.get(P.searchUrl(q), function (err, html) {
             if (err) {
-                /* The site refused its search route to this request while it
-                 * still serves the same page to a browser navigation: open it
-                 * the way a browser asks for it (a real page load, which also
-                 * sets the cookies the next search asks with) instead of
-                 * leaving him on the wall. */
-                hideOverlay();
-                openFrame(P.searchUrl(q));
-                setStatus('الموقع حجب البحث — فتحنا بحث الموقع', true);
-                dbg('search: ' + err.kind + ' → site search', true);
-                return;
+                /* Refused once: the site's form asks for /search?q=… as a page
+                 * the browser navigates to, not as a script's request, so ask
+                 * for it that way - a real document load inside the site's own
+                 * page (origin.js), which carries the same cookies and the
+                 * same identity as the form he would have typed in. */
+                dbg('search: ' + err.kind + ' → document request', true);
+                return Net.get(P.searchUrl(q), function (err2, html2) {
+                    if (err2) {
+                        /* Both refused: the site's own search page, whole,
+                         * instead of leaving him on a wall. */
+                        hideOverlay();
+                        openFrame(P.searchUrl(q));
+                        setStatus('الموقع حجب البحث — فتحنا بحث الموقع', true);
+                        dbg('search: ' + err2.kind + ' → site search', true);
+                        return;
+                    }
+                    showResults(html2, q);
+                }, { retries: 1, mode: 'doc', retryDelays: [800] });
             }
-            var res = P.parseSearch(html, q);
-            state.search.items = res.items;
-            hideOverlay();
-            renderSearchResults(res.items);
-            setFocusRows(buildSearchFocusRows(), 1);
-            dbg('search ' + res.items.length + ' results for ' + q);
+            showResults(html, q);
         }, {
             /* every blocked attempt says so while it is being retried, so a
              * photo of the screen shows the block was real and not imagined */
@@ -748,6 +953,11 @@
         var rows = els.searchResults;
         clear(rows);
         if (!items || !items.length) { return; }
+        if (state.phone) {
+            for (var n = 0; n < items.length; n++) { rows.appendChild(searchRowNode(items[n])); }
+            flushPosters();
+            return;
+        }
         var rowNode = el('div', 'row');
         var strip = el('div', 'strip');
         for (var i = 0; i < items.length; i++) {
@@ -760,9 +970,18 @@
 
     function buildSearchFocusRows() {
         var rows = [];
-        var top = collectAll('#screen-search [data-action="site-search"]')
+        var top = collectAll('#screen-search [data-action="search-run"]')
+            .concat(collectAll('#screen-search [data-action="site-search"]'))
             .concat(collectAll('#screen-search [data-action="clear"]'));
         rows.push(top);
+
+        /* The phone's results are a list: up and down walks it, one row at a
+         * time, so a D-pad still works when the phone is docked to a TV box. */
+        if (state.phone) {
+            var listed = els.searchResults ? els.searchResults.getElementsByClassName('sr-row') : [];
+            for (var k = 0; k < listed.length; k++) { rows.push([listed[k]]); }
+            return rows;
+        }
 
         var kb = els.keyboard ? els.keyboard.getElementsByClassName('key') : [];
         var keys = [];
@@ -802,6 +1021,7 @@
             state.series = { slug: payload.slug, title: '', episodes: [], from: state.screen };
         }
         state.player.title = payload.title || ('الحلقة ' + payload.num);
+        if (payload.slug === state.series.slug) { state.series.markNum = payload.num; }
         showScreen('player');
         els.playerTitle.textContent = (state.series.title ? state.series.title + ' · ' : '') +
             (payload.title || ('الحلقة ' + payload.num));
@@ -845,18 +1065,22 @@
      *
      *   1. the episode player's own sources on video.vid3rb.com, best quality
      *      first (a premium entry with no src is a label, and the parser drops
-     *      it);
+     *      it; a source with no token= answers an image and is dropped too);
      *   2. the site's /download/ files, H.264 before HEVC at the same height;
      *   3. the site's own player in an iframe, unchanged.
      *
      * Nothing here is first-response-wins: the episode page and the player
      * page are both in hand before the list is built, so a slow player page
      * can no longer lose to a download link that was already on the page. */
-    function tierEntries(sources, downloads, iframeUrl) {
+    function tierEntries(sources, downloads, iframeUrl, skips) {
         var useExo = Player.hasExo();
         var entries = [];
         var seen = {};
         var i;
+
+        function skip(reason) {
+            if (skips) { skips.push(reason); }
+        }
 
         function add(tier, url, label, kind) {
             if (!url) { return; }
@@ -869,6 +1093,13 @@
         for (i = 0; i < (sources || []).length; i++) {
             var s = sources[i];
             if (!s || !s.url) { continue; }
+            /* video.vid3rb.com signs every real source: without token= the
+             * host answers an image/jpeg, and Media3 sits on it forever. His
+             * diagnostics caught three of those at the top of the ladder. */
+            if (P.signedSource(s.url) && !P.hasToken(s.url)) {
+                skip('no token');
+                continue;
+            }
             if (useExo) { add('exo', s.url, s.label, 'source'); }
             add('avplay', s.url, s.label, 'source');
             add('html5', s.url, s.label, 'source');
@@ -892,10 +1123,25 @@
     }
 
     function buildTiers(sources, downloads, iframeUrl, note) {
-        var entries = tierEntries(sources, downloads, iframeUrl);
+        var skips = [];
+        var entries = tierEntries(sources, downloads, iframeUrl, skips);
         var summary = [];
         var count = {};
         var i;
+
+        var skipped = '';
+        if (skips.length) {
+            var tally = {};
+            var parts = [];
+            for (i = 0; i < skips.length; i++) { tally[skips[i]] = (tally[skips[i]] || 0) + 1; }
+            for (var reason in tally) {
+                if (Object.prototype.hasOwnProperty.call(tally, reason)) {
+                    parts.push('skip ' + reason + (tally[reason] > 1 ? ' ×' + tally[reason] : ''));
+                    dbg('skip: ' + reason + (tally[reason] > 1 ? ' ×' + tally[reason] : ''));
+                }
+            }
+            skipped = ' · ' + parts.join(' · ');
+        }
 
         if (!entries.length) {
             playerFailed('ما لقيناش رابط نشغلو بيه هاد الحلقة');
@@ -909,7 +1155,7 @@
         for (var k in count) {
             if (Object.prototype.hasOwnProperty.call(count, k)) { summary.push(k + '×' + count[k]); }
         }
-        dbg('tiers ' + summary.join(' ') + (note ? ' · ' + note : ''));
+        dbg('tiers ' + summary.join(' ') + skipped + (note ? ' · ' + note : ''));
         runPlayback(entries, entries[0].url);
     }
 
@@ -1035,6 +1281,13 @@
     function onKeyDown(event) {
         var code = event.keyCode;
 
+        /* A phone runs the search with the keyboard's own search key. */
+        if (state.screen === 'search' && state.phone && code === KEY.ENTER) {
+            runSearch();
+            event.preventDefault();
+            return;
+        }
+
         if (state.screen === 'player' && !state.overlay.open) {
             if (code === KEY.ENTER || code === KEY.PLAY || code === KEY.MEDIA_PLAY_PAUSE) {
                 Player.toggle();
@@ -1092,8 +1345,35 @@
             iframeWrap: $('iframe-wrap'),
             siteFrame: $('site-frame'),
             diagOut: $('diag-out'),
-            diagHint: $('diag-hint')
+            diagHint: $('diag-hint'),
+            seriesWatch: $('series-watch'),
+            playerAll: $('player-all'),
+            searchInput: $('search-input')
         };
+
+        /* Which model this build runs on: the shell knows whether it is a
+         * phone or a TV box, and answers device() = 'phone' | 'tv'. */
+        try {
+            if (global.AndroidPlayer && typeof AndroidPlayer.device === 'function') {
+                state.phone = String(AndroidPlayer.device()).indexOf('phone') === 0;
+            }
+        } catch (e0) { state.phone = false; }
+
+        /* The phone's own keyboard: every keystroke is the query, and the
+         * keyboard's search key runs it. */
+        if (els.searchInput && els.searchInput.addEventListener) {
+            els.searchInput.addEventListener('input', function () {
+                state.search.query = els.searchInput.value || '';
+            }, false);
+            els.searchInput.addEventListener('keydown', function (ev) {
+                if (!ev) { return; }
+                if (ev.keyCode === 13) {
+                    if (ev.preventDefault) { ev.preventDefault(); }
+                    runSearch();
+                }
+            }, false);
+        }
+        applySearchMode();
 
         /* The episode grid of a long series is taller than the screen: it
          * scrolls inside its own box, for a finger and for a remote alike,

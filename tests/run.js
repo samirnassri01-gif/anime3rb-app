@@ -74,6 +74,9 @@ ok('a tap that lands on nothing says so and stays on home',
 
 console.log('a tap on an episode');
 
+/* the grid of a series that is open: a tap on a tile plays THAT episode */
+env.tap(env.cards()[0]);
+
 /* the calls a tap made, in order: the episode page it asked for, then the
  * player page it read from that */
 function callsSince(mark) { return env.net.calls.slice(mark); }

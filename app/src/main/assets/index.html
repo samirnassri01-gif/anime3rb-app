@@ -32,11 +32,19 @@
         <header class="topbar">
             <div class="brand"><span class="brand-dot"></span> بحث</div>
             <div class="topbar-actions">
+                <button class="btn primary focusable" data-action="search-run">بحث</button>
                 <button class="btn focusable" data-action="site-search">بحث الموقع</button>
                 <button class="btn focusable" data-action="clear">مسح</button>
             </div>
         </header>
         <div class="search-body">
+            <!-- The phone types with its own keyboard: a real field, focused
+                 the moment search opens. The TV keeps the on-screen keypad
+                 below it and never shows the field. -->
+            <input id="search-input" class="search-input hidden" type="text"
+                   dir="auto" autocomplete="off" autocorrect="off"
+                   autocapitalize="none" spellcheck="false"
+                   enterkeyhint="search" placeholder="كتب اسم الأنمي…">
             <div id="search-echo" class="search-echo"></div>
             <div id="keyboard" class="keyboard"></div>
             <div id="search-results" class="rows rows-grid"></div>
@@ -49,6 +57,7 @@
         <header class="topbar">
             <div class="brand" id="series-title">…</div>
             <div class="topbar-actions">
+                <button id="series-watch" class="btn primary focusable" data-action="watch-now">شاهد الآن</button>
                 <button class="btn focusable" data-action="diag">تشخيص</button>
             </div>
         </header>
@@ -61,6 +70,9 @@
     <section id="screen-player" class="screen player">
         <div id="player-stage" class="player-stage"></div>
         <div class="player-hud">
+            <div class="player-hud-top">
+                <button id="player-all" class="btn focusable" data-action="all-episodes">كل الحلقات</button>
+            </div>
             <div id="player-title" class="player-title"></div>
             <div id="player-hint" class="player-hint"></div>
         </div>

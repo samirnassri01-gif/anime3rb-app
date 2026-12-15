@@ -19,6 +19,12 @@
  * fingerprint, and the same user agent the WebView was loaded with. A request
  * a browser passes, this passes.
  *
+ * And when even that is refused - his diagnostics: home 200 through the
+ * bridge, search blocked - a page can be asked for as a DOCUMENT instead
+ * (requestDoc): a hidden iframe navigates to it inside the site's own page and
+ * its DOM is read back. That is exactly the shape the site's search form
+ * produces when a browser submits it, so it is the shape its wall answers.
+ *
  * Rules this file keeps:
  *   - the site's own host only: a fetch from anime3rb.com to video.vid3rb.com
  *     would be answered by CORS, not by the site, so every other host keeps
@@ -31,7 +37,7 @@
  *   - a bridge that cannot start, cannot answer, or stays refused hands the
  *     URL back to the caller, which falls back to the native path;
  *   - every path reports itself: `fetch via bridge 200 145233`,
- *     `challenge solving`, `fallback native 403`.
+ *     `fetch via document 200 145233`, `challenge solving`, `fallback native 403`.
  *
  * The TV build has no second WebView: origin.js is Android's alone, and on the
  * TV Net uses its XHR exactly as before. */
@@ -128,6 +134,44 @@
         }
         if (state === 'ready') { pump(); }
         if (state === 'failed') { flush('failed'); }
+    }
+
+    /**
+     * The same page, asked for as a document: the bridge navigates a hidden
+     * iframe to it inside the site's own page and hands back the document's
+     * HTML. That is what the site's search form does when a browser submits
+     * it, and what its wall answers; a script's fetch of the same URL is the
+     * shape it refuses. Same cookies, same origin, same identity.
+     */
+    function requestDoc(url, opts, cb) {
+        var o = opts || {};
+        if (typeof o.trace === 'function') { trace = o.trace; }
+        var sh = shell();
+        if (!sh || typeof sh.originDoc !== 'function') { return cb({ ok: false, reason: 'off' }); }
+        if (state === 'failed') { return cb({ ok: false, reason: 'failed' }); }
+        if (state === 'off') {
+            state = 'loading';
+            try {
+                var now = sh.originState ? String(sh.originState() || '') : '';
+                if (now === 'ready') { state = 'ready'; }
+                else if (now === 'failed') { state = 'failed'; return cb({ ok: false, reason: 'failed' }); }
+            } catch (e) { /* stay loading */ }
+        }
+
+        var item = {
+            url: url,
+            cb: cb,
+            doc: true,
+            timeout: (typeof o.timeout === 'number' && o.timeout > 0) ? o.timeout : TIMEOUT,
+            id: null,
+            blocked: false,
+            done: false,
+            timer: null,
+            waitTimer: null
+        };
+        queue.push(item);
+        armWait(item);
+        pump();
     }
 
     /* A3Origin.onFetch(id, status, body) arrives here through the shell. */
@@ -231,7 +275,13 @@
         }, item.timeout);
 
         var answer = 'reject';
-        try { answer = sh.originFetch(item.url, item.id); } catch (e) { answer = 'reject'; }
+        try {
+            if (item.doc && typeof sh.originDoc === 'function') {
+                answer = sh.originDoc(item.url, item.id);
+            } else {
+                answer = sh.originFetch(item.url, item.id);
+            }
+        } catch (e) { answer = 'reject'; }
         if (answer === 'reject') {
             settle(item, { ok: false, reason: 'reject' });
         }
@@ -284,6 +334,7 @@
     var api = {
         site: SITE_HOST,
         request: request,
+        requestDoc: requestDoc,
         onState: onState,
         onFetch: onFetch,
         available: available,

@@ -444,3 +444,71 @@ body { direction: rtl; }
 .iframe-wrap.active { display: block; }
 
 .iframe-wrap iframe { width: 100%; height: 100%; border: 0; }
+
+/* ---------- the phone's own search ----------
+   A phone types with its system keyboard, so its search screen is a real text
+   field and a vertical list of results; the remote keypad below stays for the
+   TV. Sizes are in px here: this screen is read at arm's length on a phone,
+   not from a sofa. */
+
+.hidden { display: none !important; }
+
+.search-input {
+    flex: 0 0 auto;
+    display: block;
+    margin: 0 3vmin 1.4vmin 3vmin;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 61, 90, 0.35);
+}
+
+.sr-list { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 3vmin 2vmin 3vmin; }
+
+.sr-row {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    margin-bottom: 8px;
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.sr-row .poster { width: 52px; height: 72px; flex: 0 0 auto; margin: 0 12px 0 0; }
+.sr-row .poster-ph { font-size: 20px; }
+.sr-row .poster img { border-radius: 6px; }
+
+.sr-label { min-width: 0; flex: 1 1 auto; }
+.sr-title { font-size: 16px; font-weight: 600; }
+.sr-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+.sr-row.focused {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+    background: var(--surface-high);
+}
+
+/* The episode being watched, marked in its own grid. */
+.ep-card.current {
+    border-color: var(--accent);
+    background: rgba(255, 61, 90, 0.16);
+}
+
+.ep-card.current .ep-num::after { content: ' ●'; color: var(--accent); font-size: 1.4vmin; }
+
+/* كل الحلقات sits over the picture, so it can be tapped or rung. */
+.player-hud-top { pointer-events: auto; margin-bottom: 1vmin; }
+
