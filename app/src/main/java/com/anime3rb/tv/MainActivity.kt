@@ -42,6 +42,9 @@ import androidx.media3.ui.PlayerView
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.net.CookieHandler
+import java.net.CookieManager
+import java.net.CookiePolicy
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
@@ -72,6 +75,11 @@ class MainActivity : Activity() {
      * screen he is watching is never taken over by the test. */
     private var diagPlayer: ExoPlayer? = null
 
+    /* One cookie jar for every page this shell fetches: what the home page is
+     * given goes to the search and to every episode after it, which is what a
+     * browser does and what the site's own wall expects. */
+    private val cookies = CookieManager(null, CookiePolicy.ACCEPT_ALL)
+
     companion object {
         private const val START_URL = "file:///android_asset/index.html"
         private const val BRIDGE = "AndroidPlayer"
@@ -85,10 +93,15 @@ class MainActivity : Activity() {
         /* The diagnostics screen gives ExoPlayer 8 s to reach READY. */
         private const val DIAG_EXO_MS = 8000L
         private const val DIAG_HTTP_TIMEOUT_MS = 6000
+
+        /* One page of the site, fetched by the shell for the page. */
+        private const val PAGE_TIMEOUT_MS = 15000
+        private const val MAX_PAGE_CHARS = 700000
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CookieHandler.setDefault(cookies)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         buildUi()
         ensurePlayer()
@@ -240,6 +253,24 @@ class MainActivity : Activity() {
             runOnUiThread { finish() }
         }
 
+        /**
+         * One page of the site, fetched by the shell instead of by the page's
+         * XHR. An XHR from a page loaded out of the APK cannot set a Referer
+         * or an Accept-Language and announces itself with "Origin: null"; the
+         * site's search route answers exactly that with its block page while
+         * the home page loads. This sends a browser's headers, keeps the one
+         * cookie jar, and answers window.Net.onNative(id, status, body).
+         */
+        @JavascriptInterface
+        fun netFetch(url: String?, id: String?) {
+            val tag = id ?: return
+            if (url.isNullOrBlank() || !url.startsWith("http")) {
+                jsNet(tag, 0, "")
+                return
+            }
+            Thread { fetchPage(url, tag) }.start()
+        }
+
         /* ---------- what only the shell knows ---------- */
 
         /**
@@ -331,6 +362,54 @@ class MainActivity : Activity() {
 
     private fun jsDiag(method: String, id: String, valueJson: String) {
         js("window.Diag && window.Diag.$method(" + jsString(id) + "," + valueJson + ")")
+    }
+
+    /* The page's Net.onNative(id, status, body): one fetched page, back into
+     * the app's network layer. */
+    private fun jsNet(id: String, status: Int, body: String) {
+        js("window.Net && window.Net.onNative(" + jsString(id) + "," + status + "," + jsString(body) + ")")
+    }
+
+    /**
+     * One page as a browser asks for it: the desktop UA the app already sends,
+     * a Referer, an Accept and an Accept-Language, redirects followed, the
+     * shared cookie jar, and the body read as UTF-8. A refusal still returns
+     * its body, so the page can tell a wall from a blank.
+     */
+    private fun fetchPage(url: String, id: String) {
+        var status = 0
+        var body = ""
+        var open: HttpURLConnection? = null
+        try {
+            val c = URL(url).openConnection() as HttpURLConnection
+            open = c
+            c.requestMethod = "GET"
+            c.instanceFollowRedirects = true
+            c.connectTimeout = PAGE_TIMEOUT_MS
+            c.readTimeout = PAGE_TIMEOUT_MS
+            c.setRequestProperty("User-Agent", UA_DESKTOP)
+            c.setRequestProperty("Referer", "https://anime3rb.com/")
+            c.setRequestProperty(
+                "Accept",
+                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+            )
+            c.setRequestProperty("Accept-Language", "ar,en;q=0.8")
+            c.connect()
+            status = c.responseCode
+            val stream = if (status in 200..299) c.inputStream else c.errorStream
+            body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+        } catch (e: Exception) {
+            status = 0
+            body = ""
+        } finally {
+            try {
+                open?.disconnect()
+            } catch (ignored: Exception) {
+                // nothing to close
+            }
+        }
+        if (body.length > MAX_PAGE_CHARS) body = body.substring(0, MAX_PAGE_CHARS)
+        jsNet(id, status, body)
     }
 
     private fun appVersion(): String {
