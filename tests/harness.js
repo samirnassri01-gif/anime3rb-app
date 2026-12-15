@@ -64,8 +64,17 @@ function createEnv(options) {
         },
         parseDownloads: function () { return []; },
         parseSources: function () {
-            return [{ label: '1080p', url: 'https://video.vid3rb.com/one-piece-1.mp4', height: 1080, quality: '1080p' }];
+            return [{
+                label: '1080p',
+                url: 'https://video.vid3rb.com/video/one-piece-1?speed=371&token=abc123',
+                height: 1080,
+                quality: '1080p'
+            }];
         },
+        signedSource: function (url) { return /^https?:\/\/video\.vid3rb\.com\//i.test(String(url || '')); },
+        hasToken: function (url) { return /[?&]token=/i.test(String(url || '')); },
+        deriveSeriesSlug: function () { return ''; },
+        parseEpisodeCount: function () { return 0; },
         pickSource: function (sources) { return sources && sources.length ? sources[0] : null; },
         searchUrl: function (q) { return 'https://anime3rb.com/?s=' + encodeURIComponent(q); }
     };
@@ -94,6 +103,11 @@ function createEnv(options) {
         };
     }
     if (options.parse) { parse = options.parse; }
+
+    /* A phone shell answers device() = 'phone'; without one the app is the TV
+     * build and types on its own keypad. */
+    if (options.android) { global.AndroidPlayer = options.android; }
+    else { try { delete global.AndroidPlayer; } catch (e0) { global.AndroidPlayer = undefined; } }
 
     global.Net = net;
     global.Parse = parse;
