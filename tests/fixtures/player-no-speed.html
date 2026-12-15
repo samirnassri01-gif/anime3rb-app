@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Player</title></head>
+<body>
+<!-- player shell: styled by the site, no media URLs in here -->
+<style>
+.wrap{position:fixed;top:0;left:0;right:0;bottom:0;background:#000}
+video,iframe{width:100%;height:100%;border:0}
+.spinner{width:48px;height:48px;border:3px solid #333;border-radius:50%}
+.label{font:14px/1.6 sans-serif;color:#aaa}
+.menu{position:absolute;bottom:12px;left:12px}
+.menu .item{padding:6px 10px;color:#fff;background:#222;border-radius:6px}
+.menu .item+.item{margin-left:8px}
+.notice{padding:10px 14px;color:#ddd;background:#111;text-align:center}
+</style>
+<div class="wrap"><div class="spinner"></div><span class="label">جارٍ تجهيز المشغل</span><div class="menu"><span class="item">الجودة</span><span class="item">الترجمة</span></div><p class="notice">هذا المشغل تابع للموقع، يعمل بجافاسكريبت ويدعم الجودات العالية.</p></div>
+<div id="player"></div>
+<div class="wrap"><div class="spinner"></div><span class="label">جارٍ تجهيز المشغل</span><div class="menu"><span class="item">الجودة</span><span class="item">الترجمة</span><span class="item">ملء الشاشة</span></div></div>
+
+<script>
+  var video_sources = [{"src":"https:\/\/video.vid3rb.com\/video\/b0b0b0b0-1111-2222-3333-444455556666","type":"video\/mp4","label":"720p"}];
+</script>
+</body></html>

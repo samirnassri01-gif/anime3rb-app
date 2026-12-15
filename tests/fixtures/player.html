@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Player</title></head>
+<body>
+<!-- player shell: styled by the site, no media URLs in here -->
+<style>
+.wrap{position:fixed;top:0;left:0;right:0;bottom:0;background:#000}
+video,iframe{width:100%;height:100%;border:0}
+.spinner{width:48px;height:48px;border:3px solid #333;border-radius:50%}
+.label{font:14px/1.6 sans-serif;color:#aaa}
+.menu{position:absolute;bottom:12px;left:12px}
+.menu .item{padding:6px 10px;color:#fff;background:#222;border-radius:6px}
+.menu .item+.item{margin-left:8px}
+.notice{padding:10px 14px;color:#ddd;background:#111;text-align:center}
+</style>
+<div class="wrap"><div class="spinner"></div><span class="label">جارٍ تجهيز المشغل</span><div class="menu"><span class="item">الجودة</span><span class="item">الترجمة</span></div><p class="notice">هذا المشغل تابع للموقع، يعمل بجافاسكريبت ويدعم الجودات العالية.</p></div>
+<div id="player"></div>
+<script>
+  var video_sources = [];
+  video_sources = [{"src":"","type":"video\/mp4","label":"1080p Premium","res":"10802","premium":true},
+                   {"src":"https:\/\/video.vid3rb.com\/video\/a14c9871-1295-4b45-8991-7899eab502c2?speed=420\u0026token=41364efc0429a2e0dfd6bae0549473fceed20f9dc50ca0c4722340e6e1e82792\u0026expires=1797336159","type":"video\/mp4","label":"1080p","res":"1080","premium":false},
+                   {"src":"https:\/\/video.vid3rb.com\/video\/a14c9871-124d-4cef-9714-f814b0d834f8?speed=209\u0026token=e73aeb9abaa063f52b6bd75560b01ac0a418bd425aafdb8addd784c3349e1e85\u0026expires=1797336159","type":"video\/mp4","label":"720p","res":"720","premium":false},
+                   {"src":"https:\/\/video.vid3rb.com\/video\/a14c9871-1169-439e-a6e2-ce0d622c93d9?speed=95\u0026token=a9a885f3b60e1ca912687695ae11f55a4c7f3556c80e0d1d2bcec6a1847a6c96\u0026expires=1797336159","type":"video\/mp4","label":"480p","res":"480","premium":false}];
+</script>
+</body></html>
