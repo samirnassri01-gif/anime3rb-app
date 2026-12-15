@@ -23,11 +23,16 @@
  * naruto answers 200 with 20 real results to an ordinary page fetch, so the
  * route itself is open; what differs in the app is the shape of the request -
  * no Referer, no Accept-Language, and Origin: null. The shell's fetch removes
- * those three differences, keeps the cookies the home page was given, and the
- * page falls back to the site's own search page (a real navigation) when the
- * route is refused all the same. A search that is refused even there is asked
- * for as a document (options.mode = 'doc'): a browser navigating to the form's
- * own URL, inside the site's own page. */
+ * those three differences and keeps the cookies the home page was given, and
+ * it carried the home page while search still came back refused (his
+ * diagnostics, 15 Dec: home 200, search blocked through the same bridge).
+ *
+ * So search is never asked for as a script's request at all. It goes out as a
+ * document (options.mode = 'doc'): the shell's bridge WebView navigates to the
+ * form's own URL - exactly what a typed address or a submitted form does - and
+ * hands back the finished document (js/origin.js requestNav). A shell without
+ * that route uses a hidden iframe inside the site's own page instead, and a
+ * page that is refused all the same opens the site's own search page. */
 
 (function (global) {
     'use strict';
@@ -224,8 +229,22 @@
         var shell = bridge();
         var O = (opts.viaBridge === false) ? null : origin();
 
-        function answer(status, text, path) {
-            cb({ kind: classify(status, text), text: text, status: status, path: path || '' });
+        function answer(status, text, path, stages) {
+            cb({
+                kind: classify(status, text),
+                text: text,
+                status: status,
+                path: path || '',
+                stages: stages || []
+            });
+        }
+
+        /* The stages a document request went through, for the debug line: an
+         * interstitial it waited out, the second it resolved at. */
+        function tellStages(path, stages) {
+            for (var i = 0; i < (stages || []).length; i++) {
+                note('<challenge> ' + path + ' ' + stages[i]);
+            }
         }
 
         /* The old route: the shell's own HTTP client, then the page's XHR. */
@@ -240,18 +259,47 @@
             viaXhr(url, timeout, function (status, text) { answer(status, text, 'xhr'); });
         }
 
-        /* mode:'doc' asks the bridge for the page the way a browser asks for
-         * it - a real document load inside the site's own page - which is what
-         * its search form does and what its wall lets through, where a
-         * script's fetch of the same URL is refused. */
-        var doc = (opts.mode === 'doc') && O && typeof O.requestDoc === 'function';
+        /* mode:'doc' asks for the page the way a browser asks for it, never
+         * the way a script does: no fetch, no XHR. Search goes this way
+         * because that is the shape the site's wall answers (his diagnostics:
+         * home 200 through the bridge, search blocked).
+         *
+         *   nav  the bridge WebView itself navigates to the URL - what a typed
+         *        address or a submitted form does - and the finished document
+         *        is read back whole;
+         *   doc  a hidden iframe inside the site's own page, for a shell that
+         *        has no navigation route.
+         *
+         * A shell that has neither, or refuses, still falls back to the
+         * native path so an older APK keeps working. */
+        var docRoute = '';
+        if (opts.mode === 'doc' && O && typeof O.takeable === 'function' && O.takeable(url)) {
+            if (typeof O.requestNav === 'function' && (!O.canNav || O.canNav())) {
+                docRoute = 'nav';
+            } else if (typeof O.requestDoc === 'function') {
+                docRoute = 'doc';
+            }
+        }
 
-        if (doc && typeof O.takeable === 'function' && O.takeable(url)) {
-            O.requestDoc(url, { timeout: timeout, trace: note }, function (res) {
+        if (docRoute) {
+            var ask = (docRoute === 'nav') ? O.requestNav : O.requestDoc;
+            ask.call(O, url, { timeout: timeout, trace: note }, function (res) {
                 if (res && res.ok) {
                     var body = res.text || '';
-                    note('fetch via document ' + res.status + ' ' + body.length);
-                    return answer(res.status, body, 'doc');
+                    var stages = res.stages || [];
+                    tellStages(docRoute, stages);
+                    note('fetch via ' + (docRoute === 'nav' ? 'navigation' : 'document') +
+                        ' ' + res.status + ' ' + body.length);
+                    return answer(res.status, body, docRoute, stages);
+                }
+                var why = (res && res.reason) || '';
+                /* The navigation RAN and did not land: that is the answer, and
+                 * asking again as a script's fetch would be the very shape the
+                 * wall refuses. Only a shell that would not take the
+                 * navigation at all falls back to the old path. */
+                if (docRoute === 'nav' && (why === 'nav' || why === 'timeout')) {
+                    tellStages('nav', res.stages);
+                    return answer(res.status || 0, '', 'nav', res.stages);
                 }
                 native();
             });
@@ -280,9 +328,10 @@
      *   options.retryDelays - ms between attempts; the tests pass tiny ones
      *   options.timeout     - ms for one attempt (default 15 s; the diagnostics
      *                         screen asks for less so it stays inside 30 s)
-     *   options.mode        - 'doc' asks the bridge for a real document load,
-     *                         the way the site's own search form asks, instead
-     *                         of a script's fetch of the same URL
+     *   options.mode        - 'doc' asks for the page as a DOCUMENT, never as
+     *                         a fetch: the bridge navigates to it (a typed
+     *                         address / a submitted form) and the finished
+     *                         page is read back. This is the search route.
      *   options.onRetry     - function (kind, attempt) called before each retry,
      *                         1-based, so the screen can say 'محاولة 2' */
     function get(url, cb, options) {
@@ -294,9 +343,15 @@
 
         function run(left) {
             attempt(url, opts, function (res) {
-                if (!res.kind) { return cb(null, res.text, res.status, res.path || ''); }
+                if (!res.kind) { return cb(null, res.text, res.status, res.path || '', res); }
                 if (left <= 0) {
-                    return cb({ kind: res.kind, message: MSG[res.kind] || MSG.http, status: res.status });
+                    return cb({
+                        kind: res.kind,
+                        message: MSG[res.kind] || MSG.http,
+                        status: res.status,
+                        path: res.path || '',
+                        stages: res.stages || []
+                    });
                 }
                 made += 1;
                 var delay = delays[Math.min(made - 1, delays.length - 1)];
@@ -331,6 +386,15 @@
         classify: classify,
         onNative: onNative,
         hasShell: function () { return !!bridge(); },
+        /* true when this build can ask for a page as a document (see
+         * attempt's mode:'doc'): the navigation route first, the iframe
+         * second. */
+        canDoc: function () {
+            var O = origin();
+            if (!O) { return false; }
+            if (typeof O.requestNav === 'function' && (!O.canNav || O.canNav())) { return true; }
+            return typeof O.requestDoc === 'function';
+        },
         messages: MSG,
         retryDelays: RETRY_DELAYS
     };

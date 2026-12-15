@@ -19,11 +19,20 @@
  * fingerprint, and the same user agent the WebView was loaded with. A request
  * a browser passes, this passes.
  *
- * And when even that is refused - his diagnostics: home 200 through the
- * bridge, search blocked - a page can be asked for as a DOCUMENT instead
- * (requestDoc): a hidden iframe navigates to it inside the site's own page and
- * its DOM is read back. That is exactly the shape the site's search form
- * produces when a browser submits it, so it is the shape its wall answers.
+ * And when even that is refused - his diagnostics, 15 Dec: home 200 through
+ * the bridge, search blocked, same bridge, same cookies - a page is asked for
+ * as a DOCUMENT instead, never as a script's request:
+ *
+ *   requestNav  the bridge WebView ITSELF navigates to the URL (originNav):
+ *               a real document navigation, the same thing a typed address or
+ *               a submitted form does, and the finished page's
+ *               documentElement.outerHTML is read back. If a Cloudflare
+ *               interstitial comes instead, the shell waits it out (the
+ *               challenge's own JavaScript runs, the page may navigate again)
+ *               and reads the results page that follows. This is what search
+ *               uses now;
+ *   requestDoc  a hidden iframe inside the site's own page, for a shell that
+ *               has no navigation route.
  *
  * Rules this file keeps:
  *   - the site's own host only: a fetch from anime3rb.com to video.vid3rb.com
@@ -174,6 +183,87 @@
         pump();
     }
 
+    /**
+     * One page as the ADDRESS BAR asks for it: the bridge WebView itself
+     * navigates to the URL - a real document navigation, exactly what he does
+     * when he types it or submits the site's form - and the shell hands back
+     * the finished page's own outerHTML. A challenge the site puts in the way
+     * is waited out there, inside the page, until the results appear or ten
+     * seconds pass; the stages it went through come back with the answer so a
+     * photo of the debug line says which one failed.
+     */
+    function requestNav(url, opts, cb) {
+        var o = opts || {};
+        if (typeof o.trace === 'function') { trace = o.trace; }
+        var sh = shell();
+        if (!sh || typeof sh.originNav !== 'function') { return cb({ ok: false, reason: 'off' }); }
+        if (state === 'failed') { return cb({ ok: false, reason: 'failed' }); }
+        if (state === 'off') {
+            state = 'loading';
+            try {
+                var now = sh.originState ? String(sh.originState() || '') : '';
+                if (now === 'ready') { state = 'ready'; }
+                else if (now === 'failed') { state = 'failed'; return cb({ ok: false, reason: 'failed' }); }
+            } catch (e) { /* stay loading */ }
+        }
+
+        var item = {
+            url: url,
+            cb: cb,
+            nav: true,
+            timeout: (typeof o.timeout === 'number' && o.timeout > 0) ? o.timeout : TIMEOUT,
+            id: null,
+            blocked: false,
+            done: false,
+            timer: null,
+            waitTimer: null
+        };
+        queue.push(item);
+        armWait(item);
+        pump();
+    }
+
+    /* A3Origin.onNav(id, status, body, stages) arrives here: the bridge
+     * navigated, and this is the document it ended on. 200 the page, 503 a
+     * wall that never cleared, 0 nothing loaded at all (the timeout). */
+    function onNav(id, status, body, stages) {
+        var s = parseInt(status, 10);
+        if (isNaN(s)) { s = 0; }
+        var text = (body === undefined || body === null) ? '' : String(body);
+        if (text.length > MAX_BODY) { text = text.substring(0, MAX_BODY); }
+        var told = [];
+        try { told = JSON.parse(String(stages || '[]')) || []; } catch (e) { told = []; }
+
+        var item = inFlight;
+        if (!item || item.id !== id) {
+            /* a late answer for a navigation the page already gave up on */
+            return;
+        }
+        if (s === 200 && text) {
+            return settle(item, { ok: true, status: 200, text: text, stages: told });
+        }
+        if (s === 503) {
+            return settle(item, { ok: true, status: 503, text: text, blocked: true, stages: told });
+        }
+        settle(item, { ok: false, reason: 'nav', status: s, stages: told });
+    }
+
+    /* A3Origin.onStage(text) arrives here while the bridge is navigating: one
+     * stage of the wait, written to the debug line as it happens so a photo
+     * taken mid-search already says which stage it is on. */
+    function onStage(text) {
+        var line = String(text || '').trim();
+        if (!line) { return; }
+        traceLine('<challenge> ' + line);
+    }
+
+    /* Is the navigation route there? A shell that has it is the shell this
+     * build's search runs on. */
+    function canNav() {
+        var sh = shell();
+        return !!(sh && typeof sh.originNav === 'function' && state !== 'failed');
+    }
+
     /* A3Origin.onFetch(id, status, body) arrives here through the shell. */
     function onFetch(id, status, body) {
         var s = parseInt(status, 10);
@@ -188,6 +278,13 @@
         }
 
         if (looksBlocked(s, text)) {
+            /* A navigation that lands on an interstitial has already had its
+             * wait, inside the bridge (the shell polls the DOM for the
+             * challenge to clear). Reloading the bridge here would throw that
+             * away and start again, so the refusal is reported as it is. */
+            if (item.nav) {
+                return settle(item, { ok: true, status: 503, text: text, blocked: true });
+            }
             if (!item.blocked && reloads < MAX_RELOADS) {
                 var sh = shell();
                 var answer = 'reject';
@@ -274,9 +371,11 @@
             settle(item, { ok: false, reason: 'timeout' });
         }, item.timeout);
 
-        var answer = 'reject';
+            var answer = 'reject';
         try {
-            if (item.doc && typeof sh.originDoc === 'function') {
+            if (item.nav && typeof sh.originNav === 'function') {
+                answer = sh.originNav(item.url, item.id);
+            } else if (item.doc && typeof sh.originDoc === 'function') {
                 answer = sh.originDoc(item.url, item.id);
             } else {
                 answer = sh.originFetch(item.url, item.id);
@@ -335,6 +434,10 @@
         site: SITE_HOST,
         request: request,
         requestDoc: requestDoc,
+        requestNav: requestNav,
+        onNav: onNav,
+        onStage: onStage,
+        canNav: canNav,
         onState: onState,
         onFetch: onFetch,
         available: available,
