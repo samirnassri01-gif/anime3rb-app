@@ -1,0 +1,277 @@
+'use strict';
+
+/* What a card opens, where كل الحلقات goes back to, the season bar of the six
+ * titles he named, the phone's own search box, and the two things his
+ * diagnostics proved: the ladder started on unsigned sources, and the page
+ * asked for search the way a script asks, not the way the form does.
+ *
+ * Run: node tests/nav.js <assets dir> */
+
+var fs = require('fs');
+var path = require('path');
+var harness = require('./harness.js');
+
+var assets = process.argv[2] || 'app/src/main/assets';
+var fixtureDir = path.join(__dirname, 'fixtures');
+
+function fixture(name) {
+    return fs.readFileSync(path.join(fixtureDir, name), 'utf8');
+}
+
+function title(name) {
+    return fs.readFileSync(path.join(fixtureDir, 'titles', name + '.html'), 'utf8');
+}
+
+var parse = require(path.resolve(assets, 'js', 'parse.js'));
+global.Parse = parse;
+var season = require(path.resolve(assets, 'js', 'seasons.js'));
+
+var failures = 0;
+var checks = 0;
+
+function ok(name, cond, detail) {
+    checks++;
+    if (cond) {
+        console.log('  ok   ' + name);
+    } else {
+        failures++;
+        console.log('  FAIL ' + name + (detail ? '  -> ' + detail : ''));
+    }
+}
+
+function env(routes, android) {
+    delete require.cache[path.resolve(assets, 'js', 'app.js')];
+    delete require.cache[path.resolve(assets, 'js', 'touch.js')];
+    return harness.createEnv({
+        assets: assets,
+        parse: parse,
+        routes: routes,
+        touch: true,
+        android: android
+    });
+}
+
+function screenActive(e, name) {
+    var node = e.$('screen-' + name);
+    return !!node && (' ' + node.className + ' ').indexOf(' active ') !== -1;
+}
+
+function grid(e) {
+    return e.$('series-rows').getElementsByClassName('ep-card');
+}
+
+function chips(e) {
+    return e.$('series-seasons').getElementsByClassName('season-chip');
+}
+
+function payloadOf(node) {
+    try { return JSON.parse(node.getAttribute('data-payload')); } catch (e) { return null; }
+}
+
+/* ---------- from a home card to the series ---------- */
+
+console.log('a home card that links to ONE episode');
+
+var HOME = fixture('home-episodes.html');
+var routes = {
+    '/': HOME,
+    '/titles/one-piece': title('one-piece'),
+    '/titles/naruto': title('naruto'),
+    '/titles/bleach': title('bleach'),
+    '/titles/haikyuu': title('haikyuu'),
+    '/titles/black-clover': title('black-clover')
+};
+
+var e1 = env(routes);
+var cards = e1.cards();
+ok('the home rows carry the cards the site links, episode and series alike',
+    cards.length === 5, 'cards=' + cards.length);
+ok('the first card is the one episode of One Piece',
+    payloadOf(cards[0]) && payloadOf(cards[0]).kind === 'episode' && payloadOf(cards[0]).num === 1180,
+    cards[0].getAttribute('data-payload'));
+
+e1.tap(cards[0]);
+ok('a tap on it opens the SERIES, never a lone player', screenActive(e1, 'series'),
+    'screen=' + e1.App.state.screen);
+ok('the whole run is there: all 1180 episodes', grid(e1).length === 1180, 'eps=' + grid(e1).length);
+ok('the screen counts them, in the words he asked for',
+    /الحلقات 1180/.test(e1.$('series-status').textContent), e1.$('series-status').textContent);
+ok('شاهد الآن offers the episode the card named',
+    /شاهد الآن · الحلقة 1180/.test(e1.$('series-watch').textContent), e1.$('series-watch').textContent);
+ok('that episode is marked in the grid',
+    (function () {
+        var marked = e1.$('series-rows').getElementsByClassName('current');
+        return marked.length === 1 && payloadOf(marked[0]) && payloadOf(marked[0]).num === 1180;
+    })(), 'marked=' + e1.$('series-rows').getElementsByClassName('current').length);
+ok('and the ring is on it, in the grid',
+    e1.App.focus.el && payloadOf(e1.App.focus.el) && payloadOf(e1.App.focus.el).num === 1180,
+    e1.App.focus.el && e1.App.focus.el.className);
+
+console.log('the same for a series card and a title with seasons');
+
+e1.App._test.loadHome(false);
+e1.tap(e1.cards()[2]);            /* Haikyuu!! - a /titles/ card */
+ok('a series card opens the series too', screenActive(e1, 'series'));
+ok('Haikyuu!! carries every season the site links: 5',
+    chips(e1).length === 5, 'chips=' + chips(e1).length);
+ok('the first chip is the series itself, the rest are named as the site names them',
+    /الموسم 1/.test(chips(e1)[0].textContent) &&
+    /Second Season/.test(chips(e1)[1].textContent) &&
+    /To the Top/.test(chips(e1)[2].textContent),
+    chips(e1)[0].textContent + ' | ' + chips(e1)[1].textContent + ' | ' + chips(e1)[2].textContent);
+ok('the season bar shows the count each season carries',
+    /Second Season · 25/.test(chips(e1)[1].textContent), chips(e1)[1].textContent);
+ok('the open season is the one marked current',
+    / current/.test(chips(e1)[0].className) && !/ current/.test(chips(e1)[1].className),
+    chips(e1)[0].className);
+
+/* ---------- the player goes back to the grid ---------- */
+
+console.log('كل الحلقات from the player');
+
+var routeAll = {
+    '/': HOME,
+    '/titles/naruto': title('naruto'),
+    '/episode/naruto/220': fixture('episode.html'),
+    'video.vid3rb.com/player/': fixture('player.html')
+};
+var e2 = env(routeAll);
+e2.App._test.openSeries({ slug: 'naruto', title: 'Naruto', num: 7 });
+ok('Naruto opens with its 220 episodes and the Shippuuden season beside it',
+    grid(e2).length === 220 && chips(e2).length === 2, 'eps=' + grid(e2).length + ' chips=' + chips(e2).length);
+ok('the episode a card named is marked and in reach',
+    (function () {
+        var marked = e2.$('series-rows').getElementsByClassName('current');
+        return marked.length === 1 && payloadOf(marked[0]).num === 7;
+    })());
+ok('the ring starts on that episode, not on the first',
+    payloadOf(e2.App.focus.el) && payloadOf(e2.App.focus.el).num === 7,
+    e2.App.focus.el && e2.App.focus.el.getAttribute('data-payload'));
+
+e2.tap(e2.$('series-rows').getElementsByClassName('ep-card')[6]);
+ok('a tile in the grid plays that episode', screenActive(e2, 'player'), e2.App.state.screen);
+ok('the player offers كل الحلقات', !!e2.$('player-all') && /كل الحلقات/.test(e2.$('player-all').textContent));
+
+e2.tap(e2.$('player-all'));
+ok('كل الحلقات returns to the same series grid', screenActive(e2, 'series'));
+ok('with all 220 episodes still there', grid(e2).length === 220, 'eps=' + grid(e2).length);
+ok('and the episode just watched marked and under the ring',
+    (function () {
+        var marked = e2.$('series-rows').getElementsByClassName('current');
+        return marked.length === 1 && payloadOf(marked[0]).num === 7 &&
+            payloadOf(e2.App.focus.el) && payloadOf(e2.App.focus.el).num === 7;
+    })(), 'marked=' + JSON.stringify(payloadOf(e2.$('series-rows').getElementsByClassName('current')[0])));
+
+/* ---------- an episode page that only knows its own slug ---------- */
+
+console.log('a series page that cannot be read: the episode page names the series');
+
+var e3 = env({
+    '/': HOME,
+    '/episode/orig-slug/1': fixture('episode-only.html'),
+    '/titles/naruto': title('naruto')
+});
+e3.App._test.openSeries({ slug: 'orig-slug', title: 'Naruto' });
+ok('the series page failed, the episode page named naruto',
+    /\/titles\/naruto$/.test(e3.net.calls.join(' ')), e3.net.calls.join(' , '));
+ok('and the series opened with its whole list', grid(e3).length === 220, 'eps=' + grid(e3).length);
+
+/* ---------- the phone's own search ---------- */
+
+console.log('search on a phone');
+
+var phoneLog = [];
+var PHONE = {
+    device: function () { return 'phone'; },
+    showKeyboard: function (on) { phoneLog.push(on); return 'ok'; },
+    debug: function () { }
+};
+var sr = {
+    '/': HOME,
+    '/search?q=naruto': fixture('search-results.html')
+};
+
+var p1 = env(sr, PHONE);
+/* open the real search screen the way his tap does */
+p1.tap(p1.$('screen-home').getElementsByClassName('btn')[1]);
+ok('the search screen is open', screenActive(p1, 'search'));
+ok('a real text field is on it', !/hidden/.test(p1.$('search-input').className),
+    p1.$('search-input').className);
+ok('the remote keypad is gone', /hidden/.test(p1.$('keyboard').className),
+    p1.$('keyboard').className);
+ok('the system keyboard was asked for', phoneLog.indexOf(true) !== -1, phoneLog.join(','));
+
+p1.$('search-input').value = 'naruto';
+p1.$('search-input').dispatchEvent({ type: 'input', bubbles: true });
+ok('what he types is the query', p1.App.state.search.query === 'naruto', p1.App.state.search.query);
+
+p1.tap(p1.$('screen-search').getElementsByClassName('btn')[0]);   /* بحث */
+var rows = p1.$('search-results').getElementsByClassName('sr-row');
+ok('the results are a vertical list of rows', rows.length === 2 && /sr-list/.test(p1.$('search-results').className),
+    'rows=' + rows.length + ' class=' + p1.$('search-results').className);
+ok('a row carries its series', payloadOf(rows[0]) && payloadOf(rows[0]).slug === 'naruto',
+    rows[0].getAttribute('data-payload'));
+
+p1.tap(rows[0]);
+ok('a tap on a result opens that series', screenActive(p1, 'series'), p1.App.state.screen);
+ok('and the keyboard is put away', phoneLog[phoneLog.length - 1] === false, phoneLog.join(','));
+
+console.log('search on a TV box');
+
+var t1 = env(sr);
+t1.tap(t1.$('screen-home').getElementsByClassName('btn')[1]);
+ok('the TV keeps its on-screen keypad', !/hidden/.test(t1.$('keyboard').className), t1.$('keyboard').className);
+ok('and shows no text field', /hidden/.test(t1.$('search-input').className), t1.$('search-input').className);
+
+/* ---------- search asked for as the form asks ---------- */
+
+console.log('a blocked search is asked again as a document');
+
+(function () {
+    var asked = { fetch: 0, doc: 0 };
+    global.AndroidPlayer = {
+        originState: function () { return 'ready'; },
+        originFetch: function (url, id) { asked.fetch++; return 'ok'; },
+        originDoc: function (url, id) {
+            asked.doc++;
+            setTimeout(function () {
+                global.Origin.onFetch(id, 200, '<html><body>' + new Array(80).join('x') + '</body></html>');
+            }, 0);
+            return 'ok';
+        }
+    };
+    var files = ['origin.js', 'net.js'].map(function (f) { return path.resolve(assets, 'js', f); });
+    files.forEach(function (f) { delete require.cache[f]; });
+    require(files[0]);
+    require(files[1]);
+    global.Origin.reset();
+
+    var got = null;
+    global.Net.get('https://anime3rb.com/search?q=naruto', function (err, html) {
+        got = { err: err, html: html };
+    }, { mode: 'doc', retry: false });
+    global.Origin.onState('ready');
+    setTimeout(function () {
+        ok('the document route was used, not a script fetch', asked.doc === 1 && asked.fetch === 0,
+            'doc=' + asked.doc + ' fetch=' + asked.fetch);
+        ok('and its body came back as the page', got && !got.err && /xxxx/.test(got.html),
+            JSON.stringify(got && got.err));
+    }, 20);
+}());
+
+/* ---------- the crash his diagnostics caught ---------- */
+
+console.log('the media source that crashed');
+
+var kt = fs.readFileSync(path.join(assets, '..', 'java', 'com', 'anime3rb', 'tv', 'MainActivity.kt'), 'utf8');
+ok('it holds the spec it opened with', /@Volatile private var spec: DataSpec\? = null/.test(kt) &&
+    /spec = dataSpec/.test(kt));
+ok('it only closes a source that opened', /if \(!opened\)/.test(kt) &&
+    /closeQuietly\(\)/.test(kt) && !/override fun close\(\) \{\s*try \{\s*inner\.close\(\)/.test(kt));
+ok('a body that is not video fails the tier at once', /not video/.test(kt));
+
+/* ---------- the summary ---------- */
+
+console.log('');
+console.log(failures + ' failed of ' + checks + ' checks');
+process.exit(failures ? 1 : 0);
