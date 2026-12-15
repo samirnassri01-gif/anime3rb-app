@@ -80,8 +80,29 @@ function createEnv(options) {
         seek: function () { playerCalls.push('seek'); }
     };
 
+    /* A test that needs the real parsers or a page per URL passes its own:
+     * routes maps a path ('/titles/x', '/') to the HTML the site would
+     * answer, so a season switch is a page the app really has to ask for. */
+    if (options.routes) {
+        net.get = function (url, cb) {
+            net.calls.push(url);
+            var key = String(url).replace(/^https?:\/\/anime3rb\.com/, '');
+            if (Object.prototype.hasOwnProperty.call(options.routes, key)) {
+                return cb(null, options.routes[key]);
+            }
+            cb({ kind: 'http', message: 'no route ' + key }, null);
+        };
+    }
+    if (options.parse) { parse = options.parse; }
+
     global.Net = net;
     global.Parse = parse;
+    /* the app's own season model, loaded before app.js asks for it. Only a
+     * case that brings the real parsers can bring it too: the stub page
+     * parsers know nothing about the site's markup. */
+    global.Season = options.parse
+        ? require(path.resolve(assets, 'js', 'seasons.js'))
+        : {};
     global.Player = player;
 
     var App = require(path.resolve(assets, 'js', 'app.js'));
