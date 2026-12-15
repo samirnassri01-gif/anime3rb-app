@@ -433,9 +433,14 @@
     function renderSeries(episodes) {
         var rows = els.seriesRows;
         clear(rows);
+        rows.className = 'rows grid';
+        try { rows.scrollTop = 0; } catch (e0) { /* not laid out yet */ }
         var rowNode = el('div', 'row');
-        var strip = el('div', 'strip');
+        var strip = el('div', 'strip ep-grid');
         strip.style.flexWrap = 'wrap';
+        /* the grid grows downwards: it scrolls, it is never clipped */
+        strip.style.overflowY = 'visible';
+        strip.style.overflowX = 'hidden';
 
         for (var i = 0; i < episodes.length; i++) {
             var ep = episodes[i];
@@ -585,9 +590,9 @@
         els.playerTitle.textContent = (state.series.title ? state.series.title + ' · ' : '') +
             (payload.title || ('الحلقة ' + payload.num));
         els.playerHint.textContent = 'جاري البحث على رابط المشاهدة…';
-        dbg('episode: fetch ' + payload.url);
 
         var episodeUrl = payload.url || Net.absolute('/episode/' + payload.slug + '/' + payload.num);
+        dbg('episode ' + payload.slug + ' ' + payload.num);
 
         Net.get(episodeUrl, function (err, html) {
             if (err) {
@@ -598,57 +603,91 @@
 
             var playerPage = P.parsePlayerUrl(html);
             var downloads = P.parseDownloads(html);
+            var inline = P.parseSources(html);
 
-            dbg('player page: ' + (playerPage || 'none') + ' | downloads: ' + downloads.length);
-
-            function withSources(sources) {
-                var entries = [];
-                var best = P.pickSource(sources);
-                var useExo = Player.hasExo();
-                if (best && useExo) { entries.push({ tier: 'exo', url: best.url, label: best.label }); }
-                if (best) { entries.push({ tier: 'avplay', url: best.url, label: best.label }); }
-                if (best) { entries.push({ tier: 'html5', url: best.url, label: best.label }); }
-
-                /* The download files are the second route: plain MP4 on the
-                 * site's own domain. H.264 before HEVC at the same height,
-                 * because a 2020 panel's avplay can refuse HEVC in a
-                 * progressive MP4. */
-                var ordered = downloads.slice().sort(function (a, b) {
-                    if (b.height !== a.height) { return b.height - a.height; }
-                    return (a.hevc ? 1 : 0) - (b.hevc ? 1 : 0);
-                });
-                var dlTiers = ordered.slice(0, 2);
-                for (var i = 0; i < dlTiers.length; i++) {
-                    if (useExo) { entries.push({ tier: 'exo', url: dlTiers[i].url, label: dlTiers[i].quality || dlTiers[i].label }); }
-                    entries.push({ tier: 'avplay', url: dlTiers[i].url, label: dlTiers[i].quality || dlTiers[i].label });
-                    entries.push({ tier: 'html5', url: dlTiers[i].url, label: dlTiers[i].quality || dlTiers[i].label });
-                }
-                if (playerPage) {
-                    entries.push({ tier: 'iframe', url: playerPage, label: 'site player' });
-                }
-                runPlayback(entries, best ? best.url : (playerPage || ''));
-            }
+            dbg('episode: player ' + (playerPage ? 'yes' : 'none') +
+                ' | srcs ' + inline.length + ' | dl ' + downloads.length);
 
             if (!playerPage) {
-                if (downloads.length) {
-                    withSources([]);
-                } else {
-                    playerFailed('ما لقيناش رابط المشاهدة فهاد الحلقة');
-                }
-                return;
+                /* A page whose player is built by JS carries no address we can
+                 * read. The site's own episode page is still a player, so it
+                 * becomes the last tier instead of a dead end. */
+                return buildTiers(inline, downloads, episodeUrl, 'no player url');
             }
 
-            /* Read the site's own player page to get the real MP4. It lives on
-             * video.vid3rb.com; when that read is refused the iframe tier
-             * still plays the site's player as it is. */
             Net.get(playerPage, function (err2, playerHtml) {
                 if (err2) {
-                    dbg('player page read: ' + err2.kind + ' - iframe fallback', true);
-                    return withSources([]);
+                    dbg('player page: ' + err2.kind + ' — site player kept', true);
+                    return buildTiers(inline, downloads, playerPage, 'player read ' + err2.kind);
                 }
-                withSources(P.parseSources(playerHtml));
+                buildTiers(inline.concat(P.parseSources(playerHtml)), downloads, playerPage, '');
             }, { retry: true, retryDelay: 1200 });
         });
+    }
+
+    /* The tiers, in one place and in a fixed order:
+     *
+     *   1. the episode player's own sources on video.vid3rb.com, best quality
+     *      first (a premium entry with no src is a label, and the parser drops
+     *      it);
+     *   2. the site's /download/ files, H.264 before HEVC at the same height;
+     *   3. the site's own player in an iframe, unchanged.
+     *
+     * Nothing here is first-response-wins: the episode page and the player
+     * page are both in hand before the list is built, so a slow player page
+     * can no longer lose to a download link that was already on the page. */
+    function buildTiers(sources, downloads, iframeUrl, note) {
+        var useExo = Player.hasExo();
+        var entries = [];
+        var seen = {};
+        var i;
+
+        function add(tier, url, label, kind) {
+            if (!url) { return; }
+            var key = tier + ' ' + url;
+            if (seen[key]) { return; }
+            seen[key] = true;
+            entries.push({ tier: tier, url: url, label: label || '', kind: kind || '' });
+        }
+
+        for (i = 0; i < (sources || []).length; i++) {
+            var s = sources[i];
+            if (!s || !s.url) { continue; }
+            if (useExo) { add('exo', s.url, s.label, 'source'); }
+            add('avplay', s.url, s.label, 'source');
+            add('html5', s.url, s.label, 'source');
+        }
+
+        var ordered = (downloads || []).slice().sort(function (a, b) {
+            if (b.height !== a.height) { return b.height - a.height; }
+            return (a.hevc ? 1 : 0) - (b.hevc ? 1 : 0);
+        }).slice(0, 3);
+
+        for (i = 0; i < ordered.length; i++) {
+            var d = ordered[i];
+            if (useExo) { add('exo', d.url, d.quality || d.label, 'download'); }
+            add('avplay', d.url, d.quality || d.label, 'download');
+            add('html5', d.url, d.quality || d.label, 'download');
+        }
+
+        if (iframeUrl) { add('iframe', iframeUrl, 'site player', 'site'); }
+
+        if (!entries.length) {
+            playerFailed('ما لقيناش رابط نشغلو بيه هاد الحلقة');
+            dbg('episode: no tier' + (note ? ' (' + note + ')' : ''), true);
+            return;
+        }
+
+        var count = {};
+        for (i = 0; i < entries.length; i++) {
+            count[entries[i].tier] = (count[entries[i].tier] || 0) + 1;
+        }
+        var summary = [];
+        for (var k in count) {
+            if (Object.prototype.hasOwnProperty.call(count, k)) { summary.push(k + '×' + count[k]); }
+        }
+        dbg('tiers ' + summary.join(' ') + (note ? ' · ' + note : ''));
+        runPlayback(entries, entries[0].url);
     }
 
     function runPlayback(entries, mainUrl) {
@@ -778,6 +817,14 @@
             iframeWrap: $('iframe-wrap'),
             siteFrame: $('site-frame')
         };
+
+        /* The episode grid of a long series is taller than the screen: it
+         * scrolls inside its own box, for a finger and for a remote alike,
+         * instead of being clipped by the rows container. */
+        if (els.seriesRows && els.seriesRows.style) {
+            els.seriesRows.style.overflowY = 'auto';
+            els.seriesRows.style.webkitOverflowScrolling = 'touch';
+        }
 
         renderKeyboard();
         registerTvKeys();
