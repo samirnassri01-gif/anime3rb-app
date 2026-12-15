@@ -365,6 +365,95 @@
         run(tries);
     }
 
+    /* One line naming what a page fetch went through, in the words a photo of
+     * the screen can carry:
+     *
+     *   nav 200 145233           the bridge navigated and read the page
+     *   bridge 200 145233        the bridge fetched it from inside the site
+     *   nav challenge            it landed on the site's wall and never left it
+     *   nav blocked 503          the wall answered the navigation
+     *   nav timeout              nothing landed before the clock ran out
+     *
+     * app.js's search screen and the diagnostics screen both print this, so
+     * the report and the app cannot tell different stories about the same
+     * route. */
+    function stageLine(path, status, size, stages) {
+        var p = String(path || 'plain');
+        var s = parseInt(status, 10);
+        if (isNaN(s)) { s = 0; }
+        var bytes = (typeof size === 'number') ? size : 0;
+        var line;
+        if (s >= 200 && s < 300) {
+            line = p + ' ' + s + ' ' + bytes;
+        } else if (s === 503) {
+            /* the wall answered and never cleared: the stage, not a number */
+            line = p + ' challenge';
+        } else if (!s) {
+            line = p + ' timeout';
+        } else {
+            line = p + ' blocked ' + s;
+        }
+        if (stages && stages.length) {
+            line += ' · <challenge> ' + stages.join(' ');
+        }
+        return line;
+    }
+
+    /* A page the app has to have right - search, a series page with its
+     * seasons - asked for in two steps, never the other way round:
+     *
+     *   1. PLAINLY, which is the normal path and the only one every other
+     *      page in the app takes: the bridge's own fetch from inside the
+     *      site, then the shell's client, then a plain XHR;
+     *   2. only when that was REFUSED, once more as a DOCUMENT - the bridge
+     *      navigating, or an iframe inside the site's own page - which is the
+     *      shape the site's own form has. A document request is the fallback
+     *      for a wall, never the route the app leans on.
+     *
+     * cb(err, html, status, path, info). path is the route that answered
+     * ('bridge', 'native', 'xhr', 'nav', 'document'); info.plain names the
+     * plain route's refusal when the document route then answered. */
+    function getPage(url, cb, options) {
+        var opts = options || {};
+        var plainOpts = {
+            retries: (typeof opts.retries === 'number') ? opts.retries : 1,
+            timeout: opts.timeout,
+            onRetry: opts.onRetry,
+            viaBridge: opts.viaBridge
+        };
+        if (opts.retryDelays) { plainOpts.retryDelays = opts.retryDelays; }
+
+        get(url, function (err, html, status, path, info) {
+            if (!err) { return cb(null, html, status, path || 'plain', info || {}); }
+
+            var docOpts = {
+                mode: 'doc',
+                retries: 0,
+                timeout: (typeof opts.docTimeout === 'number') ? opts.docTimeout
+                    : (typeof opts.timeout === 'number' ? opts.timeout : TIMEOUT),
+                trace: opts.trace
+            };
+
+            get(url, function (err2, html2, status2, path2, info2) {
+                if (!err2) {
+                    var ok = info2 || {};
+                    ok.plain = (err && err.path) || (info && info.path) || path || '';
+                    ok.plainKind = err.kind;
+                    return cb(null, html2, status2, path2 || 'document', ok);
+                }
+                var stages = (err.stages || []).concat(err2.stages || []);
+                cb({
+                    kind: err2.kind,
+                    message: err2.message,
+                    status: status2 || err.status,
+                    path: path2 || (info2 && info2.path) || '',
+                    stages: stages,
+                    plain: err.kind
+                }, '', status2 || err.status, path2 || '', info2 || {});
+            }, docOpts);
+        }, plainOpts);
+    }
+
     /* Absolute URL for a path or a relative href found in the site's HTML. */
     function absolute(href) {
         if (!href) { return ''; }
@@ -379,6 +468,8 @@
     var api = {
         site: SITE,
         get: get,
+        getPage: getPage,
+        stageLine: stageLine,
         /* app.js sets this to write the fetch line to the debug line. */
         setTrace: function (fn) { trace = (typeof fn === 'function') ? fn : null; },
         absolute: absolute,
