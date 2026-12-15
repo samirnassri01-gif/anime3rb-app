@@ -43,7 +43,8 @@
         </div>
     </section>
 
-    <!-- 3. Series: its episodes as a grid. -->
+    <!-- 3. Series: its seasons as one bar, and the chosen season's episodes
+         as a grid. A single-season title shows no bar. -->
     <section id="screen-series" class="screen">
         <header class="topbar">
             <div class="brand" id="series-title">…</div>
@@ -51,7 +52,9 @@
                 <button class="btn focusable" data-action="diag">تشخيص</button>
             </div>
         </header>
+        <div id="series-seasons" class="season-bar hidden"></div>
         <div id="series-rows" class="rows"></div>
+        <div id="series-status" class="status"></div>
     </section>
 
     <!-- 4. Player: avplay, or an HTML5 video, or the site's own player. -->
@@ -93,6 +96,7 @@
 
 <script src="js/net.js"></script>
 <script src="js/parse.js"></script>
+<script src="js/seasons.js"></script>
 <script src="js/player.js"></script>
 <script src="js/app.js"></script>
 <script src="js/diag.js"></script>

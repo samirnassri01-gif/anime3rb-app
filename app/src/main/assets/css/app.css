@@ -111,6 +111,42 @@ body { direction: rtl; }
 
 .btn.primary.focused { background: #ff5570; color: #fff; }
 
+/* ---------- the season bar ---------- */
+
+.season-bar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 var(--pad) 1vmin var(--pad);
+}
+
+.season-bar.hidden { display: none; }
+
+.season-chip {
+    font: inherit;
+    font-size: 1.9vmin;
+    color: var(--muted);
+    background: var(--surface);
+    border: 0.25vmin solid var(--line);
+    border-radius: 999px;
+    padding: 0.9vmin 2vmin;
+    margin: 0 1.2vmin 1.2vmin 0;
+    cursor: pointer;
+}
+
+.season-chip.current {
+    color: var(--text);
+    border-color: var(--accent);
+    background: rgba(255, 61, 90, 0.16);
+}
+
+.season-chip.focused {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.35vmin var(--accent), 0 0 3vmin rgba(255, 61, 90, 0.45);
+    background: var(--surface-high);
+    color: var(--text);
+}
+
 /* ---------- rows of cards ---------- */
 
 .rows {

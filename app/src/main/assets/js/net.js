@@ -1,16 +1,32 @@
 /* net.js - every network call in the app goes through here.
  *
- * Two rules hold everywhere:
- *   - a Cloudflare challenge, a 403 or a dead connection never reaches the UI
- *     as a blank screen: it comes back as an error the app can show;
- *   - a failed call is retried once, 1.5 s later, before it gives up. */
+ * Three rules hold everywhere:
+ *   - a Cloudflare challenge, the site's own block page, a 403 or a dead
+ *     connection never reaches the UI as a blank screen: it comes back as an
+ *     error the app can show;
+ *   - a blocked or dead call is retried twice, 1.2 s and then 3 s later, and
+ *     the caller hears about every retry so the screen can say so;
+ *   - on Android the request is made by the shell, not by the WebView: one
+ *     cookie jar for the home page, the search and every episode page, and a
+ *     browser's own headers, with no "Origin: null" - the marker a page loaded
+ *     from a file:// origin puts on every XHR, and the one the site's search
+ *     route answers with its block page while the home page loads fine.
+ *
+ * Why the site blocks search (read 15 Dec 2026): https://anime3rb.com/search?q=
+ * naruto answers 200 with 20 real results to an ordinary page fetch, so the
+ * route itself is open; what differs in the app is the shape of the request -
+ * no Referer, no Accept-Language, and Origin: null. The shell's fetch removes
+ * those three differences, keeps the cookies the home page was given, and the
+ * page falls back to the site's own search page (a real navigation) when the
+ * route is refused all the same. */
 
 (function (global) {
     'use strict';
 
     var SITE = 'https://anime3rb.com';
-    var RETRY_DELAY = 1500;
+    var RETRY_DELAYS = [1200, 3000];
     var TIMEOUT = 15000;
+    var BRIDGE = 'AndroidPlayer';
 
     var MSG = {
         blocked: 'الموقع حجب الطلب — جرب مرة أخرى',
@@ -20,15 +36,20 @@
     };
 
     /* A Cloudflare interstitial, a "checking your browser" page or the site's
-     * own bot wall: all of them must read as "blocked", not as "no content". */
+     * own bot wall: all of them must read as "blocked", not as "no content".
+     * The site's own wall is the page carrying 'الموقع حجب الطلب', which is
+     * exactly what his screenshot showed on the search route. */
     function isChallenge(html) {
         if (!html) { return false; }
         var marks = [
+            'الموقع حجب الطلب',
+            'حجب الطلب',
             'Just a moment',
             'cf-challenge',
             'challenge-platform',
             'cf-browser-verification',
             'cf_chl_opt',
+            'cf-mitigated',
             '__cf_chl',
             'Attention Required',
             'Checking your browser'
@@ -44,70 +65,149 @@
         return false;
     }
 
-    function once(url, cb, timeoutMs) {
-        var finished = false;
-        var xhr = new XMLHttpRequest();
+    /* ---------- the shell's own fetch (Android) ---------- */
 
-        function done(kind, text, status) {
-            if (finished) { return; }
-            finished = true;
-            cb(kind, text || '', status || 0);
+    var seq = 0;
+    var pending = {};
+
+    function bridge() {
+        if (typeof AndroidPlayer === 'undefined' || !AndroidPlayer) { return null; }
+        return (typeof AndroidPlayer.netFetch === 'function') ? AndroidPlayer : null;
+    }
+
+    /* The shell answers here, once per request, with the status and the body.
+     * A late answer for a request the page already gave up on is dropped. */
+    function onNative(id, status, body) {
+        var finish = pending[id];
+        if (!finish) { return; }
+        delete pending[id];
+        finish(status, body);
+    }
+
+    function viaNative(shell, url, timeout, cb) {
+        seq += 1;
+        var id = 'nf' + seq;
+        var done = false;
+        var timer = setTimeout(function () { finish(0, ''); }, timeout);
+
+        function finish(status, text) {
+            if (done) { return; }
+            done = true;
+            try { clearTimeout(timer); } catch (e) { /* older engines */ }
+            delete pending[id];
+            cb(status, text || '');
+        }
+
+        pending[id] = finish;
+        try {
+            shell.netFetch(url, id);
+        } catch (e2) {
+            delete pending[id];
+            try { clearTimeout(timer); } catch (e3) { /* older engines */ }
+            return false;
+        }
+        return true;
+    }
+
+    /* ---------- the page's own XHR (the TV) ---------- */
+
+    function viaXhr(url, timeout, cb) {
+        var xhr = new XMLHttpRequest();
+        var done = false;
+
+        function finish(status, text) {
+            if (done) { return; }
+            done = true;
+            cb(status, text || '');
         }
 
         try {
             xhr.open('GET', url, true);
-            try { xhr.overrideMimeType('text/html; charset=utf-8'); } catch (e) { /* older engines */ }
+            try { xhr.withCredentials = true; } catch (e0) { /* older engines */ }
+            try { xhr.overrideMimeType('text/html; charset=utf-8'); } catch (e1) { /* older engines */ }
+            /* The three headers a browser sends and a bare XHR does not; the
+             * ones an engine refuses to set are skipped, never thrown. */
+            try { xhr.setRequestHeader('Accept', 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'); } catch (e2) { /* refused header */ }
+            try { xhr.setRequestHeader('Accept-Language', 'ar,en;q=0.8'); } catch (e3) { /* refused header */ }
+            try { xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest'); } catch (e4) { /* refused header */ }
             try {
-                xhr.timeout = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : TIMEOUT;
-            } catch (e2) { /* older engines */ }
+                xhr.timeout = (typeof timeout === 'number' && timeout > 0) ? timeout : TIMEOUT;
+            } catch (e5) { /* older engines */ }
             xhr.onreadystatechange = function () {
                 if (xhr.readyState !== 4) { return; }
                 var status = 0;
                 var text = '';
-                try { status = xhr.status; } catch (e) { status = 0; }
-                try { text = xhr.responseText || ''; } catch (e2) { text = ''; }
-
-                if (status >= 200 && status < 300) {
-                    if (isChallenge(text)) { return done('blocked', '', status); }
-                    if (!text || text.length < 40) { return done('empty', '', status); }
-                    return done(null, text, status);
-                }
-                if (status === 0 || status === 403 || status === 429 || status === 503) {
-                    return done('blocked', '', status);
-                }
-                return done('http', '', status);
+                try { status = xhr.status; } catch (e6) { status = 0; }
+                try { text = xhr.responseText || ''; } catch (e7) { text = ''; }
+                finish(status, text);
             };
-            xhr.ontimeout = function () { done('http', '', 0); };
-            xhr.onerror = function () { done('blocked', '', 0); };
+            xhr.ontimeout = function () { finish(0, ''); };
+            xhr.onerror = function () { finish(0, ''); };
             xhr.send();
-        } catch (e3) {
-            done('http', '', 0);
+        } catch (e8) {
+            finish(0, '');
         }
+    }
+
+    /* ---------- one attempt, classified ---------- */
+
+    function classify(status, text) {
+        if (status >= 200 && status < 300) {
+            if (isChallenge(text)) { return 'blocked'; }
+            if (!text || text.length < 40) { return 'empty'; }
+            return null;
+        }
+        if (status === 0 || status === 403 || status === 429 || status === 503) { return 'blocked'; }
+        return 'http';
+    }
+
+    function attempt(url, opts, cb) {
+        var timeout = (typeof opts.timeout === 'number' && opts.timeout > 0) ? opts.timeout : TIMEOUT;
+        var shell = bridge();
+
+        function answer(status, text) {
+            cb({ kind: classify(status, text), text: text, status: status });
+        }
+
+        if (shell) {
+            if (viaNative(shell, url, timeout, answer)) { return; }
+        }
+        viaXhr(url, timeout, answer);
     }
 
     /* get(url, cb, options)
      *   cb(err, html, status) where err is null or { kind: 'blocked'|'network'|'http'|'empty', message }
-     *   options.retry   - retry once (default true)
-     *   options.timeout - ms for this call (default 15 s; the diagnostics
-     *                     screen asks for less so it stays inside 30 s)
-     *   options.quiet   - no retry (used by the player probe) */
+     *   options.retry       - false stops after the first attempt (default: 2 retries)
+     *   options.retries     - how many retries (default 2, the most the site's
+     *                         wall has ever needed to clear)
+     *   options.retryDelays - ms between attempts; the tests pass tiny ones
+     *   options.timeout     - ms for one attempt (default 15 s; the diagnostics
+     *                         screen asks for less so it stays inside 30 s)
+     *   options.onRetry     - function (kind, attempt) called before each retry,
+     *                         1-based, so the screen can say 'محاولة 2' */
     function get(url, cb, options) {
         var opts = options || {};
-        var delay = typeof opts.retryDelay === 'number' ? opts.retryDelay : RETRY_DELAY;
-        var timeout = typeof opts.timeout === 'number' ? opts.timeout : TIMEOUT;
+        var delays = (opts.retryDelays && opts.retryDelays.length) ? opts.retryDelays : RETRY_DELAYS;
+        var tries = (opts.retry === false) ? 0
+            : (typeof opts.retries === 'number' ? opts.retries : delays.length);
+        var made = 0;
 
-        once(url, function (kind, text, status) {
-            if (!kind) { return cb(null, text, status); }
-            if (opts.retry === false) {
-                return cb({ kind: kind, message: MSG[kind] || MSG.http });
-            }
-            setTimeout(function () {
-                once(url, function (kind2, text2, status2) {
-                    if (!kind2) { return cb(null, text2, status2); }
-                    cb({ kind: kind2, message: MSG[kind2] || MSG.http });
-                }, timeout);
-            }, delay);
-        }, timeout);
+        function run(left) {
+            attempt(url, opts, function (res) {
+                if (!res.kind) { return cb(null, res.text, res.status); }
+                if (left <= 0) {
+                    return cb({ kind: res.kind, message: MSG[res.kind] || MSG.http, status: res.status });
+                }
+                made += 1;
+                var delay = delays[Math.min(made - 1, delays.length - 1)];
+                if (typeof opts.onRetry === 'function') {
+                    try { opts.onRetry(res.kind, made); } catch (e) { /* the caller's */ }
+                }
+                setTimeout(function () { run(left - 1); }, delay);
+            });
+        }
+
+        run(tries);
     }
 
     /* Absolute URL for a path or a relative href found in the site's HTML. */
@@ -126,8 +226,11 @@
         get: get,
         absolute: absolute,
         isChallenge: isChallenge,
+        classify: classify,
+        onNative: onNative,
+        hasShell: function () { return !!bridge(); },
         messages: MSG,
-        retryDelay: RETRY_DELAY
+        retryDelays: RETRY_DELAYS
     };
 
     global.Net = api;
