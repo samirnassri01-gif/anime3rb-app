@@ -31,6 +31,12 @@ jobs:
       - name: Headless diagnostics test (report lines, tier probes, timeouts)
         run: node tests/diag.js app/src/main/assets
 
+      - name: Headless seasons test (switcher, full episode list, pagination)
+        run: node tests/seasons.js app/src/main/assets
+
+      - name: Headless search test (block -> retry -> site search)
+        run: node tests/search.js app/src/main/assets
+
       # The diagnostics screen prints the tag of the build it is running, so
       # the report names the exact APK. Stamped here, not shipped from the
       # repo: tools/assets.sha256 gates the tested web UI, which is checked
