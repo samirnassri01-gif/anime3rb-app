@@ -300,9 +300,14 @@
                 if (NOT_A_SEASON.test(name)) { continue; }
                 var info = String(c.info || c.title || '');
                 var count = countFrom(info);
-                /* a movie or an OVA the site names without the word: one
-                 * episode is not a season of anything */
-                if (count === 1) { continue; }
+                /* A movie or an OVA the site names without the word has one
+                 * episode, and one episode is not a season of anything. Two
+                 * episodes is the other shape of the same thing: Haikyuu!!
+                 * Riku vs. Kuu is a two-part bonus that sits in the related
+                 * block beside the four real seasons, so the family he asked
+                 * for is five, not six. A title that names a season keeps its
+                 * place whatever its count. */
+                if (count && count < 3 && !seasonInfo(name)) { continue; }
                 pool.push({
                     slug: c.slug,
                     url: c.url || P().absolute('/titles/' + c.slug),
