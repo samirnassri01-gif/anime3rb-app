@@ -1,0 +1,112 @@
+'use strict';
+
+/* Headless run of the Android build's own page: the real index.html and the
+ * real js/app.js from the APK's assets, with only the network and the site's
+ * parsers stubbed, because those are not what is under test. */
+
+var fs = require('fs');
+var path = require('path');
+var dom = require('./dom.js');
+
+function item(slug, title) {
+    return { kind: 'series', slug: slug, num: null, url: null, title: title, poster: 'https://anime3rb.com/i/' + slug + '.jpg', sub: 'الحلقة 12' };
+}
+
+function createEnv(options) {
+    var assets = options.assets;
+    var html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
+    var document = dom.parse(html);
+
+    global.document = document;
+    global.window = global;
+    if (options.touch) {
+        Object.defineProperty(global, 'navigator', { value: { maxTouchPoints: 2 }, configurable: true });
+    }
+    global.__ANIME3RB_TV_TEST__ = true;
+    global.setTimeout = setTimeout;
+
+    var net = {
+        site: 'https://anime3rb.com',
+        calls: [],
+        fail: false,
+        absolute: function (p) { return 'https://anime3rb.com' + p; },
+        get: function (url, cb) {
+            net.calls.push(url);
+            if (net.fail) { return cb({ kind: 'network', message: 'ما قدرناش نوصلو' }, null); }
+            cb(null, '<html>' + url + '</html>');
+        }
+    };
+
+    var episodes = [
+        { slug: 'one-piece', num: 1, url: 'https://anime3rb.com/episode/one-piece/1', title: 'الحلقة 1' },
+        { slug: 'one-piece', num: 2, url: 'https://anime3rb.com/episode/one-piece/2', title: 'الحلقة 2' }
+    ];
+
+    var parse = {
+        parseHome: function () {
+            return [
+                { title: 'الأنميات المثبتة', items: [item('one-piece', 'One Piece'), item('naruto', 'Naruto')] },
+                { title: 'أحدث الحلقات', items: [item('bleach', 'Bleach')] }
+            ];
+        },
+        parseH1: function () { return 'One Piece'; },
+        parseEpisodes: function () { return episodes.slice(); },
+        parseSearch: function () { return { items: [item('naruto', 'Naruto')] }; },
+        parsePlayerUrl: function (html) {
+            return /\/episode\//.test(html) ? 'https://anime3rb.com/player/one-piece-1' : '';
+        },
+        parseDownloads: function () { return []; },
+        parseSources: function () {
+            return [{ label: '1080p', url: 'https://video.vid3rb.com/one-piece-1.mp4', height: 1080, quality: '1080p' }];
+        },
+        pickSource: function (sources) { return sources && sources.length ? sources[0] : null; },
+        searchUrl: function (q) { return 'https://anime3rb.com/?s=' + encodeURIComponent(q); }
+    };
+
+    var playerCalls = [];
+    var player = {
+        hasExo: function () { return true; },
+        init: function () { },
+        playList: function () { playerCalls.push('playList'); },
+        stop: function () { playerCalls.push('stop'); },
+        toggle: function () { playerCalls.push('toggle'); },
+        seek: function () { playerCalls.push('seek'); }
+    };
+
+    global.Net = net;
+    global.Parse = parse;
+    global.Player = player;
+
+    var App = require(path.resolve(assets, 'js', 'app.js'));
+    global.App = App;
+
+    if (options.touch) {
+        require(path.resolve(assets, 'js', 'touch.js'));
+    }
+
+    App.boot();
+
+    return {
+        document: document,
+        App: App,
+        net: net,
+        parse: parse,
+        playerCalls: playerCalls,
+        $: function (id) { return document.getElementById(id); },
+        cards: function () { return document.getElementById('home-rows').getElementsByClassName('card'); },
+        tap: function (node) {
+            /* A real finger lands on the deepest thing under it, and the click
+             * bubbles from there. */
+            if (!node) { return null; }
+            var deep = node;
+            while (deep.children.length && deep.children[0].nodeType === 1) { deep = deep.children[0]; }
+            deep.dispatchEvent({ type: 'click', bubbles: true });
+            return deep;
+        },
+        key: function (code) {
+            document.dispatchEvent({ type: 'keydown', keyCode: code, bubbles: true, preventDefault: function () { } });
+        }
+    };
+}
+
+module.exports = { createEnv: createEnv };
