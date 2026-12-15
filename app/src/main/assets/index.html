@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <title>Anime3rb</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- Debug line: player tier, avplay state and the resolved stream URL,
+         small enough to read from the sofa in a photo. -->
+    <div id="dbg" class="dbg"></div>
+
+    <!-- 1. Home: the site's own sections as horizontal poster rows. -->
+    <section id="screen-home" class="screen">
+        <header class="topbar">
+            <div class="brand"><span class="brand-dot"></span> ANIME3RB</div>
+            <div class="topbar-actions">
+                <button class="btn focusable" data-action="search">بحث</button>
+                <button class="btn focusable" data-action="reload">تحديث</button>
+            </div>
+        </header>
+        <div id="home-rows" class="rows"></div>
+        <div id="home-status" class="status"></div>
+    </section>
+
+    <!-- 2. Search: on-screen keyboard, plus a shortcut to the site's search. -->
+    <section id="screen-search" class="screen">
+        <header class="topbar">
+            <div class="brand"><span class="brand-dot"></span> بحث</div>
+            <div class="topbar-actions">
+                <button class="btn focusable" data-action="site-search">بحث الموقع</button>
+                <button class="btn focusable" data-action="clear">مسح</button>
+            </div>
+        </header>
+        <div class="search-body">
+            <div id="search-echo" class="search-echo"></div>
+            <div id="keyboard" class="keyboard"></div>
+            <div id="search-results" class="rows rows-grid"></div>
+        </div>
+    </section>
+
+    <!-- 3. Series: its episodes as a grid. -->
+    <section id="screen-series" class="screen">
+        <header class="topbar">
+            <div class="brand" id="series-title">…</div>
+        </header>
+        <div id="series-rows" class="rows"></div>
+    </section>
+
+    <!-- 4. Player: avplay, or an HTML5 video, or the site's own player. -->
+    <section id="screen-player" class="screen player">
+        <div id="player-stage" class="player-stage"></div>
+        <div class="player-hud">
+            <div id="player-title" class="player-title"></div>
+            <div id="player-hint" class="player-hint"></div>
+        </div>
+    </section>
+
+    <!-- Error / loading overlay, focusable so the remote can retry. -->
+    <div id="overlay" class="overlay">
+        <div class="overlay-box">
+            <div id="overlay-text" class="overlay-text"></div>
+            <button id="overlay-btn" class="btn primary focusable" data-action="overlay-retry">جرب مرة أخرى</button>
+        </div>
+    </div>
+
+    <!-- The site's own search page, opened by the search shortcut. -->
+    <div id="iframe-wrap" class="iframe-wrap"><iframe id="site-frame" src=""></iframe></div>
+</div>
+
+<script src="js/net.js"></script>
+<script src="js/parse.js"></script>
+<script src="js/player.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
