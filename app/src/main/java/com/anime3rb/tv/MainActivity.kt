@@ -49,8 +49,10 @@ import java.net.CookieHandler
 import java.net.CookieManager
 import java.net.CookiePolicy
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Anime3rb for Android.
@@ -119,6 +121,13 @@ class MainActivity : Activity() {
      * screen he is watching is never taken over by the test. */
     private var diagPlayer: ExoPlayer? = null
 
+    /* The phone as the TV's proxy (see PageProxy): the TV's engine cannot pass
+     * the site's challenge, this phone's bridge can. One callback per request
+     * in flight, keyed by the id the proxy made up. */
+    private var pageProxy: PageProxy? = null
+    private val proxyPending = ConcurrentHashMap<String, (Int, String) -> Unit>()
+    private val proxyWatch = ConcurrentHashMap<String, Runnable>()
+
     /* One cookie jar for every page this shell fetches: what the home page is
      * given goes to the search and to every episode after it, which is what a
      * browser does and what the site's own wall expects. */
@@ -161,6 +170,12 @@ class MainActivity : Activity() {
         /* One page of the site, fetched by the shell for the page. */
         private const val PAGE_TIMEOUT_MS = 15000
         private const val MAX_PAGE_CHARS = 700000
+
+        /* The proxy the TV reads its pages through. A page it cannot answer
+         * inside 18 s is a timeout, never a page that lands after the TV has
+         * given up on it. */
+        private const val PROXY_PORT = 8081
+        private const val PROXY_ANSWER_TIMEOUT_MS = 18000L
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -172,6 +187,7 @@ class MainActivity : Activity() {
         immersive()
         web.loadUrl(START_URL)
         loadOrigin()
+        startProxy()
     }
 
     @Suppress("SetJavaScriptEnabled", "DEPRECATION")
@@ -529,6 +545,8 @@ class MainActivity : Activity() {
                 info.put("app", appVersion())
                 info.put("build", buildTag())
                 info.put("device", deviceLine())
+                info.put("proxy", PROXY_PORT.toString() + " " +
+                    if (originReady) "ready" else (if (originFailed) "failed" else "busy"))
                 info.toString()
             } catch (e: Exception) {
                 ""
@@ -598,6 +616,116 @@ class MainActivity : Activity() {
         }
     }
 
+    /* ---------- the phone as the TV's proxy ---------- */
+
+    /**
+     * Port 8081 on the LAN, for the TV: the TV's own engine cannot pass the
+     * site's challenge, the bridge inside this phone can. The proxy asks the
+     * bridge for a page and hands the answer back to the TV untouched - a
+     * refusal stays a refusal, so the TV's own ladder decides what to do next.
+     */
+    private fun startProxy() {
+        val proxy = PageProxy(PROXY_PORT, object : PageProxy.Host {
+            override fun ready(): Boolean = originReady && navPending == null
+
+            override fun page(id: String, url: String, callback: (Int, String) -> Unit) {
+                proxyPending[id] = callback
+                if (originAllowed(url) && originReady && navPending == null) {
+                    runOnUiThread { evalOriginFetch(url, id) }
+                } else {
+                    /* The player page lives on video.vid3rb.com, a host the
+                     * bridge cannot fetch from inside the site: the shell's
+                     * own client, with this app's cookies and headers. */
+                    Thread {
+                        val (status, body) = fetchPageSync(url)
+                        val waiting = proxyPending.remove(id)
+                        if (waiting != null) {
+                            proxyWatch.remove(id)?.let { origin.removeCallbacks(it) }
+                            waiting(status, body)
+                        }
+                    }.start()
+                }
+                val late = Runnable {
+                    val waiting = proxyPending.remove(id)
+                    if (waiting != null) waiting(0, "")
+                }
+                proxyWatch[id] = late
+                origin.postDelayed(late, PROXY_ANSWER_TIMEOUT_MS)
+            }
+
+            override fun headers(url: String): Map<String, String> = mediaHeaders(url)
+
+            override fun note(line: String) {
+                runOnUiThread {
+                    debugLine.text = line
+                    debugLine.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
+                }
+            }
+        })
+        pageProxy = proxy
+        proxy.start()
+    }
+
+    /** The headers a media request carries: the desktop UA, the site's
+     *  Referer, and the cookies the site gave this app. */
+    private fun mediaHeaders(url: String): Map<String, String> {
+        val out = HashMap<String, String>()
+        out["User-Agent"] = UA_DESKTOP
+        out["Referer"] = "https://anime3rb.com/"
+        out["Accept"] = "video/*,*/*;q=0.8"
+        try {
+            val request: MutableMap<String, List<String>> = HashMap()
+            val jar = cookies.get(URI(url), request)
+            val cookie = jar["Cookie"]
+            if (cookie != null && cookie.isNotEmpty()) out["Cookie"] = cookie.joinToString("; ")
+        } catch (e: Exception) {
+            // no cookies for this URL: the request goes as it is
+        }
+        return out
+    }
+
+    /**
+     * One page the way the bridge's own client asks for it, on the calling
+     * thread: the desktop UA, a Referer, an Accept-Language, redirects
+     * followed, the shared cookie jar. A refusal still returns its body so the
+     * TV can tell a wall from a blank.
+     */
+    private fun fetchPageSync(url: String): Pair<Int, String> {
+        var status = 0
+        var body = ""
+        var open: HttpURLConnection? = null
+        try {
+            val c = URL(url).openConnection() as HttpURLConnection
+            open = c
+            c.requestMethod = "GET"
+            c.instanceFollowRedirects = true
+            c.connectTimeout = PAGE_TIMEOUT_MS
+            c.readTimeout = PAGE_TIMEOUT_MS
+            c.setRequestProperty("User-Agent", UA_DESKTOP)
+            c.setRequestProperty("Referer", "https://anime3rb.com/")
+            c.setRequestProperty(
+                "Accept",
+                "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
+            )
+            c.setRequestProperty("Accept-Language", "ar,en;q=0.8")
+            c.connect()
+            status = c.responseCode
+            val stream = if (status in 200..299) c.inputStream else c.errorStream
+            body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+        } catch (e: Exception) {
+            status = 0
+            body = ""
+        } finally {
+            try {
+                open?.disconnect()
+            } catch (ignored: Exception) {
+                // nothing to close
+            }
+        }
+        if (body.length > MAX_PAGE_CHARS) body = body.substring(0, MAX_PAGE_CHARS)
+        return Pair(status, body)
+    }
+
     /* ---------- the hidden WebView's own interface ---------- */
 
     /** What the bridge WebView answers with: its probe, and one fetched page. */
@@ -624,6 +752,14 @@ class MainActivity : Activity() {
             val tag = id ?: return
             var text = body ?: ""
             if (text.length > MAX_PAGE_CHARS) text = text.substring(0, MAX_PAGE_CHARS)
+            /* A page the TV asked for through the proxy is answered to the
+             * socket that is waiting on it, not to the app's own page. */
+            val waiting = proxyPending.remove(tag)
+            if (waiting != null) {
+                proxyWatch.remove(tag)?.let { origin.removeCallbacks(it) }
+                waiting(status, text)
+                return
+            }
             jsOriginFetch(tag, status, text)
         }
     }
@@ -1477,6 +1613,12 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        try {
+            pageProxy?.stop()
+        } catch (e: Exception) {
+            // the socket is already gone
+        }
+        pageProxy = null
         stopExoTest()
         try {
             exo?.release()
