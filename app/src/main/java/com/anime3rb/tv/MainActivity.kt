@@ -37,8 +37,10 @@ import androidx.media3.ui.PlayerView
  * runs in a Media3 ExoPlayer PlayerView on top of it; if ExoPlayer cannot play
  * the URL the page falls back to its own <video>, then to the site's player.
  *
- * D-pad and media keys are turned into the page's own key codes, so a phone, a
- * remote on an Android TV box and a game pad all drive the same navigation.
+ * D-pad and media keys are turned into the page's own key codes, so a remote on
+ * an Android TV box and a game pad drive the same navigation. A phone has no
+ * D-pad, so js/touch.js turns a finger into the same activation the Enter key
+ * does, and this shell turns a tap on the video into pause and play.
  */
 class MainActivity : Activity() {
 
@@ -110,6 +112,29 @@ class MainActivity : Activity() {
         playerView.setShutterBackgroundColor(Color.BLACK)
         playerView.keepScreenOn = true
         playerView.visibility = View.GONE
+        // A phone has no OK key on the video: a tap there pauses it or plays it
+        // on, and the page's debug line says which.
+        playerView.setOnClickListener {
+            exo?.let { p ->
+                val note: String
+                when {
+                    p.isPlaying -> {
+                        p.pause()
+                        note = "paused"
+                    }
+                    p.playbackState == Player.STATE_ENDED -> {
+                        p.seekTo(0L)
+                        p.play()
+                        note = "playing"
+                    }
+                    else -> {
+                        p.play()
+                        note = "playing"
+                    }
+                }
+                jsExoNote("tap $note")
+            }
+        }
         root.addView(
             playerView,
             FrameLayout.LayoutParams(
