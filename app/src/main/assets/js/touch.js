@@ -45,11 +45,17 @@
         return null;
     }
 
+    /* The debug line names exactly what was tapped, so a photo of the screen
+     * says which episode was asked for: 'tap 3: episode one-piece 12'. */
     function nameOf(node) {
         var payload = node.getAttribute('data-payload');
         if (payload) {
             try {
                 var p = JSON.parse(payload);
+                if (p.kind === 'episode') {
+                    return 'episode ' + (p.slug || '') + ' ' + (p.num === undefined || p.num === null ? '?' : p.num);
+                }
+                if (p.kind === 'series') { return 'series ' + (p.slug || p.url || p.title || ''); }
                 return (p.kind || 'card') + ' ' + (p.slug || p.url || p.title || '');
             } catch (e) {
                 return 'card (bad payload)';
@@ -129,15 +135,28 @@
         writeLine('tap ' + taps + ': ' + name, false);
     }
 
-    /* ---------- a phone screen scrolls the rows it cannot fit ---------- */
+    /* ---------- a phone screen scrolls what it cannot fit ---------- */
 
+    /* A phone screen scrolls the rows and the episode grid it cannot fit.
+     * The grid is the one that bit him: a series with 100+ episodes is taller
+     * than the screen, and a tile outside a clipped box cannot be tapped. */
     function allowRowScroll() {
-        var rows = doc.getElementById('home-rows');
-        if (!rows || !rows.style) { return; }
+        var ids = ['home-rows', 'series-rows'];
+        for (var i = 0; i < ids.length; i++) {
+            var rows = doc.getElementById(ids[i]);
+            if (!rows || !rows.style) { continue; }
+            try {
+                rows.style.overflowY = 'auto';
+                rows.style.webkitOverflowScrolling = 'touch';
+            } catch (e) { /* an engine without inline styles */ }
+        }
         try {
-            rows.style.overflowY = 'auto';
-            rows.style.webkitOverflowScrolling = 'touch';
-        } catch (e) { /* an engine without inline styles */ }
+            var strips = doc.querySelectorAll('#series-rows .strip');
+            for (var k = 0; k < strips.length; k++) {
+                strips[k].style.overflowY = 'visible';
+                strips[k].style.overflowX = 'hidden';
+            }
+        } catch (e2) { /* older engine */ }
     }
 
     function touchCapable() {

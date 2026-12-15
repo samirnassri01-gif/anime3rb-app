@@ -35,17 +35,48 @@
     }
 
     /* The Android shell injects AndroidPlayer. ExoPlayer gets the resolved
-     * MP4, and the shell calls exoNote / exoError back on this object. */
-    var exo = { url: '', onFail: null, advanced: true };
+     * MP4, and the shell calls exoNote / exoError back on this object.
+     *
+     * Two things the shell cannot decide belong here:
+     *   - a stall: a /download/ URL that answers HTML sits in "buffering"
+     *     forever and never raises an error, so a tier that has not reached
+     *     ready within WATCHDOG_MS is declared dead and the next one starts;
+     *   - a token that the host refuses: the same /video/<uuid> with a
+     *     different ?speed= is tried before the tier is given up. */
+    var exo = { url: '', onFail: null, advanced: true, ready: false };
+    var watchdog = null;
+
+    var WATCHDOG_MS = (typeof global.__a3WatchdogMs === 'number') ? global.__a3WatchdogMs : 8000;
 
     function hasExo() {
         return typeof global.AndroidPlayer !== 'undefined' && global.AndroidPlayer &&
             typeof global.AndroidPlayer.play === 'function';
     }
 
+    function stopWatchdog() {
+        if (watchdog) {
+            clearTimeout(watchdog);
+            watchdog = null;
+        }
+    }
+
+    function startWatchdog() {
+        stopWatchdog();
+        if (!(WATCHDOG_MS > 0) || typeof setTimeout !== 'function') { return; }
+        watchdog = setTimeout(function () {
+            watchdog = null;
+            if (!exo.url || exo.advanced || exo.ready) { return; }
+            exo.advanced = true;
+            setState('exo stall');
+            var cb = exo.onFail;
+            setTimeout(function () { if (cb) { cb('stall'); } }, 60);
+        }, WATCHDOG_MS);
+    }
+
     function exoPlay(url, onFail) {
-        exo = { url: url, onFail: onFail, advanced: false };
+        exo = { url: url, onFail: onFail, advanced: false, ready: false };
         setState('exo opening');
+        startWatchdog();
         var answer = '';
         try {
             answer = String(global.AndroidPlayer.play(url) || '');
@@ -54,26 +85,76 @@
         }
         if (answer === 'reject') {
             exo.advanced = true;
+            stopWatchdog();
             setState('exo refused');
             setTimeout(onFail, 120);
         }
     }
 
     /* Called by the Android shell as playback moves on: playing, buffering,
-     * ready, ended. Only the debug line changes. */
+     * ready, ended. Only 'ready'/'playing'/'ended' mean the tier is alive. */
     function exoNote(text) {
         if (!exo.url || exo.advanced) { return; }
+        if (text === 'ready' || text === 'playing' || text === 'ended') {
+            exo.ready = true;
+            stopWatchdog();
+        }
         setState('exo ' + text);
     }
 
-    /* Called by the Android shell when ExoPlayer cannot play the URL: the
-     * next tier (the page's own <video>, then the site player) takes over. */
+    /* Called by the Android shell when ExoPlayer cannot play the URL: a codec
+     * it refuses, a 403, or a body that is not video at all. */
     function exoError(text) {
         if (exo.advanced) { return; }
         exo.advanced = true;
+        stopWatchdog();
         setState('exo fail' + (text ? ' ' + String(text).substring(0, 40) : ''));
         var cb = exo.onFail;
-        setTimeout(function () { if (cb) { cb(); } }, 120);
+        setTimeout(function () { if (cb) { cb('error'); } }, 120);
+    }
+
+    /* ---------- the ?speed= variant ---------- */
+
+    function withoutParam(url, name) {
+        var q = url.indexOf('?');
+        if (q === -1) { return url; }
+        var head = url.substring(0, q);
+        var parts = url.substring(q + 1).split('&');
+        var keep = [];
+        for (var i = 0; i < parts.length; i++) {
+            if (!parts[i]) { continue; }
+            if (parts[i].indexOf(name + '=') === 0) { continue; }
+            keep.push(parts[i]);
+        }
+        return keep.length ? head + '?' + keep.join('&') : head;
+    }
+
+    function withParam(url, name, value) {
+        var clean = withoutParam(url, name);
+        return clean + (clean.indexOf('?') === -1 ? '?' : '&') + name + '=' + value;
+    }
+
+    /* The site names its sources as /video/<uuid>?speed=<n>&token=…, and a
+     * plain /video/<uuid> with only a token is refused (403) where the speed
+     * variant answers. So a source that carries no speed= is tried once more
+     * with ?speed= before its tier is dropped. A stall is not a refusal: it
+     * gets no second try, it goes straight to the next tier. */
+    function needsSpeedVariant(url) {
+        if (!/^https?:\/\/video\.vid3rb\.com\/video\//i.test(url)) { return false; }
+        return !/[?&]speed=/i.test(url);
+    }
+
+    function tryEntry(entry, onGiveUp) {
+        function fail(why) {
+            if (why === 'error' && !entry.triedSpeed && needsSpeedVariant(entry.url)) {
+                entry.triedSpeed = true;
+                setState('exo retry speed');
+                exoPlay(withParam(entry.url, 'speed', 'slow'), fail);
+                return;
+            }
+            onGiveUp();
+        }
+        exoPlay(entry.url, fail);
     }
 
     function setState(text) {
@@ -97,12 +178,14 @@
             try { webapis.avplay.close(); } catch (e3) { /* not open */ }
         }
         exo.advanced = true;
+        stopWatchdog();
         if (hasExo()) {
             try { global.AndroidPlayer.stop(); } catch (e4) { /* shell gone */ }
         }
     }
 
     function next() {
+        stopWatchdog();
         at++;
         if (at >= list.length) {
             setState('failed');
@@ -133,7 +216,7 @@
 
         if (entry.tier === 'exo') {
             if (!hasExo()) { return next(); }
-            exoPlay(entry.url, next);
+            tryEntry(entry, next);
             return;
         }
 
@@ -207,6 +290,16 @@
     function html5Play(url, onFail) {
         setState('html5 loading');
         videoEl = document.createElement('video');
+        /* a <video> that never loads and never errors is the same trap as a
+         * stalled ExoPlayer: give it the watchdog too */
+        stopWatchdog();
+        if (WATCHDOG_MS > 0 && typeof setTimeout === 'function') {
+            watchdog = setTimeout(function () {
+                watchdog = null;
+                setState('html5 stall');
+                onFail();
+            }, WATCHDOG_MS);
+        }
         videoEl.setAttribute('src', url);
         videoEl.setAttribute('playsinline', 'true');
         videoEl.setAttribute('controls', 'controls');
@@ -216,14 +309,17 @@
 
         var settled = false;
         videoEl.addEventListener('loadeddata', function () {
+            stopWatchdog();
             setState('html5 ready');
             settled = true;
         }, false);
         videoEl.addEventListener('playing', function () {
+            stopWatchdog();
             setState('html5 playing');
             settled = true;
         }, false);
         videoEl.addEventListener('error', function () {
+            stopWatchdog();
             if (!settled) { setState('html5 error'); }
             onFail();
         }, false);
