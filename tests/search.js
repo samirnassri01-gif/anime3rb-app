@@ -19,6 +19,18 @@
  *   - a search that stays blocked opens the site's own search page (a real
  *     navigation), instead of leaving him on the wall.
  *
+ * And the route search actually uses now (16 Dec): the bridge WebView is sent
+ * to the search URL itself - a real document navigation, the shape a typed
+ * address or a submitted form has - and the finished document is read back.
+ * Proven here:
+ *   - the page is navigated to and NEVER fetched or XHR'd;
+ *   - an interstitial that clears gives the results page, with the stages it
+ *     went through reported for the debug line;
+ *   - a challenge served as the answer is read as blocked, never as results;
+ *   - a navigation that never lands ends at its own timeout;
+ *   - the app asks for a search exactly once, as a document, with a 12 s
+ *     budget, and says `search: nav timeout` when it fails.
+ *
  * Run: node tests/search.js <assets dir> */
 
 var fs = require('fs');
@@ -200,11 +212,219 @@ function shellHangsUp() {
             !!err && err.kind === 'blocked', err && err.kind);
         ok('it gives up at its own timeout', took < 1500, 'took=' + took + 'ms');
         delete global.AndroidPlayer;
-        theAppFallsBack();
+        searchByNavigation();
     }, { retries: 0, timeout: 60 });
 }
 
+/* ---------- search by navigating the bridge ---------- */
+
+console.log('search asked for by navigating the bridge');
+
+function loadPair() {
+    var files = ['origin.js', 'net.js'].map(function (f) { return path.resolve(assets, 'js', f); });
+    files.forEach(function (f) { delete require.cache[f]; });
+    if (global.Origin) { delete global.Origin; }
+    if (global.Net) { delete global.Net; }
+    global.Origin = require(files[0]);
+    global.Net = require(files[1]);
+    return { Origin: global.Origin, Net: global.Net };
+}
+
+/* A shell with a navigation route: originNav(url, id) sends the bridge to the
+ * URL, and the answer comes back through Origin.onNav exactly as
+ * A3Origin.onNav does on the phone. */
+function navShell(answer) {
+    var asked = { nav: 0, fetch: 0, doc: 0, url: '' };
+    global.AndroidPlayer = {
+        originState: function () { return 'ready'; },
+        originFetch: function () { asked.fetch += 1; return 'ok'; },
+        originDoc: function () { asked.doc += 1; return 'ok'; },
+        originNav: function (url, id) {
+            asked.nav += 1;
+            asked.url = url;
+            answer(id, asked);
+            return 'ok';
+        }
+    };
+    return asked;
+}
+
+var NAV_RESULTS = fixture('search-results.html');
+var INTERSTITIAL = fixture('search-interstitial.html');
+
+function searchByNavigation() {
+    attempts = 0;
+    sent = [];
+    var asked = navShell(function (id) {
+        setTimeout(function () { global.Origin.onNav(id, 200, NAV_RESULTS, '[]'); }, 0);
+    });
+    var pair = loadPair();
+    var got = null;
+    pair.Net.get('https://anime3rb.com/search?q=naruto', function (err, html, status, path, info) {
+        got = { err: err, html: html, status: status, path: path, info: info };
+    }, { mode: 'doc', retry: false, timeout: 800 });
+    pair.Origin.onState('ready');
+
+    setTimeout(function () {
+        ok('the bridge was navigated to the search URL itself',
+            asked.nav === 1 && /\/search\?q=naruto$/.test(asked.url), JSON.stringify(asked));
+        ok('and the page was never fetched, even through the bridge',
+            asked.fetch === 0 && asked.doc === 0, JSON.stringify(asked));
+        ok('and never asked for by XHR', attempts === 0, 'xhr attempts=' + attempts);
+        ok('the whole document came back as the page',
+            !!got && !got.err && got.path === 'nav' && /نتائج البحث/.test(got.html),
+            got && JSON.stringify(got.err));
+        ok('the results parse out of it',
+            !!got && realParseSearch(got.html).length === 2,
+            got && realParseSearch(got.html).length);
+        jail();
+    }, 40);
+}
+
+function realParseSearch(html) {
+    return (require(path.resolve(assets, 'js', 'parse.js')).parseSearch(html, 'naruto').items || []);
+}
+
+/* An interstitial, then the results: the stages the wait went through come
+ * back with the page, and none of them is mistaken for content. */
+function jail() {
+    attempts = 0;
+    var asked = navShell(function (id) {
+        setTimeout(function () {
+            global.Origin.onStage('interstitial');
+            global.Origin.onNav(id, 200, NAV_RESULTS, '["interstitial","results 2.4s"]');
+        }, 0);
+    });
+    var pair = loadPair();
+    var got = null;
+    pair.Net.get('https://anime3rb.com/search?q=naruto', function (err, html, status, path, info) {
+        got = { err: err, html: html, path: path, info: info };
+    }, { mode: 'doc', retry: false, timeout: 800 });
+    pair.Origin.onState('ready');
+
+    setTimeout(function () {
+        ok('an interstitial that clears still gives the results page',
+            !!got && !got.err && /نتائج البحث/.test(got.html), got && JSON.stringify(got.err));
+        ok('and the wait is reported, stage by stage',
+            !!got && got.info && got.info.stages.join(',').indexOf('interstitial') !== -1 &&
+            /results 2\.4s/.test(got.info.stages.join(',')),
+            got && got.info && got.info.stages.join(','));
+        ok('the empty shell answered nothing at all here', asked.nav === 1);
+        wallAsAnAnswer();
+    }, 40);
+}
+
+/* The wall itself served as the navigation's answer: blocked, not results. */
+function wallAsAnAnswer() {
+    attempts = 0;
+    navShell(function (id) {
+        setTimeout(function () { global.Origin.onNav(id, 503, BLOCK, '["interstitial","timeout"]'); }, 0);
+    });
+    var pair = loadPair();
+    var got = null;
+    pair.Net.get('https://anime3rb.com/search?q=naruto', function (err, html, status, path, info) {
+        got = { err: err, html: html, path: path, info: info };
+    }, { mode: 'doc', retry: false, timeout: 800 });
+    pair.Origin.onState('ready');
+
+    setTimeout(function () {
+        ok('a challenge that never cleared is blocked, not passed on as results',
+            !!got && !!got.err && got.err.kind === 'blocked', got && got.err && got.err.kind);
+        ok('with the stage that stopped it',
+            !!got && got.err && (got.err.stages || []).join(',').indexOf('timeout') !== -1,
+            got && got.err && (got.err.stages || []).join(','));
+        nothingAtAll();
+    }, 40);
+}
+
+/* A navigation that never lands: its own timeout, and nothing hangs. */
+function nothingAtAll() {
+    attempts = 0;
+    navShell(function () { /* the bridge never answers */ });
+    var pair = loadPair();
+    var started = Date.now();
+    var got = null;
+    pair.Net.get('https://anime3rb.com/search?q=naruto', function (err) {
+        got = { err: err, path: err && err.path, took: Date.now() - started };
+    }, { mode: 'doc', retry: false, timeout: 80 });
+    pair.Origin.onState('ready');
+
+    setTimeout(function () {
+        ok('a navigation that never answers ends at its timeout',
+            !!got && !!got.err && got.err.kind === 'blocked' && got.err.status === 0,
+            got && JSON.stringify(got.err));
+        ok('it gives up at its own budget', !!got && got.took < 700, got && got.took + 'ms');
+        ok('and it knows it was the navigation that failed, not a script fetch',
+            !!got && got.path === 'nav' && attempts === 0,
+            (got && got.path) + ' xhr=' + attempts);
+        theAppSearchesByNavigating();
+    }, 300);
+}
+
 /* ---------- the app: a search that stays blocked ---------- */
+
+/* The search screen's own request: one document ask, a 12 s budget, no
+ * retries, the URL on the debug line first, and `search: nav timeout` when it
+ * never lands. */
+function theAppSearchesByNavigating() {
+    console.log('the search screen asks for a document');
+
+    var realParse2 = require(path.resolve(assets, 'js', 'parse.js'));
+    delete require.cache[path.resolve(assets, 'js', 'app.js')];
+
+    var debugLines = [];
+    var e = harness.createEnv({
+        assets: assets,
+        parse: realParse2,
+        android: {
+            device: function () { return 'phone'; },
+            showKeyboard: function () { return 'ok'; },
+            debug: function (text) { debugLines.push(String(text || '')); }
+        }
+    });
+
+    /* a build with the navigation route: the app asks once, with no retries */
+    e.net.canDoc = function () { return true; };
+
+    var seen = [];
+    e.net.get = function (url, cb, opts) {
+        seen.push({ url: url, opts: opts || {} });
+        if (/\/search\?q=naruto$/.test(url)) {
+            return cb({
+                kind: 'blocked', message: 'الموقع حجب الطلب', status: 0, path: 'nav',
+                stages: ['interstitial', 'timeout']
+            });
+        }
+        cb({ kind: 'network', message: 'none', status: 0, path: 'nav' });
+    };
+
+    e.App.state.search.query = 'naruto';
+    e.App._test.runSearch();
+
+    var asks = seen.filter(function (c) { return /\/search\?q=naruto$/.test(c.url); });
+    ok('a search is asked for exactly once', asks.length === 1, 'asks=' + asks.length);
+    ok('and as a document, never as a script request',
+        !!asks.length && asks[0].opts.mode === 'doc', asks.length && JSON.stringify(asks[0].opts));
+    ok('with the 12 s budget', !!asks.length && asks[0].opts.timeout === 12000,
+        asks.length && asks[0].opts.timeout);
+    ok('and no second chance: the navigation is the whole request',
+        !!asks.length && asks[0].opts.retries === 0, asks.length && asks[0].opts.retries);
+    ok('the URL it asked for is on the debug line first',
+        debugLines.indexOf('search-url https://anime3rb.com/search?q=naruto') !== -1,
+        debugLines.join(' | '));
+    ok('a navigation that never lands says search: nav timeout',
+        /search: nav timeout/.test(e.$('dbg').textContent), e.$('dbg').textContent);
+    ok('and names the stage that stopped it',
+        /<challenge> interstitial/.test(e.$('dbg').textContent), e.$('dbg').textContent);
+    ok('the site search page opens instead of a wall',
+        / active/.test(e.$('iframe-wrap').className) &&
+        /\/search\?q=naruto$/.test(e.$('site-frame').getAttribute('src') || ''),
+        e.$('iframe-wrap').className + ' ' + e.$('site-frame').getAttribute('src'));
+    ok('the status line says the site refused',
+        /حجب/.test(e.$('home-status').textContent), e.$('home-status').textContent);
+
+    theAppFallsBack();
+}
 
 function theAppFallsBack() {
     console.log('the search screen');
@@ -247,3 +467,4 @@ function theAppFallsBack() {
     console.log(failures + ' failed of ' + checks + ' checks');
     process.exit(failures ? 1 : 0);
 }
+

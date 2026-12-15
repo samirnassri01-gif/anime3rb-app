@@ -19,10 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # What the suites below run on is the checkout they run in, so this step
-      # records the web UI the build carries: the tests themselves are the gate.
-      - name: Record the web UI hashes
+      # The gate: the web UI this build carries is byte-for-byte the one the
+      # commit says it is. tools/assets.sha256 is committed with every change to
+      # the page, and a stale hash fails the build instead of being recorded
+      # and ignored (it was a record step in build 28; that is what let a
+      # changed net.js ship against an old hash).
+      - name: Web UI sha256 gate
         run: |
+          sha256sum -c tools/assets.sha256
           sha256sum app/src/main/assets/js/*.js app/src/main/assets/css/app.css \
             app/src/main/assets/index.html | tee /tmp/assets.sha256
 

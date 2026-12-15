@@ -1,9 +1,10 @@
 'use strict';
 
 /* What a card opens, where كل الحلقات goes back to, the season bar of the six
- * titles he named, the phone's own search box, and the two things his
- * diagnostics proved: the ladder started on unsigned sources, and the page
- * asked for search the way a script asks, not the way the form does.
+ * titles he named, قائمتي (his own strip at the bottom of the home screen),
+ * the phone's own search box, and the two things his diagnostics proved: the
+ * ladder started on unsigned sources, and the page asked for search the way a
+ * script asks, not the way the form does.
  *
  * Run: node tests/nav.js <assets dir> */
 
@@ -119,6 +120,28 @@ function env(routes, android) {
     });
 }
 
+/* The cards the site's own sections carry: قائمتي is his list, resolved
+ * against the site, and is counted on its own. */
+function siteCards(e) {
+    var rows = e.$('home-rows').getElementsByClassName('row');
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+        if (/row-mine/.test(rows[i].className)) { continue; }
+        var list = rows[i].getElementsByClassName('card');
+        for (var c = 0; c < list.length; c++) { out.push(list[c]); }
+    }
+    return out;
+}
+
+function mineRow(e) {
+    var rows = e.$('home-rows').getElementsByClassName('row-mine');
+    return rows.length ? rows[0] : null;
+}
+
+function rowsOf(e) {
+    return e.$('home-rows').getElementsByClassName('row');
+}
+
 function screenActive(e, name) {
     var node = e.$('screen-' + name);
     return !!node && (' ' + node.className + ' ').indexOf(' active ') !== -1;
@@ -151,7 +174,7 @@ var routes = {
 };
 
 var e1 = env(routes);
-var cards = e1.cards();
+var cards = siteCards(e1);
 ok('the home rows carry the cards the site links, episode and series alike',
     cards.length === 5, 'cards=' + cards.length);
 ok('the first card is the one episode of One Piece',
@@ -178,7 +201,7 @@ ok('and the ring is on it, in the grid',
 console.log('the same for a series card and a title with seasons');
 
 e1.App._test.loadHome(false);
-e1.tap(e1.cards()[2]);            /* Haikyuu!! - a /titles/ card */
+e1.tap(siteCards(e1)[2]);         /* Haikyuu!! - a /titles/ card */
 ok('a series card opens the series too', screenActive(e1, 'series'));
 ok('Haikyuu!! carries every season the site links: 5',
     chips(e1).length === 5, 'chips=' + chips(e1).length);
@@ -192,6 +215,8 @@ ok('the season bar shows the count each season carries',
 ok('the open season is the one marked current',
     / current/.test(chips(e1)[0].className) && !/ current/.test(chips(e1)[1].className),
     chips(e1)[0].className);
+
+/* ---------- قائمتي ---------- */
 
 /* ---------- the player goes back to the grid ---------- */
 
@@ -338,8 +363,74 @@ ok('it only closes a source that opened', /if \(!opened\)/.test(kt) &&
     /closeQuietly\(\)/.test(kt) && !/override fun close\(\) \{\s*try \{\s*inner\.close\(\)/.test(kt));
 ok('a body that is not video fails the tier at once', /not video/.test(kt));
 
-/* ---------- the summary ---------- */
+/* ---------- قائمتي: his own strip ---------- */
 
-console.log('');
-console.log(failures + ' failed of ' + checks + ' checks');
-process.exit(failures ? 1 : 0);
+console.log('قائمتي: his own strip');
+
+/* The strip is read after the home screen is drawn (it is the last row), so
+ * this one block waits a tick for it - everything above is synchronous. */
+console.log('قائمتي: his own strip');
+
+/* A fresh screen, read once its last row has been resolved: the strip's own
+ * debug line is the one nothing has walked over yet. */
+var m1 = env(routes);
+
+setTimeout(function () {
+
+var rowsNow = rowsOf(m1);
+var mineNode = mineRow(m1);
+
+ok('the home screen has a قائمتي row', !!mineNode);
+ok('and it is the LAST row on it',
+    !!mineNode && rowsNow[rowsNow.length - 1] === mineNode,
+    mineNode ? 'row ' + (Array.prototype.indexOf.call(rowsNow, mineNode) + 1) + ' of ' + rowsNow.length : 'none');
+ok('the row is titled قائمتي',
+    !!mineNode && /قائمتي/.test(mineNode.getElementsByClassName('row-title')[0].textContent),
+    mineNode && mineNode.getElementsByClassName('row-title')[0].textContent);
+ok('the row is on the screen once',
+    Array.prototype.filter.call(rowsNow, function (r) { return /row-mine/.test(r.className); }).length === 1,
+    Array.prototype.map.call(rowsNow, function (r) { return r.className; }).join(' | '));
+
+var mineCards = mineNode ? mineNode.getElementsByClassName('card') : [];
+ok('a card per slug the site answered, in the order he named them',
+    mineCards.length === 5 &&
+    /naruto/.test(mineCards[0].getAttribute('data-payload')) &&
+    /one-piece/.test(mineCards[1].getAttribute('data-payload')) &&
+    /bleach/.test(mineCards[2].getAttribute('data-payload')) &&
+    /black-clover/.test(mineCards[3].getAttribute('data-payload')) &&
+    /haikyuu/.test(mineCards[4].getAttribute('data-payload')),
+    Array.prototype.map.call(mineCards, function (c) {
+        return payloadOf(c) && payloadOf(c).slug;
+    }).join(','));
+
+ok('a card names the episode count and the season count from the real page',
+    !!mineCards.length && /220 حلق/.test(mineCards[0].getElementsByClassName('card-sub')[0].textContent) &&
+    /موسمين/.test(mineCards[0].getElementsByClassName('card-sub')[0].textContent),
+    mineCards.length && mineCards[0].getElementsByClassName('card-sub')[0].textContent);
+
+ok('a card carries the poster the page gave',
+    !!mineCards.length && /images\.anime3rb\.com\/naruto-1\.jpg/.test(
+        mineCards.length ? String(mineCards[0].getElementsByTagName('img')[0].getAttribute('data-src')) : ''),
+    mineCards.length && String(mineCards[0].getElementsByTagName('img')[0].getAttribute('data-src')));
+
+ok('a slug that resolved to nothing is named on the debug line, not drawn blank',
+    /naruto-shippuuden/.test(m1.$('dbg').textContent) && /nothing/.test(m1.$('dbg').textContent),
+    m1.$('dbg').textContent);
+ok('and said on the status line too',
+    /قائمتي/.test(m1.$('home-status').textContent) && /naruto-shippuuden/.test(m1.$('home-status').textContent),
+    m1.$('home-status').textContent);
+
+m1.tap(mineNode.getElementsByClassName('card')[0]);   /* Naruto */
+ok('a tap on a قائمتي card opens that series', screenActive(m1, 'series'), m1.App.state.screen);
+ok('with every episode of it', grid(m1).length === 220, 'eps=' + grid(m1).length);
+ok('and its season chips', chips(m1).length === 2, 'chips=' + chips(m1).length);
+
+m1.App._test.loadHome(false);
+ok('coming home draws the strip again, once',
+    Array.prototype.filter.call(rowsOf(m1), function (r) { return /row-mine/.test(r.className); }).length === 1,
+    Array.prototype.map.call(rowsOf(m1), function (r) { return r.className; }).join(' | '));
+
+    console.log('');
+    console.log(failures + ' failed of ' + checks + ' checks');
+    process.exit(failures ? 1 : 0);
+}, 60);
