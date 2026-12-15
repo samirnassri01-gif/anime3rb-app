@@ -10,7 +10,14 @@
  *     cookie jar for the home page, the search and every episode page, and a
  *     browser's own headers, with no "Origin: null" - the marker a page loaded
  *     from a file:// origin puts on every XHR, and the one the site's search
- *     route answers with its block page while the home page loads fine.
+ *     route answers with its block page while the home page loads fine;
+ *   - and since 15 Dec 2026 the shell's first route is the bridge: the hidden
+ *     WebView loaded at the site's own address asks for the page from inside
+ *     the site, so the challenge Cloudflare serves to app traffic is answered
+ *     by the browser engine that can answer it (js/origin.js). Only when that
+ *     bridge cannot start or cannot answer does a page go out the old native
+ *     way. Every fetch says which path served it: `fetch via bridge 200 145233`,
+ *     `challenge solving`, `fallback native 403`.
  *
  * Why the site blocks search (read 15 Dec 2026): https://anime3rb.com/search?q=
  * naruto answers 200 with 20 real results to an ordinary page fetch, so the
@@ -27,6 +34,11 @@
     var RETRY_DELAYS = [1200, 3000];
     var TIMEOUT = 15000;
     var BRIDGE = 'AndroidPlayer';
+
+    /* One line per fetch for the on-screen debug line, so a single photo says
+     * whether the bridge carried the page or the fallback did. app.js or a
+     * test sets it; with none set, note() writes the debug line itself. */
+    var trace = null;
 
     var MSG = {
         blocked: 'الموقع حجب الطلب — جرب مرة أخرى',
@@ -161,18 +173,83 @@
         return 'http';
     }
 
+    /* window in the browser, the test's own globals in node: one lookup. */
+    function shared(name) {
+        try {
+            if (typeof window !== 'undefined' && window && typeof window[name] !== 'undefined') {
+                return window[name];
+            }
+        } catch (e) { /* not a window */ }
+        try {
+            if (typeof globalThis !== 'undefined' && typeof globalThis[name] !== 'undefined') {
+                return globalThis[name];
+            }
+        } catch (e2) { /* nothing global */ }
+        return null;
+    }
+
+    /* The bridge, when this build has one and the URL is on the site's own
+     * host. Read at call time: origin.js loads before net.js, but a test or
+     * the TV build may have no bridge at all. */
+    function origin() {
+        var O = shared('Origin');
+        if (!O || typeof O.request !== 'function' || typeof O.available !== 'function') { return null; }
+        try { return O.available() ? O : null; } catch (e) { return null; }
+    }
+
+    function note(line) {
+        if (typeof trace === 'function') {
+            try { trace(line); return; } catch (e) { /* fall through and write it */ }
+        }
+        /* Nobody registered a sink (app.js does on boot, the tests do their
+         * own): write the page's debug line itself, in the two places app.js
+         * writes it - the line on screen and the TextView the shell draws
+         * over the video - so a photo of the phone still says which path
+         * carried the page. */
+        try {
+            if (typeof document !== 'undefined' && document.getElementById) {
+                var line2 = document.getElementById('dbg');
+                if (line2) { line2.textContent = line; }
+            }
+            if (typeof AndroidPlayer !== 'undefined' && AndroidPlayer && AndroidPlayer.debug) {
+                AndroidPlayer.debug(line);
+            }
+        } catch (e2) { /* nothing to write to */ }
+    }
+
     function attempt(url, opts, cb) {
         var timeout = (typeof opts.timeout === 'number' && opts.timeout > 0) ? opts.timeout : TIMEOUT;
         var shell = bridge();
+        var O = (opts.viaBridge === false) ? null : origin();
 
-        function answer(status, text) {
-            cb({ kind: classify(status, text), text: text, status: status });
+        function answer(status, text, path) {
+            cb({ kind: classify(status, text), text: text, status: status, path: path || '' });
         }
 
-        if (shell) {
-            if (viaNative(shell, url, timeout, answer)) { return; }
+        /* The old route: the shell's own HTTP client, then the page's XHR. */
+        function native() {
+            if (shell) {
+                var started = viaNative(shell, url, timeout, function (status, text) {
+                    note('fallback native ' + status);
+                    answer(status, text, 'native');
+                });
+                if (started) { return; }
+            }
+            viaXhr(url, timeout, function (status, text) { answer(status, text, 'xhr'); });
         }
-        viaXhr(url, timeout, answer);
+
+        if (O && typeof O.takeable === 'function' && O.takeable(url)) {
+            O.request(url, { timeout: timeout, trace: note }, function (res) {
+                if (res && res.ok) {
+                    var body = res.text || '';
+                    note('fetch via bridge ' + res.status + ' ' + body.length);
+                    return answer(res.status, body, 'bridge');
+                }
+                native();
+            });
+            return;
+        }
+        native();
     }
 
     /* get(url, cb, options)
@@ -194,7 +271,7 @@
 
         function run(left) {
             attempt(url, opts, function (res) {
-                if (!res.kind) { return cb(null, res.text, res.status); }
+                if (!res.kind) { return cb(null, res.text, res.status, res.path || ''); }
                 if (left <= 0) {
                     return cb({ kind: res.kind, message: MSG[res.kind] || MSG.http, status: res.status });
                 }
@@ -224,6 +301,8 @@
     var api = {
         site: SITE,
         get: get,
+        /* app.js sets this to write the fetch line to the debug line. */
+        setTrace: function (fn) { trace = (typeof fn === 'function') ? fn : null; },
         absolute: absolute,
         isChallenge: isChallenge,
         classify: classify,

@@ -37,6 +37,9 @@ jobs:
       - name: Headless search test (block -> retry -> site search)
         run: node tests/search.js app/src/main/assets
 
+      - name: Headless bridge test (queue, reload on a challenge, fallback)
+        run: node tests/origin.js app/src/main/assets
+
       # The diagnostics screen prints the tag of the build it is running, so
       # the report names the exact APK. Stamped here, not shipped from the
       # repo: tools/assets.sha256 gates the tested web UI, which is checked
