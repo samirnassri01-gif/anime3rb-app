@@ -41,6 +41,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -68,6 +69,15 @@ import java.util.Locale
  * does - on 15 Dec 2026 the phone's IP was refused on every route, search
  * first and then the home page. The old native fetch stays as the fallback.
  *
+ * Search needed one more step and has it now (originNav): the bridge WebView
+ * itself NAVIGATES to the search URL - a real document navigation, the same
+ * thing a typed address or a submitted form does - and the finished page's
+ * outerHTML is read back. A fetch from inside the page was still refused on
+ * his phone while the home page came through the same bridge (his
+ * diagnostics: home 200, search blocked). A Cloudflare interstitial that comes
+ * instead is waited out inside the page, and after the answer the bridge is
+ * put back on the site's home so every later fetch keeps its warm page.
+ *
  * D-pad and media keys are turned into the page's own key codes, so a remote on
  * an Android TV box and a game pad drive the same navigation. A phone has no
  * D-pad, so js/touch.js turns a finger into the same activation the Enter key
@@ -88,6 +98,19 @@ class MainActivity : Activity() {
     private var originProbeTries = 0
     private var originReloads = 0
     private val originTimeout = Runnable { originGiveUp() }
+
+    /* One navigation of the bridge, in flight: the request id the page is
+     * waiting on, the pages it went through, and whether it has answered. */
+    @Volatile private var navPending: String? = null
+    @Volatile private var navAnswered = false
+    private var navPages = 0
+    private val navStages = mutableListOf<String>()
+    private val originNavTimeout = Runnable {
+        if (navPending != null && !navAnswered) {
+            navStages.add("timeout")
+            finishOriginNav(0, "", navStages.toList())
+        }
+    }
     private lateinit var playerView: PlayerView
     private lateinit var debugLine: TextView
     private var exo: ExoPlayer? = null
@@ -111,6 +134,12 @@ class MainActivity : Activity() {
         private const val ORIGIN_MAX_RELOADS = 3
         private const val ORIGIN_PAGE_TIMEOUT_MS = 15000L
         private const val ORIGIN_PROBE_DELAY_MS = 2500L
+
+        /* One navigation of the bridge, all in: the page gives a challenge
+         * 10 s to clear, and the shell gives the navigation 13 s before it
+         * answers "nothing" so the screen is never left waiting. */
+        private const val ORIGIN_NAV_CHALLENGE_MS = 10000L
+        private const val ORIGIN_NAV_TIMEOUT_MS = 13000L
 
         /* The hosts a media request needs the site's cookies for: the site
          * itself and the video host its player page lives on. */
@@ -212,6 +241,17 @@ class MainActivity : Activity() {
         origin.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                /* A navigation that is in flight owns the bridge: its page is
+                 * read back, and the bridge is not probed until it is home
+                 * again. */
+                if (navPending != null) {
+                    if (!navAnswered) {
+                        navPages += 1
+                        if (navPages > 1) navStages.add("interstitial")
+                        readOriginNav()
+                    }
+                    return
+                }
                 originLoaded = true
                 originProbeTries = 1
                 if (!originReady && !originFailed) probeOrigin()
@@ -387,7 +427,7 @@ class MainActivity : Activity() {
             val tag = id ?: return "reject"
             if (url.isNullOrBlank() || !url.startsWith("http")) return "reject"
             if (!originAllowed(url)) return "reject"
-            if (!originReady) return "reject"
+            if (!originReady || navPending != null) return "reject"
             runOnUiThread { evalOriginFetch(url, tag) }
             return "ok"
         }
@@ -405,14 +445,34 @@ class MainActivity : Activity() {
             val tag = id ?: return "reject"
             if (url.isNullOrBlank() || !url.startsWith("http")) return "reject"
             if (!originAllowed(url)) return "reject"
-            if (!originReady) return "reject"
+            if (!originReady || navPending != null) return "reject"
             runOnUiThread { evalOriginDoc(url, tag) }
+            return "ok"
+        }
+
+        /**
+         * One page by NAVIGATION: the bridge WebView itself is sent to the URL
+         * - exactly what a typed address or a submitted form does - and the
+         * finished document comes back on window.Origin.onNav(id, status, body,
+         * stages). "reject" means this shell will not take it (not the site's
+         * host, not http, or the bridge is not up); the page then tries the
+         * iframe route, then the native one.
+         */
+        @JavascriptInterface
+        fun originNav(url: String?, id: String?): String {
+            val tag = id ?: return "reject"
+            if (url.isNullOrBlank() || !url.startsWith("http")) return "reject"
+            if (!originAllowed(url)) return "reject"
+            if (!originReady) return "reject"
+            if (navPending != null) return "reject"
+            runOnUiThread { startOriginNav(url, tag) }
             return "ok"
         }
 
         /** Reload the bridge once, after a fetch came back refused. */
         @JavascriptInterface
         fun originReload(): String {
+            if (navPending != null) return "reject"
             if (originReloads >= ORIGIN_MAX_RELOADS) return "reject"
             originReloads += 1
             originReady = false
@@ -548,6 +608,16 @@ class MainActivity : Activity() {
             runOnUiThread { originProbeAnswer(status) }
         }
 
+        /** A stage the navigation went through, for the debug line. */
+        @JavascriptInterface
+        fun onStage(text: String?) {
+            val line = text ?: return
+            if (line.isNotBlank() && navStages.size < 8 && !navStages.contains(line)) {
+                navStages.add(line)
+            }
+            jsOriginStage(line)
+        }
+
         /** fetch(url) answered: the status and the whole body, as text. */
         @JavascriptInterface
         fun onFetch(id: String?, status: Int, body: String?) {
@@ -640,6 +710,22 @@ class MainActivity : Activity() {
         js("window.Origin && window.Origin.onState(" + jsString(state) + ")")
     }
 
+    private fun jsOriginNav(id: String, status: Int, body: String, stages: List<String>) {
+        js("window.Origin && window.Origin.onNav(" + jsString(id) + "," + status + "," +
+            jsString(body) + "," + jsString(jsArray(stages)) + ")")
+    }
+
+    private fun jsOriginStage(text: String) {
+        js("window.Origin && window.Origin.onStage(" + jsString(text) + ")")
+    }
+
+    /** Short strings as one JSON array literal, for a JS argument. */
+    private fun jsArray(items: List<String>): String {
+        val out = JSONArray()
+        for (item in items) out.put(item)
+        return out.toString()
+    }
+
     private fun jsOriginFetch(id: String, status: Int, body: String) {
         js("window.Origin && window.Origin.onFetch(" + jsString(id) + "," + status + "," +
             jsString(body) + ")")
@@ -682,6 +768,111 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             jsOriginFetch(id, 0, "")
         }
+    }
+
+    /**
+     * Send the bridge to one URL and read the document it lands on.
+     *
+     * The bridge leaves the site's home page for this, so its state goes back
+     * to "loading" until the navigation answers and the home page is back:
+     * every fetch that arrives in between waits for it instead of being told
+     * the bridge is broken.
+     */
+    private fun startOriginNav(url: String, id: String) {
+        navPending = id
+        navAnswered = false
+        navPages = 0
+        navStages.clear()
+        originReady = false
+        originLoaded = false
+        pushOriginState("loading")
+        origin.removeCallbacks(originNavTimeout)
+        origin.postDelayed(originNavTimeout, ORIGIN_NAV_TIMEOUT_MS)
+        try {
+            origin.loadUrl(url)
+        } catch (e: Exception) {
+            navStages.add("nav failed")
+            finishOriginNav(0, "", navStages.toList())
+        }
+    }
+
+    /**
+     * Read the document the bridge landed on.
+     *
+     * A real page is answered at once, after a beat so the page's own scripts
+     * finish, once it carries results. A Cloudflare interstitial is polled for
+     * up to ten seconds while its own JavaScript runs - the browser engine
+     * answering the challenge is the whole point of this WebView - and the
+     * page that follows is what is read. Ten seconds on a challenge answers the
+     * challenge itself as a 503, so the app can name that stage instead of
+     * hanging on it.
+     */
+    private fun readOriginNav() {
+        val id = navPending ?: return
+        val tag = jsString(id)
+        val stages = jsArray(navStages.toList())
+        val script = "(function(){try{" +
+            "var t0=Date.now(),beat=0,seen=false;" +
+            "function html(){try{return document.documentElement?document.documentElement.outerHTML:''}catch(e){return ''}}" +
+            "function wall(h){if(!h){return true;}" +
+            "var marks=['cf-challenge','challenge-platform','cf_chl','cf-browser-verification'," +
+            "'Just a moment','Checking your browser','Attention Required','__cf_chl'," +
+            "'الموقع حجب الطلب','حجب الطلب']);" +
+            "for(var i=0;i<marks.length;i++){if(h.indexOf(marks[i])!==-1){return true;}}" +
+            "if(h.length<1200&&h.indexOf('<script')!==-1&&h.indexOf('</html>')!==-1){return true;}" +
+            "return false;}" +
+            "function results(h){return /\\/titles\\//.test(h)||/نتائج البحث/.test(h);}" +
+            "function stage(s){try{A3Origin.onStage(s)}catch(e){}}" +
+            "function answer(st,h){try{A3Origin.onNav(" + tag + ",st,h||''," + stages + ")}catch(e){}}" +
+            "function tick(){var h=html();" +
+            "if(wall(h)){if(!seen){seen=true;stage('interstitial');}" +
+            "if(Date.now()-t0>" + ORIGIN_NAV_CHALLENGE_MS + "){return answer(503,h);}" +
+            "return setTimeout(tick,500);}" +
+            "if(!beat){beat=1;return setTimeout(tick,250);}" +
+            "if(!results(h)){if(Date.now()-t0>" + ORIGIN_NAV_CHALLENGE_MS + "){return answer(200,h);}" +
+            "return setTimeout(tick,500);}" +
+            "stage('results '+Math.round((Date.now()-t0)/100)/10+'s');" +
+            "answer(200,h);}" +
+            "setTimeout(tick,50);" +
+            "}catch(e){A3Origin.onNav(" + tag + ",0,''," + stages + ")}})()"
+        try {
+            origin.evaluateJavascript(script, null)
+        } catch (e: Exception) {
+            finishOriginNav(0, "", navStages.toList())
+        }
+    }
+
+    /** One navigation answer, once: to the page, then the bridge goes home. */
+    private fun finishOriginNav(status: Int, body: String, stages: List<String>) {
+        if (navAnswered) return
+        val id = navPending ?: return
+        navAnswered = true
+        navPending = null
+        origin.removeCallbacks(originNavTimeout)
+        var text = body
+        if (text.length > MAX_PAGE_CHARS) text = text.substring(0, MAX_PAGE_CHARS)
+        jsOriginNav(id, status, text, stages)
+        restoreOriginHome()
+    }
+
+    /**
+     * The bridge goes back to the site's own home after a navigation, so every
+     * later fetch is answered from a warm page again, with the same cookies.
+     * Its state is "loading" until the probe says otherwise.
+     */
+    private fun restoreOriginHome() {
+        originReady = false
+        originFailed = false
+        originLoaded = false
+        originProbeTries = 0
+        pushOriginState("loading")
+        origin.postDelayed({
+            try {
+                origin.loadUrl(SITE_URL)
+            } catch (e: Exception) {
+                originGiveUp()
+            }
+        }, 200L)
     }
 
     /** One page, fetched by the bridge: fetch() from the site's own document. */
