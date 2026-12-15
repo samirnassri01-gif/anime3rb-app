@@ -6,7 +6,12 @@
  * the TV never opens its own keyboard.
  *
  * On Android the shell forwards its keys into __a3key, its back button into
- * __a3back, and playback to the AndroidPlayer bridge (see player.js). */
+ * __a3back, and playback to the AndroidPlayer bridge (see player.js).
+ *
+ * Two things here were his (15 Dec, voice note): search asks the site the way
+ * its own form asks - a document, never a script's fetch - and قائمتي, a fixed
+ * strip of the six titles he named, sits at the bottom of the home screen with
+ * every episode and every season of each one behind it. */
 
 (function (global) {
     'use strict';
@@ -368,6 +373,190 @@
         if (!sections.length) {
             setStatus('ما لقيناش شي فالصفحة الرئيسية — جرب تحديث', true);
         }
+        renderMine();
+    }
+
+    /* ---------- قائمتي: the titles he named ---------- */
+
+    /* A fixed list - the six he said on 15 Dec - resolved against the site
+     * once: each card carries the series' own poster, how many episodes it
+     * has and how many seasons its family runs to, and opens the series with
+     * all of them and every season chip, exactly like a site card. The row is
+     * the LAST one on the home screen, and renders from the cache on every
+     * later open so the strip is there before the six pages are. */
+    var MY_LIST = [
+        { slug: 'naruto', name: 'Naruto' },
+        { slug: 'naruto-shippuuden', name: 'Naruto: Shippuuden' },
+        { slug: 'one-piece', name: 'One Piece' },
+        { slug: 'bleach', name: 'Bleach' },
+        { slug: 'black-clover', name: 'Black Clover' },
+        { slug: 'haikyuu', name: 'Haikyuu!!' }
+    ];
+    var MINE_KEY = 'a3.mine.v1';
+    var MINE_TTL = 7 * 24 * 60 * 60 * 1000;   /* a week, then ask the site again */
+
+    var mine = { cards: [], at: 0, loading: false, tried: false, failed: [] };
+
+    /* 1 حلقة, 2 حلقات... in the words the site itself uses on its cards. */
+    function arabicCount(n, forms) {
+        if (!n) { return ''; }
+        if (n === 1) { return forms.one; }
+        if (n === 2) { return forms.two; }
+        if (n <= 10) { return n + ' ' + forms.few; }
+        return n + ' ' + forms.many;
+    }
+
+    var EPISODE_WORDS = { one: 'حلقة واحدة', two: 'حلقتين', few: 'حلقات', many: 'حلقة' };
+    var SEASON_WORDS = { one: 'موسم واحد', two: 'موسمين', few: 'مواسم', many: 'موسم' };
+
+    function mineSub(episodes, seasons) {
+        var parts = [];
+        var eps = arabicCount(episodes, EPISODE_WORDS);
+        if (eps) { parts.push(eps); }
+        if (seasons > 1) {
+            var sea = arabicCount(seasons, SEASON_WORDS);
+            if (sea) { parts.push(sea); }
+        }
+        return parts.join(' · ');
+    }
+
+    function mineFromStore() {
+        try {
+            if (!global.localStorage) { return null; }
+            var raw = global.localStorage.getItem(MINE_KEY);
+            if (!raw) { return null; }
+            var saved = JSON.parse(raw);
+            if (!saved || !saved.cards || !saved.cards.length || !saved.at) { return null; }
+            if (Date.now() - saved.at > MINE_TTL) { return null; }
+            return saved;
+        } catch (e) { return null; }
+    }
+
+    function mineToStore() {
+        try {
+            if (!global.localStorage) { return; }
+            global.localStorage.setItem(MINE_KEY, JSON.stringify({ at: mine.at, cards: mine.cards }));
+        } catch (e) { /* storage off: the memory cache still serves this run */ }
+    }
+
+    /* One slug against the site: its title, poster, episode count and how many
+     * seasons the family runs to. A page that is not a series - a 404, a wall,
+     * a title with no episodes - answers null, never a blank card. */
+    function resolveMine(entry, cb) {
+        var url = Net.absolute('/titles/' + entry.slug);
+        Net.get(url, function (err, html) {
+            if (err || !html) { return cb(null); }
+            var title = (P.parseH1 ? P.parseH1(html) : '') || entry.name || entry.slug;
+            var episodes = P.parseEpisodes ? (P.parseEpisodes(html, entry.slug) || []) : [];
+            var count = episodes.length || (P.parseEpisodeCount ? P.parseEpisodeCount(html) : 0);
+            var seasons = S.parseSeasons ? (S.parseSeasons(html, entry.slug, title) || []) : [];
+            var poster = (episodes.length ? episodes[0].poster : '') ||
+                (P.imgFrom ? P.imgFrom(html) : '');
+            if (!count && !seasons.length) { return cb(null); }
+            cb({
+                kind: 'series',
+                slug: entry.slug,
+                num: 0,
+                url: url,
+                title: title,
+                poster: poster,
+                episodes: count,
+                seasons: seasons.length,
+                sub: mineSub(count, seasons.length)
+            });
+        });
+    }
+
+    /* The strip is the LAST row of the home screen: the site's own rows are
+     * painted first and the six pages are read after the screen is up, so a
+     * cold first open never waits on قائمتي to show the home page. With a
+     * cache it is already drawn by renderHome before this runs. */
+    function deferMine() {
+        if (mine.tried || mine.loading) { return; }
+        setTimeout(function () { loadMine(false); }, 0);
+    }
+
+    function loadMine(force) {
+        /* A build that cannot work out a series' seasons (the headless tests'
+         * stub page model) has nothing to resolve: no row, no requests. */
+        if (typeof S.parseSeasons !== 'function') { return; }
+        if (mine.loading) { return; }
+        if (!force && mine.tried) { return; }
+        mine.tried = true;
+        mine.loading = true;
+
+        var left = MY_LIST.length;
+        var cards = [];
+        var failed = [];
+
+        function done() {
+            mine.loading = false;
+            mine.cards = cards;
+            mine.failed = failed;
+            mine.at = Date.now();
+            if (cards.length) { mineToStore(); }
+            renderMine();
+            var line = 'mine ' + cards.length + '/' + MY_LIST.length;
+            if (failed.length) {
+                /* A slug the site did not answer: said out loud, here and on
+                 * the status line, instead of a card with nothing behind it. */
+                line += ' · ' + failed.join(', ') + ' → nothing';
+                setStatus('قائمتي: ما لقيناش ' + failed.join(', '), true);
+            }
+            dbg(line, failed.length > 0);
+        }
+
+        for (var i = 0; i < MY_LIST.length; i++) {
+            (function (entry) {
+                resolveMine(entry, function (card) {
+                    if (card) { cards.push(card); } else { failed.push(entry.slug); }
+                    left -= 1;
+                    if (!left) { done(); }
+                });
+            }(MY_LIST[i]));
+        }
+    }
+
+    function mineRowNode() {
+        var cards = mine.cards || [];
+        if (!cards.length) { return null; }
+        var rowNode = el('div', 'row row-mine');
+        rowNode.appendChild(el('div', 'row-title', 'قائمتي'));
+        var strip = el('div', 'strip');
+        for (var i = 0; i < cards.length; i++) { strip.appendChild(cardNode(cards[i])); }
+        rowNode.appendChild(strip);
+        return rowNode;
+    }
+
+    /* Last on the home screen, and never twice: a re-render replaces it. */
+    function renderMine() {
+        var rows = els.homeRows;
+        if (!rows) { return; }
+        var old = rows.getElementsByClassName('row-mine');
+        while (old.length) {
+            if (old[0].parentNode) { old[0].parentNode.removeChild(old[0]); }
+            else { break; }
+        }
+        var node = mineRowNode();
+        if (!node) { return; }
+        rows.appendChild(node);
+        flushPosters();
+        keepHomeFocus();
+    }
+
+    /* The row arrived after the screen was drawn: the ring stays where his
+     * finger or the remote left it. */
+    function keepHomeFocus() {
+        if (state.screen !== 'home' || state.overlay.open) { return; }
+        var r = focus.r;
+        var c = focus.c;
+        var rows = buildHomeFocusRows();
+        focus.rows = rows;
+        if (r >= rows.length) { r = rows.length ? rows.length - 1 : 0; }
+        focus.r = r;
+        var rowNow = rows[r] || [];
+        focus.c = rowNow.length ? Math.min(c, rowNow.length - 1) : 0;
+        paintFocus();
     }
 
     function buildHomeFocusRows() {
@@ -422,7 +611,9 @@
             renderHome();
             setStatus(sections.length + ' أقسام · ' + countItems(sections) + ' بطاقة');
             setFocusRows(buildHomeFocusRows(), 1);
-            dbg('home ' + sections.length + ' rows / ' + countItems(sections) + ' items');
+            dbg('home ' + sections.length + ' rows / ' + countItems(sections) + ' items' +
+                (mine.cards.length ? ' · mine ' + mine.cards.length : ''));
+            deferMine();
         });
     }
 
@@ -863,7 +1054,7 @@
         return row;
     }
 
-    function showResults(html, q) {
+    function showResults(html, q, info) {
         var res = P.parseSearch(html, q);
         state.search.items = res.items;
         hideOverlay();
@@ -871,7 +1062,13 @@
         renderSearchResults(res.items);
         setFocusRows(buildSearchFocusRows(), 1);
         if (!res.items.length) { setStatus('ما لقيناش نتائج — بدل الكتابة', true); }
-        dbg('search ' + res.items.length + ' results for ' + q);
+        else { setStatus(''); }
+        var line = 'search ' + res.items.length + ' results for ' + q;
+        if (info && info.path) { line += ' · ' + info.path + ' ' + info.status; }
+        if (info && info.stages && info.stages.length) {
+            line += ' · <challenge> ' + info.stages.join(' ');
+        }
+        dbg(line);
     }
 
     function renderKeyboard() {
@@ -911,37 +1108,54 @@
         if (els.searchInput) { els.searchInput.value = ''; }
     }
 
+    /* Search, the way the site's own form asks it.
+     *
+     * The query goes to the site's own search URL and the page comes back as a
+     * DOCUMENT: on the phone the bridge WebView navigates there itself, which
+     * is what a typed address or a submitted form does, and the finished page
+     * is read back. It is never asked for as a script's request - that shape
+     * is what the site's wall refuses on his IP (his diagnostics, 15 Dec: home
+     * 200 through the same bridge, search blocked).
+     *
+     * The URL asked for is printed first (`search-url …`), then the stages the
+     * request went through (`<challenge> …`), so one photo names both. A search
+     * that still fails at 12 s says `search: nav timeout` and opens the site's
+     * own search page rather than leaving him on a wall. */
+    var SEARCH_TIMEOUT = 12000;
+
     function runSearch() {
         var q = state.search.query;
         if (!q) { return; }
+        var url = P.searchUrl(q);
+        var viaBridge = (typeof Net.canDoc === 'function') ? Net.canDoc() : false;
         setStatus('');
         showOverlay('جاري البحث…', null);
-        dbg('search… ' + q);
-        Net.get(P.searchUrl(q), function (err, html) {
-            if (err) {
-                /* Refused once: the site's form asks for /search?q=… as a page
-                 * the browser navigates to, not as a script's request, so ask
-                 * for it that way - a real document load inside the site's own
-                 * page (origin.js), which carries the same cookies and the
-                 * same identity as the form he would have typed in. */
-                dbg('search: ' + err.kind + ' → document request', true);
-                return Net.get(P.searchUrl(q), function (err2, html2) {
-                    if (err2) {
-                        /* Both refused: the site's own search page, whole,
-                         * instead of leaving him on a wall. */
-                        hideOverlay();
-                        openFrame(P.searchUrl(q));
-                        setStatus('الموقع حجب البحث — فتحنا بحث الموقع', true);
-                        dbg('search: ' + err2.kind + ' → site search', true);
-                        return;
-                    }
-                    showResults(html2, q);
-                }, { retries: 1, mode: 'doc', retryDelays: [800] });
-            }
-            showResults(html, q);
+        dbg('search-url ' + url);
+
+        Net.get(url, function (err, html, status, path, info) {
+            if (!err) { return showResults(html, q, info); }
+
+            /* Where it stopped, in the words a photo can carry. */
+            var stages = (err.stages || []).concat((info && info.stages) || []);
+            var line = (err.path === 'nav' || viaBridge)
+                ? (err.status === 0 || !err.status ? 'search: nav timeout' : 'search: nav ' + err.kind)
+                : 'search: ' + err.kind;
+            if (stages.length) { line += ' · <challenge> ' + stages.join(' '); }
+
+            /* Still refused: the site's own search page, whole, instead of a
+             * wall. */
+            hideOverlay();
+            openFrame(url);
+            setStatus('الموقع حجب الطلب — فتحنا بحث الموقع', true);
+            dbg(line + ' → site search', true);
         }, {
-            /* every blocked attempt says so while it is being retried, so a
-             * photo of the screen shows the block was real and not imagined */
+            mode: 'doc',
+            /* One ask on the phone: the navigation is the whole request, and a
+             * second one would only be a second chance for the wall. A shell
+             * with no bridge keeps its two retries. */
+            retries: viaBridge ? 0 : 2,
+            timeout: SEARCH_TIMEOUT,
+            retryDelays: [800, 1600],
             onRetry: function (kind, attempt) {
                 showOverlay('جاري البحث… محاولة ' + (attempt + 1), null);
                 dbg('search: ' + kind + ' → retry ' + attempt, true);
@@ -1383,6 +1597,15 @@
             els.seriesRows.style.webkitOverflowScrolling = 'touch';
         }
 
+        /* قائمتي from the cache: the row is drawn with the first render, not
+         * after six pages of the site. */
+        var savedMine = mineFromStore();
+        if (savedMine) {
+            mine.cards = savedMine.cards;
+            mine.at = savedMine.at;
+            mine.tried = true;
+        }
+
         renderKeyboard();
         registerTvKeys();
         document.addEventListener('keydown', onKeyDown, false);
@@ -1429,6 +1652,8 @@
             selectSeason: selectSeason,
             loadSeason: loadSeason,
             runSearch: runSearch,
+            loadMine: loadMine,
+            mine: mine,
             openEpisode: openEpisode,
             openDiag: openDiag,
             copyDiag: copyDiag,
