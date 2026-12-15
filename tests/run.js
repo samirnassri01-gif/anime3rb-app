@@ -1,7 +1,8 @@
 'use strict';
 
 /* The tap path: a finger on a poster card must open that series, exactly as
- * Enter does on the TV. Run: node run.js <assets dir> [touch] */
+ * Enter does on the TV, and a finger on an episode tile must open THAT episode.
+ * Run: node run.js <assets dir> [touch] */
 
 var env = require('./harness.js').createEnv({
     assets: process.argv[2],
@@ -47,8 +48,11 @@ ok('the series screen becomes the active screen',
 ok('the series screen shows the title the site gave',
     env.$('series-title').textContent === 'One Piece', env.$('series-title').textContent);
 ok('the episode grid is filled',
-    env.$('series-rows').getElementsByClassName('ep-card').length === 2,
+    env.$('series-rows').getElementsByClassName('ep-card').length === 12,
     'eps=' + env.$('series-rows').getElementsByClassName('ep-card').length);
+ok('the grid scrolls instead of clipping the episodes below the fold',
+    env.$('series-rows').style && env.$('series-rows').style.overflowY === 'auto',
+    JSON.stringify(env.$('series-rows').style));
 ok('the debug line records the tap',
     /tap/.test(env.$('dbg').textContent) && /one-piece/.test(env.$('dbg').textContent),
     env.$('dbg').textContent);
@@ -70,11 +74,57 @@ ok('a tap that lands on nothing says so and stays on home',
 
 console.log('a tap on an episode');
 
+/* the calls a tap made, in order: the episode page it asked for, then the
+ * player page it read from that */
+function callsSince(mark) { return env.net.calls.slice(mark); }
+function episodeAsked(mark) {
+    var made = callsSince(mark);
+    for (var i = 0; i < made.length; i++) {
+        if (/\/episode\//.test(made[i])) { return made[i]; }
+    }
+    return '';
+}
+
+var mark = env.net.calls.length;
 env.tap(env.$('series-rows').getElementsByClassName('ep-card')[0]);
 ok('the player screen becomes the active screen',
     screenActive(env, 'player'), 'screen=' + env.App.state.screen);
 ok('playback was asked to start',
     env.playerCalls.indexOf('playList') !== -1, env.playerCalls.join(','));
+ok('the episode under the finger is the one that is opened',
+    /\/episode\/one-piece\/1$/.test(episodeAsked(mark)), episodeAsked(mark));
+
+console.log('the third episode in the grid');
+
+env.App._test.loadHome(true);
+env.tap(env.cards()[0]);
+var grid = env.$('series-rows').getElementsByClassName('ep-card');
+ok('the grid has twelve tiles to pick from', grid.length === 12, 'eps=' + grid.length);
+mark = env.net.calls.length;
+env.tap(grid[2]);
+ok('a tap on the third tile opens THAT episode, by slug and number',
+    /\/episode\/one-piece\/3$/.test(episodeAsked(mark)) && screenActive(env, 'player'),
+    episodeAsked(mark));
+ok('the debug line names the episode that was tapped',
+    /tap \d+: episode one-piece 3/.test(env.$('dbg').textContent), env.$('dbg').textContent);
+ok('the ring was put on the tile that was tapped',
+    env.App.focus.el === grid[2], env.App.focus.el && env.App.focus.el.className);
+
+console.log('a tile at the bottom of a long grid, after scrolling');
+
+env.App._test.loadHome(true);
+env.tap(env.cards()[0]);
+grid = env.$('series-rows').getElementsByClassName('ep-card');
+/* what a finger does before it taps: the grid is scrolled, then the tile at
+ * the end of it is tapped. Nothing about the tile changed but its position. */
+env.$('series-rows').scrollTop = 400;
+mark = env.net.calls.length;
+env.tap(grid[11]);
+ok('the twelfth tile opens episode 12',
+    /\/episode\/one-piece\/12$/.test(episodeAsked(mark)) && screenActive(env, 'player'),
+    episodeAsked(mark));
+ok('the debug line says episode 12',
+    /tap \d+: episode one-piece 12/.test(env.$('dbg').textContent), env.$('dbg').textContent);
 
 console.log('the keyboard path still works (the TV build)');
 

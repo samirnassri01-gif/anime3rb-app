@@ -37,10 +37,17 @@ function createEnv(options) {
         }
     };
 
-    var episodes = [
-        { slug: 'one-piece', num: 1, url: 'https://anime3rb.com/episode/one-piece/1', title: 'الحلقة 1' },
-        { slug: 'one-piece', num: 2, url: 'https://anime3rb.com/episode/one-piece/2', title: 'الحلقة 2' }
-    ];
+    /* A series long enough to run off a phone screen: the grid has to scroll,
+     * and a tile low down has to be tappable like the first one. */
+    var episodes = [];
+    for (var n = 1; n <= 12; n++) {
+        episodes.push({
+            slug: 'one-piece',
+            num: n,
+            url: 'https://anime3rb.com/episode/one-piece/' + n,
+            title: 'الحلقة ' + n
+        });
+    }
 
     var parse = {
         parseHome: function () {
