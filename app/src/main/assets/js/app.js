@@ -446,21 +446,52 @@
                 if (!episodes.length && isFirst) {
                     return seriesFallback(slug, { kind: 'empty', message: 'ما لقيناش الحلقات فهاد الصفحة' });
                 }
+                /* The related block names no other season: the site may still
+                 * have one under a name it did not link here, so the base name
+                 * is looked up once through the search route. */
+                if (seasons.length < 2 && S.searchName) {
+                    return searchSeasons(html, slug, name, episodes, keepChip);
+                }
                 seasonCache[slug] = { episodes: episodes, seasons: seasons, index: index, name: name };
                 seasonReady(episodes, seasons, slug, index, name, keepChip);
             });
         });
     }
 
+    /* One search of the title's base name, then the same family rule as the
+     * related block: only a title that names itself a season of this series is
+     * added, never a movie, an OVA, a spin-off or another anime. A search that
+     * fails changes nothing. */
+    function searchSeasons(html, slug, name, episodes, keepChip) {
+        var q = S.searchName(name);
+        setSeriesStatus('نقلبو على مواسم أخرى…');
+        Net.get(P.searchUrl(q), function (err, res) {
+            var items = [];
+            if (!err && res && S.parseSearchCards) {
+                items = S.parseSearchCards(res) || [];
+            }
+            var seasons = S.parseSeasons ? (S.parseSeasons(html, slug, name, items) || []) : [];
+            var index = 0;
+            for (var i = 0; i < seasons.length; i++) {
+                if (seasons[i].current || seasons[i].slug === slug) { index = i; }
+            }
+            seasonCache[slug] = { episodes: episodes, seasons: seasons, index: index, name: name };
+            seasonReady(episodes, seasons, slug, index, name, keepChip);
+        });
+    }
+
     /* The episode list of one season, complete: a page that hides older
-     * episodes behind 'المزيد' is followed page by page, and the screen says
-     * how many are in hand while it grows. */
+     * episodes behind 'المزيد' is followed to the end, however many pages that
+     * is, and the grid grows while the screen says how many are in hand. The
+     * only way out early is a page that adds nothing (the list has ended) or a
+     * link already followed (the same page again). */
     function collectEpisodes(html, slug, page, done) {
         var out = [];
         var seen = {};
         var visited = {};
 
         function merge(list) {
+            var before = out.length;
             for (var i = 0; i < (list || []).length; i++) {
                 var ep = list[i];
                 if (!ep || seen[ep.num]) { continue; }
@@ -468,16 +499,18 @@
                 out.push(ep);
             }
             out.sort(function (a, b) { return a.num - b.num; });
+            return out.length - before;
         }
 
         function read(pageHtml, nextUrl) {
             var list = P.parseEpisodes(pageHtml, slug);
             if (!list.length) { list = P.parseEpisodes(pageHtml, ''); }
-            merge(list);
+            var added = merge(list);
 
             var next = nextUrl || (S.parseNextPage ? S.parseNextPage(pageHtml) : '');
-            if (!next || visited[next] || page >= 6) { return done(out); }
+            if (!next || visited[next] || !added) { return done(out); }
             visited[next] = true;
+            if (out.length) { renderSeries(out); }
             setSeriesStatus('جاري تحميل باقي الحلقات… ' + out.length);
             Net.get(next, function (err, more) {
                 if (err) { return done(out); }
@@ -537,7 +570,10 @@
             focus.c = Math.min(keepChip, rows[chipRow].length - 1);
             paintFocus();
         }
-        dbg('series ' + slug + ' seasons ' + state.series.seasons.length + ' episodes ' + episodes.length);
+        var counts = S.seasonCounts ? S.seasonCounts(state.series.seasons) : {};
+        dbg('series ' + slug + ' seasons ' + state.series.seasons.length +
+            ' (related ' + (counts.related || 0) + ', search ' + (counts.search || 0) + ')' +
+            ' · episodes ' + episodes.length);
     }
 
     /* Left/right along the season bar, Enter picks one. A single-season title

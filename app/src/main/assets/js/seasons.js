@@ -12,9 +12,11 @@
  *   /titles/naruto                       all 220 episodes on one page, no
  *       pagination and no seasons block (Naruto: Shippuuden is its own title).
  *
- * So a season is found by name inside the related block, never by a parameter,
- * and a long episode list needs no paging - but a page that ever grows a
- * 'المزيد' link is followed all the same.
+ * So a season is found by name inside the related block - or, when that block
+ * names none, by one search of the title's base name - and never by a
+ * parameter. A long episode list needs no paging today (naruto: 220 on one
+ * page, One Piece: 1180), but a page that ever grows a 'المزيد' link is
+ * followed to its end all the same.
  *
  * The HTML readers this shares with parse.js (clean, attr, classify,
  * absolute) are that file's, read from window.Parse when called, so the two
@@ -106,12 +108,19 @@
         'الخامس': 5, 'السادس': 6, 'السابع': 7, 'الثامن': 8, 'التاسع': 9, 'العاشر': 10
     };
 
+    /* The site also names a season with a word: 'Haikyuu!! Second Season'. */
+    var ENGLISH_ORDINALS = {
+        'first': 1, 'second': 2, 'third': 3, 'fourth': 4, 'fifth': 5,
+        'sixth': 6, 'seventh': 7, 'eighth': 8, 'ninth': 9, 'tenth': 10
+    };
+
     /* The forms this site puts after a name, anchored at its end, so
      * "Shingeki no Kyojin Season 2 Movie: Kakusei no Houkou" is a movie and
      * not a season: */
     var SEASON_FORMS = [
         { re: /(?:^|[\s:·\-–—])season\s*(\d+)(?:\s*part\s*(\d+))?\s*$/i, season: 1, part: 2 },
         { re: /(?:^|[\s:·\-–—])(\d+)(?:st|nd|rd|th)\s+season\s*$/i, season: 1 },
+        { re: /(?:^|[\s:·\-–—])(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+season\s*$/i, word: 1 },
         { re: /(?:^|[\s:·\-–—])(?:the\s+)?final\s+season(?:\s*part\s*(\d+))?\s*$/i, final: true, part: 1 },
         { re: /(?:^|[\s:·\-–—])part\s*(\d+)\s*$/i, part: 1 },
         { re: /(?:^|[\s:·\-–—])cour\s*(\d+)\s*$/i, season: 1 },
@@ -143,6 +152,8 @@
             if (form.final) {
                 season = 50;   /* after every numbered season */
                 part = m[form.part] ? parseInt(m[form.part], 10) : 0;
+            } else if (form.word) {
+                season = ENGLISH_ORDINALS[String(m[form.word] || '').toLowerCase()] || 1;
             } else if (form.ar) {
                 var word = m[form.ar] || '';
                 season = ARABIC_ORDINALS[word] || parseInt(word, 10) || 1;
@@ -163,11 +174,72 @@
         return null;
     }
 
-    /* Every season of this series, the one that is open included, in order.
-     * One entry means a single-season title: the screen shows no switcher.
-     * Movies, OVAs, spin-offs and recaps are left out - they share the root
-     * but carry no season form. */
-    function parseSeasons(html, currentSlug, currentTitle) {
+    /* A candidate card's own name, as a search result prints it: the genres,
+     * the season tag, the rating and the synopsis come off the end. */
+    function cleanName(text) {
+        var t = P().clean(String(text || ''));
+        var cut = t.search(/التقييم|حلقة|حلقات|شتاء|صيف|خريف|ربيع|إضافة للقائمة/);
+        if (cut > 0) { t = t.substring(0, cut); }
+        return t.replace(/[\s·|–—-]+$/, '').trim();
+    }
+
+    /* The base name to search for when the related block names no season: the
+     * title with its season form taken off ('Naruto Season 2' -> 'Naruto'). */
+    function searchName(title) {
+        var info = seasonInfo(String(title || ''));
+        return info ? info.root : String(title || '').trim();
+    }
+
+    /* Every candidate of this family in one list of cards, each entry marked
+     * with the block it came from, so the debug line can say which found what.
+     * A candidate that is not the same series is skipped - a movie, an OVA, a
+     * spin-off or another anime entirely never becomes a season. */
+    function sameFamily(list, source, root, seen) {
+        var added = [];
+        for (var i = 0; i < (list || []).length; i++) {
+            var c = list[i] || {};
+            var name = cleanName(c.name || c.title);
+            if (!name || !c.slug || seen[c.slug]) { continue; }
+            var ci = seasonInfo(name);
+            var same = ci ? ci.key === root : normKey(name) === root;
+            if (!same) { continue; }
+            seen[c.slug] = true;
+            added.push({
+                slug: c.slug,
+                url: c.url || P().absolute('/titles/' + c.slug),
+                title: name,
+                label: ci ? ci.label : 'الموسم 1',
+                order: ci ? ci.order : 100,
+                current: false,
+                source: source
+            });
+        }
+        return added;
+    }
+
+    /* The series cards on a search results page, each with the name its
+     * poster carries: the visible text of a card is the name plus its genres
+     * and episode count, so 'Gintama Season 2' would not read as a season. */
+    function parseSearchCards(html) {
+        var out = [];
+        var seen = {};
+        var re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+        var m;
+        while ((m = re.exec(html || '')) !== null) {
+            var info = P().classify(P().attr('<a' + m[1] + '>', 'href'));
+            if (!info || info.kind !== 'series') { continue; }
+            if (seen[info.slug]) { continue; }
+            seen[info.slug] = true;
+            var inner = m[2] || '';
+            out.push({ slug: info.slug, url: info.url, title: altFrom(inner) || P().clean(inner) });
+        }
+        return out;
+    }
+
+    /* Every season of this series: the one that is open, the siblings the
+     * related block names, and - when that block names none - the ones a
+     * search of the base name turns up. */
+    function parseSeasons(html, currentSlug, currentTitle, extra) {
         var me = String(currentTitle || '').trim();
         var info = seasonInfo(me);
         var root = info ? info.key : normKey(me);
@@ -177,27 +249,15 @@
             title: me,
             label: info ? info.label : 'الموسم 1',
             order: info ? info.order : 100,
-            current: true
+            current: true,
+            source: 'current'
         }];
         var seen = {};
         seen[currentSlug || ''] = true;
-        var related = parseRelated(html);
 
-        for (var i = 0; i < related.length; i++) {
-            var r = related[i];
-            if (seen[r.slug]) { continue; }
-            var ri = seasonInfo(r.title);
-            var sameRoot = ri ? ri.key === root : normKey(r.title) === root;
-            if (!sameRoot) { continue; }
-            seen[r.slug] = true;
-            seasons.push({
-                slug: r.slug,
-                url: r.url,
-                title: r.title,
-                label: ri ? ri.label : 'الموسم 1',
-                order: ri ? ri.order : 100,
-                current: false
-            });
+        seasons = seasons.concat(sameFamily(parseRelated(html), 'related', root, seen));
+        if (extra && extra.length) {
+            seasons = seasons.concat(sameFamily(extra, 'search', root, seen));
         }
 
         seasons.sort(function (a, b) {
@@ -222,10 +282,27 @@
         return '';
     }
 
+    /* How many seasons each block found, for the debug line:
+     * 'seasons 4 (related 2, search 1)'. */
+    function seasonCounts(seasons) {
+        var out = { related: 0, search: 0 };
+        for (var i = 0; i < (seasons || []).length; i++) {
+            var s = seasons[i];
+            if (!s) { continue; }
+            if (s.source === 'related') { out.related++; }
+            if (s.source === 'search') { out.search++; }
+        }
+        return out;
+    }
+
     var api = {
         parseRelated: parseRelated,
+        parseSearchCards: parseSearchCards,
         parseSeasons: parseSeasons,
         seasonInfo: seasonInfo,
+        seasonCounts: seasonCounts,
+        searchName: searchName,
+        cleanName: cleanName,
         parseNextPage: parseNextPage,
         cardTitle: cardTitle,
         normKey: normKey

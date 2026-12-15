@@ -9,6 +9,8 @@ test.
     node tests/run.js app/src/main/assets         # the same page without js/touch.js
     node tests/playback.js app/src/main/assets    # the tier order and the player
     node tests/diag.js app/src/main/assets        # the diagnostics report
+    node tests/seasons.js app/src/main/assets     # seasons and the complete episode list
+    node tests/search.js app/src/main/assets      # search: block, retry, site search
     node tests/origin.js app/src/main/assets      # the bridge: queue, reload, fallback
 
 The second run is the bug that shipped in anime-apk-1..2: the page answered the
@@ -70,6 +72,32 @@ What `diag.js` proves (42 checks), against the same fixtures:
   budget all end with a report and a `done:` line instead of a hang;
 - the تشخيص button is on the home header and the series header, and tapping it
   opens the pane and fills it with the same report.
+
+What `seasons.js` proves (80 checks): the site's season model and the series
+screen that shows it.
+
+- A season on this site is a title of its own on its own `/titles/<slug>`, and
+  the page names its siblings in the أعمال ذات صلة block. The season bar comes
+  from that block, in season order, with the open season marked; Season 2, 2nd
+  Season, Second Season, Season 3 Part 2, The Final Season and an Arabic
+  «الموسم الثاني» are all read as seasons of one family.
+- A movie, an OVA, a spin-off or another anime sharing the name is never a
+  season, and a single-season title shows no bar at all.
+- The episode list of one season is the complete one: every `المزيد` / `?page=`
+  link is followed to the end with no page cap (eight chained pages, eight
+  episodes), the grid grows while `جاري تحميل باقي الحلقات… n` counts it, and a
+  page that adds nothing or a link already followed ends the walk.
+- The six titles the owner named are read at the numbers their pages carried
+  on 15 Dec 2026 - Naruto 220, Naruto: Shippuuden 500, One Piece 1180, Bleach
+  366, Black Clover 170, Haikyuu!! 25 - each numbered 1..n, each with no episode
+  behind a second link, and One Piece's full 1180 land in the grid.
+- When the related block names no season, the title's base name is searched
+  once (`/search?q=Gintama`) and only a title that names itself a season of the
+  same series is added: season 2 and the sequel spelled `Gintama'` come in, the
+  movie and an unrelated anime do not, and a title whose related block already
+  named its seasons never pays for a search.
+- The debug line reads `series <slug> seasons <n> (related <r>, search <s>) ·
+  episodes <n>` on every open, so one photo says what the screen got.
 
 What `origin.js` proves (41 checks): the hidden WebView at the site's own
 address, which every page now travels through, against a stub of the two calls
