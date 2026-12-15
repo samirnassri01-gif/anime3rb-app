@@ -19,6 +19,7 @@
  *   app: 1.0.0 (1)
  *   build: anime-apk-11
  *   device: samsung SM-A515F · Android 13 (sdk 33)
+ *   proxy: 192.168.11.242:8081 ready
  *   saved: /storage/emulated/0/Android/data/com.anime3rb.tv/files/anime3rb-diag.txt
  *   done: 7.3s
  *
@@ -292,7 +293,12 @@
                 referer: shell.referer || REFERER,
                 app: shell.app || '',
                 build: shell.build || '',
-                device: shell.device || ''
+                device: shell.device || '',
+                /* the phone that serves the pages this TV cannot fetch
+                 * (Net.proxyHost is the TV's own setting; the shell's line
+                 * wins on the phone, where the proxy is 8081 ready) */
+                proxy: shell.proxy || (global.Net && global.Net.proxyHost
+                    ? (global.Net.proxyHost() || 'off') : 'off')
             };
         };
         var save = o.save || function (report, cb) {
@@ -621,6 +627,7 @@
             emit(envLine('app', facts.app));
             emit(envLine('build', facts.build));
             emit(envLine('device', facts.device));
+            emit(envLine('proxy', facts.proxy));
             next();
         }
 
