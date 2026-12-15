@@ -9,6 +9,7 @@ test.
     node tests/run.js app/src/main/assets         # the same page without js/touch.js
     node tests/playback.js app/src/main/assets    # the tier order and the player
     node tests/diag.js app/src/main/assets        # the diagnostics report
+    node tests/origin.js app/src/main/assets      # the bridge: queue, reload, fallback
 
 The second run is the bug that shipped in anime-apk-1..2: the page answered the
 remote's keydown and nothing else, so on a phone a tap on a poster was a click
@@ -70,4 +71,27 @@ What `diag.js` proves (42 checks), against the same fixtures:
 - the تشخيص button is on the home header and the series header, and tapping it
   opens the pane and fills it with the same report.
 
-Not covered here: the native shell (MainActivity.kt), which only a device runs.
+What `origin.js` proves (41 checks): the hidden WebView at the site's own
+address, which every page now travels through, against a stub of the two calls
+the shell really makes (`originFetch(url, id)` and `originReload()`, answered
+through `Origin.onFetch`):
+
+- only `anime3rb.com` goes through the bridge; the video host and a bare path
+  keep the native route, because a cross-origin fetch inside the bridge would
+  be answered by CORS;
+- a request made while the bridge is still loading waits - it is dispatched
+  only after the shell says `ready` - and is never reported as blocked during
+  that wait; if the bridge never becomes ready the request is handed back and
+  the native path answers;
+- requests go out one at a time, each answer reaches its own request, and a
+  late answer for a request already given up on changes nothing;
+- a 403 reloads the bridge once, writes `challenge solving`, and asks for the
+  same page again; three reloads is the run's limit, and a page still refused
+  after its reload comes back as a refusal instead of hanging the screen;
+- on the app's own network layer a bridged page reports `fetch via bridge 200
+  <size>`, a native answer reports `fallback native <status>`, and a page the
+  bridge keeps refusing is retried twice as blocked, exactly as before.
+
+Not covered here: the native shell (MainActivity.kt), which only a device runs:
+the second WebView itself, the probe that declares the bridge ready, the
+reload, and the cookie header on the media request.
