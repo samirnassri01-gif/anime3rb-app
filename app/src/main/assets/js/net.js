@@ -44,7 +44,7 @@
         return false;
     }
 
-    function once(url, cb) {
+    function once(url, cb, timeoutMs) {
         var finished = false;
         var xhr = new XMLHttpRequest();
 
@@ -57,7 +57,9 @@
         try {
             xhr.open('GET', url, true);
             try { xhr.overrideMimeType('text/html; charset=utf-8'); } catch (e) { /* older engines */ }
-            try { xhr.timeout = TIMEOUT; } catch (e2) { /* older engines */ }
+            try {
+                xhr.timeout = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : TIMEOUT;
+            } catch (e2) { /* older engines */ }
             xhr.onreadystatechange = function () {
                 if (xhr.readyState !== 4) { return; }
                 var status = 0;
@@ -84,25 +86,28 @@
     }
 
     /* get(url, cb, options)
-     *   cb(err, html) where err is null or { kind: 'blocked'|'network'|'http'|'empty', message }
-     *   options.retry  - retry once (default true)
-     *   options.quiet  - no retry (used by the player probe) */
+     *   cb(err, html, status) where err is null or { kind: 'blocked'|'network'|'http'|'empty', message }
+     *   options.retry   - retry once (default true)
+     *   options.timeout - ms for this call (default 15 s; the diagnostics
+     *                     screen asks for less so it stays inside 30 s)
+     *   options.quiet   - no retry (used by the player probe) */
     function get(url, cb, options) {
         var opts = options || {};
         var delay = typeof opts.retryDelay === 'number' ? opts.retryDelay : RETRY_DELAY;
+        var timeout = typeof opts.timeout === 'number' ? opts.timeout : TIMEOUT;
 
-        once(url, function (kind, text) {
-            if (!kind) { return cb(null, text); }
+        once(url, function (kind, text, status) {
+            if (!kind) { return cb(null, text, status); }
             if (opts.retry === false) {
                 return cb({ kind: kind, message: MSG[kind] || MSG.http });
             }
             setTimeout(function () {
-                once(url, function (kind2, text2) {
-                    if (!kind2) { return cb(null, text2); }
+                once(url, function (kind2, text2, status2) {
+                    if (!kind2) { return cb(null, text2, status2); }
                     cb({ kind: kind2, message: MSG[kind2] || MSG.http });
-                });
+                }, timeout);
             }, delay);
-        });
+        }, timeout);
     }
 
     /* Absolute URL for a path or a relative href found in the site's HTML. */

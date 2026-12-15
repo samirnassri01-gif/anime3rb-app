@@ -317,6 +317,43 @@ body { direction: rtl; }
 
 .dbg.err { color: #ff8f9c; }
 
+/* ---------- diagnostics ---------- */
+
+/* One line per check, monospaced and left to right like the debug line, so a
+   screenshot of the pane reads as the report itself. It scrolls: a run of
+   twenty tiers is taller than a phone. */
+.diag { padding: var(--pad) var(--pad) 6vmin var(--pad); }
+
+.diag-out {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #05050a;
+    border: 0.25vmin solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.6vmin 2vmin;
+    font-family: "Courier New", monospace;
+    font-size: 1.55vmin;
+    line-height: 1.5;
+    color: #79ffb0;
+    direction: ltr;
+    text-align: left;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.diag-hint {
+    flex: 0 0 auto;
+    min-height: 3vmin;
+    font-size: 1.7vmin;
+    color: var(--muted);
+    padding-top: 1.2vmin;
+}
+
 /* ---------- status / overlay ---------- */
 
 .status {
