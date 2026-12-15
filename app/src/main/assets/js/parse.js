@@ -279,26 +279,56 @@
 
     /* ---------- player ---------- */
 
-    /* The episode page carries the site's own player in an <iframe> whose
-     * src is a signed video.vid3rb.com URL (the Alpine :src binding points at
-     * the same value in currentVideoUrl / video_url). */
+    /* Everything in a page that came out of JSON: the site writes its URLs
+     * with \/ and \u0026, so a scan reads the decoded copy. */
+    function plainText(html) {
+        return String(html || '')
+            .replace(/\\\//g, '/')
+            .replace(/\\u0026/gi, '&')
+            .replace(/\\u002f/gi, '/')
+            .replace(/&amp;/g, '&');
+    }
+
+    function trimUrl(url) {
+        var u = String(url || '');
+        u = u.replace(/[)"'\]},;]+$/, '');
+        return u;
+    }
+
+    /* The site's own player sits on video.vid3rb.com. The episode page puts
+     * its URL in an iframe src, in a JS field, or in a blob of JSON - and a
+     * page whose player is built by JS carries only the uuid and token, so
+     * every one of those shapes is read here. */
     function parsePlayerUrl(html) {
+        var raw = String(html || '');
+        var text = plainText(raw);
         var candidates = [];
-        var frames = String(html || '').match(/<iframe\b[^>]*>/gi) || [];
         var i;
+
+        var frames = raw.match(/<iframe\b[^>]*>/gi) || [];
         for (i = 0; i < frames.length; i++) {
             var src = unescapeJs(attr(frames[i], 'src'));
             if (src) { candidates.push(src); }
         }
-        var fieldRe = /["']?(?:currentVideoUrl|video_url|videoUrl|player_url|playerUrl)["']?\s*[:=]\s*["']([^"']+)["']/gi;
+
+        /* every vid3rb address in the page, whatever field holds it */
+        var anywhere = text.match(/https?:\/\/video\.vid3rb\.com\/(?:player|video)\/[^\s"'<>]+/gi) || [];
+        for (i = 0; i < anywhere.length; i++) { candidates.push(trimUrl(anywhere[i])); }
+
+        var fieldRe = /["']?(?:currentVideoUrl|video_url|videoUrl|player_url|playerUrl|stream_url|streamUrl|embed_url|embedUrl)["']?\s*[:=]\s*["']([^"']+)["']/gi;
         var m;
-        while ((m = fieldRe.exec(html || '')) !== null) {
+        while ((m = fieldRe.exec(raw)) !== null) {
             candidates.push(unescapeJs(m[1]));
+        }
+
+        /* the player page first: it is the one that names the real MP4s */
+        for (i = 0; i < candidates.length; i++) {
+            if (/video\.vid3rb\.com\/player\//i.test(candidates[i])) { return absolute(candidates[i]); }
         }
         for (i = 0; i < candidates.length; i++) {
             var c = candidates[i];
             if (!c || c === '#' || c.indexOf('about:') === 0) { continue; }
-            if (/vid3rb|vid\d?erb|\/player\//i.test(c)) { return absolute(c); }
+            if (/vid3rb|\/player\//i.test(c)) { return absolute(c); }
         }
         if (candidates.length) { return absolute(candidates[0]); }
         return '';
@@ -346,7 +376,7 @@
             var name = names[i];
             var dq = new RegExp('["\']?' + name + '["\']?\\s*:\\s*"([^"]*)"').exec(obj);
             if (dq && dq[1] !== undefined) { return unescapeJs(dq[1]); }
-            var sq = new RegExp('["\']?' + name + '["\']?\\s*:\\s*\'([^\']*)\'').exec(obj);
+            var sq = new RegExp('["\']?' + name + '["\']?\\s*:\\s*\'([^\']*)\'', undefined, undefined).exec(obj);
             if (sq && sq[1] !== undefined) { return unescapeJs(sq[1]); }
         }
         return '';
@@ -367,7 +397,7 @@
         var i;
 
         /* The player page declares the array twice: an empty
-         * an empty var video_sources = [] first, then the real one filled with
+         * var video_sources = [] first, then the real one filled with
          * the signed sources. Take the longest array that actually holds
          * objects. */
         var assign = /video[\s_-]?sources\s*[:=]/gi;
@@ -378,9 +408,13 @@
             if (objectChunks(slice).length > objectChunks(best).length) { best = slice; }
         }
         var objs = best ? objectChunks(best) : [];
+        var seen = {};
         for (i = 0; i < objs.length; i++) {
             var src = fieldOf(objs[i], ['src', 'file', 'url', 'source']);
-            if (!src) { continue; }
+            /* the premium entries carry no src for an account without the
+             * membership: an empty one is a label, not a source */
+            if (!src || seen[src]) { continue; }
+            seen[src] = true;
             var label = fieldOf(objs[i], ['label', 'quality', 'res', 'name', 'title']);
             var type = fieldOf(objs[i], ['type', 'mime']);
             if (!label) { label = heightOf(src) ? heightOf(src) + 'p' : 'تلقائي'; }
@@ -388,17 +422,21 @@
                 if (/\.m3u8(\?|$)/i.test(src)) { type = 'application/vnd.apple.mpegurl'; }
                 else { type = 'video/mp4'; }
             }
-            out.push({ label: clean(label), url: src, type: type, height: heightOf(label + ' ' + src) });
+            out.push({
+                label: clean(label), url: src, type: type,
+                height: heightOf(label + ' ' + src),
+                premium: /["']?premium["']?\s*:\s*true/i.test(objs[i])
+            });
         }
 
         /* Fallback: any media URL the page mentions at all. */
         if (!out.length) {
             var media = text.match(/https?:(?:\\\/|\/){2}[^"'\s<>\\]*(?:\.(?:mp4|m3u8)|\/video\/)[^"'\s<>\\]*/gi) || [];
-            var seen = {};
+            var seen2 = {};
             for (i = 0; i < media.length; i++) {
                 var u = unescapeJs(media[i]);
-                if (seen[u]) { continue; }
-                seen[u] = true;
+                if (seen2[u]) { continue; }
+                seen2[u] = true;
                 out.push({
                     label: heightOf(u) ? heightOf(u) + 'p' : 'تلقائي',
                     url: u,
@@ -408,7 +446,10 @@
             }
         }
 
-        out.sort(function (a, b) { return b.height - a.height; });
+        out.sort(function (a, b) {
+            if (b.height !== a.height) { return b.height - a.height; }
+            return (a.premium ? 1 : 0) - (b.premium ? 1 : 0);
+        });
         return out;
     }
 
