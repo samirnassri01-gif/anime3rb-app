@@ -817,7 +817,7 @@ class MainActivity : Activity() {
             "function wall(h){if(!h){return true;}" +
             "var marks=['cf-challenge','challenge-platform','cf_chl','cf-browser-verification'," +
             "'Just a moment','Checking your browser','Attention Required','__cf_chl'," +
-            "'الموقع حجب الطلب','حجب الطلب']);" +
+            "'الموقع حجب الطلب','حجب الطلب'];" +
             "for(var i=0;i<marks.length;i++){if(h.indexOf(marks[i])!==-1){return true;}}" +
             "if(h.length<1200&&h.indexOf('<script')!==-1&&h.indexOf('</html>')!==-1){return true;}" +
             "return false;}" +
