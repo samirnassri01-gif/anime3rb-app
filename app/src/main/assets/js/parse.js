@@ -533,6 +533,57 @@
         return SITE + '/search?q=' + encodeURIComponent(query || '');
     }
 
+    /* ---------- from an episode page to its series ---------- */
+
+    /* An episode page carries the whole episode list of its series, and every
+     * one of those links names the series. So a page that is only an episode
+     * still says which series it belongs to: the first /titles/ link, else the
+     * slug its own episode list repeats most. '' when it names none. */
+    function deriveSeriesSlug(html, fallback) {
+        var src = String(html || '');
+        var title = /<a\b[^>]*href="\/titles\/([^\/"'?#]+)[^"]*"/i.exec(src);
+        if (title) { return title[1]; }
+
+        var counts = {};
+        var re = /\/episode\/([^\/"'?#]+)\/\d+/gi;
+        var m;
+        while ((m = re.exec(src)) !== null) {
+            counts[m[1]] = (counts[m[1]] || 0) + 1;
+        }
+        var best = '';
+        var most = 0;
+        for (var key in counts) {
+            if (Object.prototype.hasOwnProperty.call(counts, key) && counts[key] > most) {
+                best = key;
+                most = counts[key];
+            }
+        }
+        if (best && best !== fallback) { return best; }
+        return '';
+    }
+
+    /* 'الحلقات 1180' from a series header; 0 when the site prints '-' (an
+     * ongoing series) or says nothing at all. */
+    function parseEpisodeCount(html) {
+        var m = /الحلقات\s*(?:<[^>]*>\s*){0,3}([\d\u0660-\u0669][\d,.\u0660-\u0669]*)/.exec(String(html || ''));
+        if (!m) { return 0; }
+        var digits = m[1].replace(/[^\d\u0660-\u0669]/g, '').replace(/[\u0660-\u0669]/g, function (ch) {
+            return String(ch.charCodeAt(0) - 0x0660);
+        });
+        return parseInt(digits, 10) || 0;
+    }
+
+    /* Every source the site serves from its video host is signed: a URL
+     * without token= answers an image, not a video, so it is never a rung of
+     * the ladder (his diagnostics caught three of them at the top). */
+    function signedSource(url) {
+        return /^https?:\/\/video\.vid3rb\.com\//i.test(String(url || ''));
+    }
+
+    function hasToken(url) {
+        return /[?&]token=/i.test(String(url || ''));
+    }
+
     var api = {
         site: SITE,
         decode: decode,
@@ -551,6 +602,10 @@
         parseDownloads: parseDownloads,
         parseSearch: parseSearch,
         searchUrl: searchUrl,
+        deriveSeriesSlug: deriveSeriesSlug,
+        parseEpisodeCount: parseEpisodeCount,
+        signedSource: signedSource,
+        hasToken: hasToken,
         heightOf: heightOf,
         sections: SECTIONS
     };
