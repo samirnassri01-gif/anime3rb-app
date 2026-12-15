@@ -18,8 +18,76 @@ function fixture(name) {
     return fs.readFileSync(path.join(fixtureDir, name), 'utf8');
 }
 
-function title(name) {
-    return fs.readFileSync(path.join(fixtureDir, 'titles', name + '.html'), 'utf8');
+/* A series page in the shape the site serves: the whole run as anchors to
+ * /episode/<slug>/<n>, the count in the header, and the related block with the
+ * seasons, the movies and the spin-offs it links. Built here, not read from a
+ * file: the tests need the real counts (One Piece's 1180) and the repo should
+ * not carry 400 KB of captured HTML. */
+var TITLES = {
+    'one-piece': {
+        name: 'One Piece', episodes: 1180, ongoing: true,
+        related: [
+            { slug: 'one-piece-movie-01', title: 'One Piece Movie 01', count: 1 },
+            { slug: 'one-piece-film-red', title: 'One Piece Film: Red', count: 1 },
+            { slug: 'one-piece-recap', title: 'One Piece Recap', count: 1 }
+        ]
+    },
+    'naruto': {
+        name: 'Naruto', episodes: 220,
+        related: [
+            { slug: 'naruto-shippuuden', title: 'Naruto: Shippuuden', count: 500, year: 'شتاء 2007' },
+            { slug: 'naruto-movie-1', title: 'Naruto Movie 1: Dai Katsugeki!! Yuki Hime', count: 1 },
+            { slug: 'boruto-naruto-next-generations', title: 'Boruto: Naruto Next Generations', count: 293 }
+        ]
+    },
+    'haikyuu': {
+        name: 'Haikyuu!!', episodes: 25,
+        related: [
+            { slug: 'haikyuu-second-season', title: 'Haikyuu!! Second Season', count: 25 },
+            { slug: 'haikyuu-to-the-top', title: 'Haikyuu!! To the Top', count: 13 },
+            { slug: 'haikyuu-to-the-top-part-2', title: 'Haikyuu!! To the Top Part 2', count: 12 },
+            { slug: 'haikyuu-movie-1', title: 'Haikyuu!! Movie 1: Owari to Hajimari', count: 1 },
+            { slug: 'haikyuu-karasuno-koukou-vs-shiratorizawa', title: 'Haikyuu!! Karasuno Koukou vs. Shiratorizawa Gakuen Koukou', count: 10 }
+        ]
+    },
+    'black-clover': {
+        name: 'Black Clover', episodes: 170,
+        related: [
+            { slug: 'black-clover-2nd-season', title: 'Black Clover 2nd Season', count: 0 },
+            { slug: 'black-clover-mahou-tei-no-ken', title: 'Black Clover: Mahou Tei no Ken', count: 1 }
+        ]
+    },
+    'bleach': {
+        name: 'Bleach', episodes: 366,
+        related: [
+            { slug: 'bleach-sennen-kessen-hen', title: 'Bleach: Sennen Kessen-hen', count: 13 },
+            { slug: 'bleach-sennen-kessen-hen-ketsubetsu-tan', title: 'Bleach: Sennen Kessen-hen - Ketsubetsu-tan', count: 13 },
+            { slug: 'bleach-movie-1', title: 'Bleach Movie 1: Memories of Nobody', count: 1 }
+        ]
+    }
+};
+
+function title(slug) {
+    var t = TITLES[slug];
+    var out = '<!DOCTYPE html>\n<html dir="rtl"><head><meta charset="utf-8">' +
+        '<title>' + t.name + ' - Anime3rb</title></head>\n<body>\n' +
+        '<h1><span dir="ltr">' + t.name + '</span> ( مسلسل )</h1>\n' +
+        '<div class="info">التقييم 9.2 الحلقات ' + (t.ongoing ? '-' : t.episodes) + '</div>\n' +
+        '<div class="episodes">\n';
+    for (var n = 1; n <= t.episodes; n++) {
+        var label = 'الحلقة ' + n + (n === t.episodes && !t.ongoing ? ' الأخيرة' : '');
+        out += '<a href="/episode/' + slug + '/' + n + '"><img src="https://images.anime3rb.com/' +
+            slug + '-' + n + '.jpg" alt=""><span>24:00</span><span>' + label + '</span></a>\n';
+    }
+    out += '</div>\n<h3>أعمال ذات صلة (' + t.related.length + ')</h3>\n<div class="related">\n';
+    for (var i = 0; i < t.related.length; i++) {
+        var r = t.related[i];
+        out += '<a href="/titles/' + r.slug + '"><img src="https://images.anime3rb.com/' + r.slug +
+            '.jpg" alt="' + r.title + '"><span>' + r.title + '</span> ' +
+            (r.year ? r.year + ' ' : '') + (r.count === 1 ? 'حلقة واحدة' : (r.count ? r.count + ' حلقات' : 'أكشن')) +
+            '</a>\n';
+    }
+    return out + '</div>\n</body></html>\n';
 }
 
 var parse = require(path.resolve(assets, 'js', 'parse.js'));
