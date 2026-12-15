@@ -1,12 +1,16 @@
 package com.anime3rb.tv
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -35,7 +39,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import org.json.JSONObject
+import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
 
 /**
@@ -60,6 +68,10 @@ class MainActivity : Activity() {
     private lateinit var debugLine: TextView
     private var exo: ExoPlayer? = null
 
+    /* A throwaway player for the diagnostics screen's 8 s attempt, so the
+     * screen he is watching is never taken over by the test. */
+    private var diagPlayer: ExoPlayer? = null
+
     companion object {
         private const val START_URL = "file:///android_asset/index.html"
         private const val BRIDGE = "AndroidPlayer"
@@ -69,6 +81,10 @@ class MainActivity : Activity() {
         private const val UA_DESKTOP =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
                 "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+        /* The diagnostics screen gives ExoPlayer 8 s to reach READY. */
+        private const val DIAG_EXO_MS = 8000L
+        private const val DIAG_HTTP_TIMEOUT_MS = 6000
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -222,6 +238,278 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun exitApp() {
             runOnUiThread { finish() }
+        }
+
+        /* ---------- what only the shell knows ---------- */
+
+        /**
+         * The device, the build and the request identity the diagnostics
+         * report prints. Answers at once: nothing here touches the network.
+         */
+        @JavascriptInterface
+        fun diagInfo(): String {
+            return try {
+                val info = JSONObject()
+                /* what the shell put into the WebView: the same identity the
+                 * page reports, readable without touching WebSettings from a
+                 * background thread */
+                info.put("ua", UA_DESKTOP)
+                info.put("referer", "https://anime3rb.com/")
+                info.put("app", appVersion())
+                info.put("build", buildTag())
+                info.put("device", deviceLine())
+                info.toString()
+            } catch (e: Exception) {
+                ""
+            }
+        }
+
+        /**
+         * HEAD, then a 0-0 byte GET, on its own thread, with the same Referer
+         * and desktop UA every media request carries. Answers
+         * window.Diag.onProbe(id, json).
+         */
+        @JavascriptInterface
+        fun diagProbe(url: String?, id: String?) {
+            val tag = id ?: return
+            if (url.isNullOrBlank()) {
+                jsDiag("onProbe", tag, " {}")
+                return
+            }
+            Thread {
+                val result = probe(url)
+                jsDiag("onProbe", tag, " " + result)
+            }.start()
+        }
+
+        /**
+         * The top tier in a real ExoPlayer for 8 s, answering READY with the
+         * frame size, stall when it never gets there, or the error code and
+         * message. A throwaway player: the screen is untouched.
+         */
+        @JavascriptInterface
+        fun diagExo(url: String?, id: String?) {
+            val tag = id ?: return
+            if (url.isNullOrBlank()) {
+                jsDiag("onExo", tag, " " + jsString("error no-url"))
+                return
+            }
+            runOnUiThread { startExoTest(url, tag) }
+        }
+
+        /** The whole report as a file in the app's own folder, for adb. */
+        @JavascriptInterface
+        fun diagSave(text: String?, id: String?) {
+            val tag = id ?: return
+            Thread {
+                val answer = try {
+                    val dir = getExternalFilesDir(null) ?: filesDir
+                    val file = File(dir, "anime3rb-diag.txt")
+                    file.writeText(text ?: "", Charsets.UTF_8)
+                    file.absolutePath
+                } catch (e: Exception) {
+                    ""
+                }
+                jsDiag("onSaved", tag, " " + jsString(answer))
+            }.start()
+        }
+
+        /** The نسخ button. Returns "ok" or "fail" straight away. */
+        @JavascriptInterface
+        fun diagCopy(text: String?): String {
+            return try {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("anime3rb-diag", text ?: ""))
+                "ok"
+            } catch (e: Exception) {
+                "fail"
+            }
+        }
+    }
+
+    /* ---------- the diagnostics report's shell side ---------- */
+
+    private fun jsDiag(method: String, id: String, valueJson: String) {
+        js("window.Diag && window.Diag.$method(" + jsString(id) + "," + valueJson + ")")
+    }
+
+    private fun appVersion(): String {
+        return try {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+            (info.versionName ?: "?") + " (" + code + ")"
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    /* The workflow stamps app/src/main/assets/build-info.txt with the release
+     * tag before it builds, so the report names the exact APK it came from. */
+    private fun buildTag(): String {
+        return try {
+            val text = assets.open("build-info.txt").bufferedReader().use { it.readText() }
+            for (line in text.split("\n")) {
+                val trimmed = line.trim()
+                if (trimmed.startsWith("tag=")) return trimmed.substring(4)
+            }
+            ""
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    private fun deviceLine(): String {
+        val maker = Build.MANUFACTURER ?: ""
+        val model = Build.MODEL ?: ""
+        val name = if (model.lowercase(Locale.ROOT).startsWith(maker.lowercase(Locale.ROOT))) {
+            model
+        } else {
+            (maker + " " + model).trim()
+        }
+        return name + " · Android " + Build.VERSION.RELEASE + " (sdk " + Build.VERSION.SDK_INT + ")"
+    }
+
+    /**
+     * One URL, the way the player asks for it: HEAD first (no body, no
+     * preflight), then a 0-0 byte GET when HEAD is refused or says nothing
+     * useful. The answer is the status, the content type and the size.
+     */
+    private fun probe(url: String): String {
+        var status = 0
+        var type = ""
+        var bytes = -1L
+        var method = "HEAD"
+        var error = ""
+
+        fun ask(verb: String, range: Boolean): Boolean {
+            var open: HttpURLConnection? = null
+            return try {
+                val c = URL(url).openConnection() as HttpURLConnection
+                open = c
+                c.requestMethod = verb
+                c.instanceFollowRedirects = true
+                c.connectTimeout = DIAG_HTTP_TIMEOUT_MS
+                c.readTimeout = DIAG_HTTP_TIMEOUT_MS
+                c.setRequestProperty("User-Agent", UA_DESKTOP)
+                c.setRequestProperty("Referer", "https://anime3rb.com/")
+                c.setRequestProperty("Accept", "video/mp4,video/*;q=0.9,*/*;q=0.5")
+                c.setRequestProperty("Accept-Language", "ar,en;q=0.8")
+                if (range) c.setRequestProperty("Range", "bytes=0-0")
+                c.connect()
+                status = c.responseCode
+                type = c.getHeaderField("Content-Type") ?: ""
+                bytes = c.getHeaderField("Content-Length")?.toLongOrNull() ?: -1L
+                if (range) {
+                    val rangeHeader = c.getHeaderField("Content-Range") ?: ""
+                    val total = Regex("/(\\d+)$").find(rangeHeader)
+                    if (total != null) {
+                        bytes = total.groupValues[1].toLongOrNull() ?: bytes
+                    }
+                }
+                method = verb
+                true
+            } catch (e: Exception) {
+                error = e.javaClass.simpleName + ": " + (e.message ?: "")
+                false
+            } finally {
+                try {
+                    open?.disconnect()
+                } catch (ignored: Exception) {
+                    // nothing to close
+                }
+            }
+        }
+
+        val headOk = ask("HEAD", false)
+        if (!headOk || status >= 400) {
+            ask("GET", true)
+        }
+
+        return try {
+            val json = JSONObject()
+            json.put("status", status)
+            json.put("contentType", type)
+            json.put("bytes", bytes)
+            json.put("method", method)
+            if (error.isNotEmpty()) json.put("error", error)
+            json.toString()
+        } catch (e: Exception) {
+            "{}"
+        }
+    }
+
+    private fun startExoTest(url: String, id: String) {
+        stopExoTest()
+        val player = try {
+            ExoPlayer.Builder(this)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(SiteDataSource.Factory(this)))
+                .build()
+        } catch (e: Exception) {
+            jsDiag("onExo", id, " " + jsString("error open " + (e.message ?: "")))
+            return
+        }
+        diagPlayer = player
+        player.volume = 0f
+
+        var settled = false
+        val handler = Handler(Looper.getMainLooper())
+
+        fun report(text: String) {
+            if (settled) return
+            settled = true
+            try {
+                handler.removeCallbacksAndMessages(null)
+            } catch (ignored: Exception) {
+                // already gone
+            }
+            try {
+                player.release()
+            } catch (ignored: Exception) {
+                // already gone
+            }
+            if (diagPlayer === player) diagPlayer = null
+            jsDiag("onExo", id, " " + jsString(text))
+        }
+
+        handler.postDelayed({ report("stall") }, DIAG_EXO_MS)
+
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState != Player.STATE_READY) return
+                var width = 0
+                var height = 0
+                try {
+                    width = player.videoSize.width
+                    height = player.videoSize.height
+                } catch (e: Exception) {
+                    // a stream that reports no frame yet
+                }
+                report("READY " + width + "x" + height)
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                val code = error.errorCodeName.replace("ERROR_CODE_", "")
+                val cause = error.cause?.message ?: ""
+                report("error " + code + (if (cause.isBlank()) "" else " " + cause))
+            }
+        })
+
+        try {
+            player.setMediaItem(MediaItem.fromUri(url))
+            player.prepare()
+            player.playWhenReady = true
+        } catch (e: Exception) {
+            report("error open " + (e.message ?: ""))
+        }
+    }
+
+    private fun stopExoTest() {
+        val player = diagPlayer ?: return
+        diagPlayer = null
+        try {
+            player.release()
+        } catch (e: Exception) {
+            // already gone
         }
     }
 
@@ -481,6 +769,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        stopExoTest()
         try {
             exo?.release()
         } catch (e: Exception) {
