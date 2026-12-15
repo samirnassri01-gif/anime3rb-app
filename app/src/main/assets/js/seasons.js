@@ -10,7 +10,7 @@
  *       beside its movies, its OVAs and its spin-offs;
  *   /titles/shingeki-no-kyojin-season-2  that season's own 12 episodes;
  *   /titles/naruto                       all 220 episodes on one page, no
- *       pagination and no seasons block (Naruto: Shippuuden is its own title).
+ *       pagination; Naruto: Shippuuden is its own title and its season 2.
  *
  * So a season is found by name inside the related block - or, when that block
  * names none, by one search of the title's base name - and never by a
@@ -85,7 +85,10 @@
         return text.replace(/[\s·|–—-]+$/, '').trim();
     }
 
-    /* Every title the 'أعمال ذات صلة' block links, with its own name. */
+    /* Every title the 'أعمال ذات صلة' block links, with its own name and the
+     * text of its card: the card carries the release season ('شتاء 2007') and
+     * the episode count ('500 حلقات'), which is what tells a season of a long
+     * run from a one-off movie and what puts the seasons in order. */
     function parseRelated(html) {
         var chunk = sectionFrom(html, 'أعمال ذات صلة', ['أنميات مشابهة', 'حمل التعليقات']);
         var out = [];
@@ -98,7 +101,12 @@
             if (!info || info.kind !== 'series') { continue; }
             if (seen[info.slug]) { continue; }
             seen[info.slug] = true;
-            out.push({ slug: info.slug, url: info.url, title: cardTitle(m[2] || '') });
+            out.push({
+                slug: info.slug,
+                url: info.url,
+                title: cardTitle(m[2] || ''),
+                info: P().clean(m[2] || '')
+            });
         }
         return out;
     }
@@ -190,31 +198,48 @@
         return info ? info.root : String(title || '').trim();
     }
 
-    /* Every candidate of this family in one list of cards, each entry marked
-     * with the block it came from, so the debug line can say which found what.
-     * A candidate that is not the same series is skipped - a movie, an OVA, a
-     * spin-off or another anime entirely never becomes a season. */
-    function sameFamily(list, source, root, seen) {
-        var added = [];
-        for (var i = 0; i < (list || []).length; i++) {
-            var c = list[i] || {};
-            var name = cleanName(c.name || c.title);
-            if (!name || !c.slug || seen[c.slug]) { continue; }
-            var ci = seasonInfo(name);
-            var same = ci ? ci.key === root : normKey(name) === root;
-            if (!same) { continue; }
-            seen[c.slug] = true;
-            added.push({
-                slug: c.slug,
-                url: c.url || P().absolute('/titles/' + c.slug),
-                title: name,
-                label: ci ? ci.label : 'الموسم 1',
-                order: ci ? ci.order : 100,
-                current: false,
-                source: source
-            });
-        }
-        return added;
+    /* What is NOT a season of anything: the site links a series' movies, OVAs,
+     * specials and recaps beside its seasons, and the related block is a mix
+     * of them. */
+    var NOT_A_SEASON = /(?:\bmovie\b|\bova\b|\boad\b|\bfilm\b|\bspecial\b|\bspecials\b|\brecap\b|\bpicture drama\b|\bpilot\b|فيلم|أوفا|اوفا|خاصة|ملخص|مراجعة)/i;
+
+    /* The year a card names ('شتاء 2007', '2016'), 0 when it names none. */
+    function yearFrom(text) {
+        var m = /(?:^|[^\d])((?:19|20)\d{2})(?!\d)/.exec(String(text || ''));
+        return m ? parseInt(m[1], 10) : 0;
+    }
+
+    /* '500 حلقات', '13 حلقة', 'حلقة واحدة' -> 500, 13, 1; 0 when unnamed. */
+    function countFrom(text) {
+        var t = String(text || '');
+        if (/حلقة\s*واحدة/.test(t)) { return 1; }
+        var m = /(\d{1,4})\s*(?:حلقة|حلقات)/.exec(t);
+        return m ? parseInt(m[1], 10) : 0;
+    }
+
+    /* The year on a series page's own info table ('إصدار: خريف 2002'). */
+    function pageYear(html) {
+        var m = /إصدار[\s\S]{0,160}?((?:19|20)\d{2})/.exec(String(html || ''));
+        return m ? parseInt(m[1], 10) : 0;
+    }
+
+    /* Two names of one family: the same name, or one a word-for-word prefix of
+     * the other - 'Naruto' and 'Naruto: Shippuuden', 'Haikyuu!!' and
+     * 'Haikyuu!! To the Top Part 2'. 'Boruto: Naruto Next Generations' is
+     * neither, which is why Boruto is not a season of Naruto. */
+    function sameRoot(a, b) {
+        if (!a || !b) { return false; }
+        if (a === b) { return true; }
+        return b.indexOf(a + ' ') === 0 || a.indexOf(b + ' ') === 0;
+    }
+
+    /* What is left of a title once the family's own name is taken off:
+     * 'Naruto: Shippuuden' -> 'Shippuuden'. */
+    function subtitle(title, baseTitle) {
+        var t = String(title || '');
+        var b = String(baseTitle || '');
+        if (b && t.toLowerCase().indexOf(b.toLowerCase()) === 0) { t = t.substring(b.length); }
+        return P().clean(t.replace(/^[\s:·\-–—,.!]+/, ''));
     }
 
     /* The series cards on a search results page, each with the name its
@@ -231,38 +256,137 @@
             if (seen[info.slug]) { continue; }
             seen[info.slug] = true;
             var inner = m[2] || '';
-            out.push({ slug: info.slug, url: info.url, title: altFrom(inner) || P().clean(inner) });
+            out.push({
+                slug: info.slug,
+                url: info.url,
+                title: altFrom(inner) || P().clean(inner),
+                info: P().clean(inner)
+            });
         }
         return out;
     }
 
-    /* Every season of this series: the one that is open, the siblings the
-     * related block names, and - when that block names none - the ones a
-     * search of the base name turns up. */
+    /* Every season of this series, in one family.
+     *
+     * The site does not model seasons as one page with a selector: a season is
+     * a title of its own, named after the series (Naruto / Naruto: Shippuuden,
+     * Haikyuu!! / Haikyuu!! To the Top), and the page links its siblings in the
+     * 'أعمال ذات صلة' block. So the family is read from the names: the shortest
+     * of them is the series itself, everything that names it and adds to it is
+     * a season, and a movie, an OVA, a special, a recap, a one-episode short or
+     * a spin-off with a name of its own never is.
+     *
+     * Order: the series first, then by the release year each card names - the
+     * only chronological fact the site gives - and by its own season number.
+     * A card that names no year keeps the order the block lists it in. */
     function parseSeasons(html, currentSlug, currentTitle, extra) {
         var me = String(currentTitle || '').trim();
-        var info = seasonInfo(me);
-        var root = info ? info.key : normKey(me);
-        var seasons = [{
+        var myKey = normKey(me);
+        var pool = [{
             slug: currentSlug || '',
             url: currentSlug ? P().absolute('/titles/' + currentSlug) : '',
             title: me,
-            label: info ? info.label : 'الموسم 1',
-            order: info ? info.order : 100,
-            current: true,
-            source: 'current'
+            key: myKey,
+            source: 'current',
+            year: pageYear(html),
+            count: P().parseEpisodeCount ? P().parseEpisodeCount(html) : 0
         }];
-        var seen = {};
-        seen[currentSlug || ''] = true;
 
-        seasons = seasons.concat(sameFamily(parseRelated(html), 'related', root, seen));
-        if (extra && extra.length) {
-            seasons = seasons.concat(sameFamily(extra, 'search', root, seen));
+        function add(list, source) {
+            for (var i = 0; i < (list || []).length; i++) {
+                var c = list[i] || {};
+                var name = cleanName(c.name || c.title);
+                if (!name || !c.slug) { continue; }
+                if (NOT_A_SEASON.test(name)) { continue; }
+                var info = String(c.info || c.title || '');
+                var count = countFrom(info);
+                /* a movie or an OVA the site names without the word: one
+                 * episode is not a season of anything */
+                if (count === 1) { continue; }
+                pool.push({
+                    slug: c.slug,
+                    url: c.url || P().absolute('/titles/' + c.slug),
+                    title: name,
+                    key: normKey(name),
+                    source: source,
+                    year: yearFrom(info),
+                    count: count,
+                    seen: i
+                });
+            }
         }
 
-        seasons.sort(function (a, b) {
-            if (a.order !== b.order) { return a.order - b.order; }
-            return String(a.title).localeCompare(String(b.title));
+        add(parseRelated(html), 'related');
+        add(extra, 'search');
+
+        /* The series itself: the shortest name the family agrees on. */
+        var baseKey = myKey;
+        for (var b = 0; b < pool.length; b++) {
+            var pk = pool[b].key;
+            if (!pk || pk === baseKey) { continue; }
+            if (pk.length < baseKey.length && myKey.indexOf(pk + ' ') === 0) { baseKey = pk; }
+        }
+
+        var base = null;
+        for (var i = 0; i < pool.length; i++) {
+            if (pool[i].key === baseKey) { base = pool[i]; break; }
+        }
+        if (!base) { base = pool[0]; }
+        var baseTitle = base.title;
+
+        var seasons = [];
+        var seenSlug = {};
+        for (var j = 0; j < pool.length; j++) {
+            var c2 = pool[j];
+            var key2 = c2.key;
+            if (key2 !== baseKey && key2.indexOf(baseKey + ' ') !== 0) { continue; }
+            if (c2.slug && seenSlug[c2.slug]) { continue; }
+            if (c2.slug) { seenSlug[c2.slug] = true; }
+
+            var isBase = key2 === baseKey;
+            var info2 = isBase ? null : seasonInfo(c2.title);
+            var label;
+            if (isBase) {
+                label = 'الموسم 1';
+            } else if (info2 && normKey(info2.root) === baseKey) {
+                label = info2.label;
+            } else {
+                label = subtitle(c2.title, baseTitle) || 'الموسم 1';
+            }
+
+            /* Years order the family when the cards name them - the only
+             * chronological fact the site gives. Without one, the site's own
+             * season number decides ('Second Season' before 'Season 3'), and a
+             * title that names neither keeps the order its block lists it
+             * in. */
+            var order;
+            var ownNumber = info2 && normKey(info2.root) === baseKey;
+            if (isBase) {
+                order = 0;
+            } else if (c2.year) {
+                order = c2.year * 100 + (info2 ? Math.min(info2.season, 90) : 50);
+            } else if (ownNumber) {
+                order = 1000 + Math.min(info2.season, 20) * 100 + 10 + (info2.part || 0);
+            } else {
+                order = 6000 + j;
+            }
+
+            seasons.push({
+                slug: c2.slug || '',
+                url: c2.url,
+                title: isBase ? baseTitle : c2.title,
+                label: label,
+                order: order,
+                year: c2.year || 0,
+                count: c2.count || 0,
+                current: (c2.slug || '') === (currentSlug || ''),
+                source: c2.source
+            });
+        }
+
+        seasons.sort(function (x, y) {
+            if (x.order !== y.order) { return x.order - y.order; }
+            return String(x.title).localeCompare(String(y.title));
         });
         return seasons;
     }
