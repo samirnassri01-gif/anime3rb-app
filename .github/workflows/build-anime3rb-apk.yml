@@ -28,6 +28,19 @@ jobs:
       - name: Headless playback test (tier order, watchdog, ?speed=)
         run: node tests/playback.js app/src/main/assets
 
+      - name: Headless diagnostics test (report lines, tier probes, timeouts)
+        run: node tests/diag.js app/src/main/assets
+
+      # The diagnostics screen prints the tag of the build it is running, so
+      # the report names the exact APK. Stamped here, not shipped from the
+      # repo: tools/assets.sha256 gates the tested web UI, which is checked
+      # above, before this file exists.
+      - name: Stamp the build tag
+        run: |
+          printf 'tag=anime-apk-%s\ncommit=%s\n' "${{ github.run_number }}" "${{ github.sha }}" \
+            > app/src/main/assets/build-info.txt
+          cat app/src/main/assets/build-info.txt
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:

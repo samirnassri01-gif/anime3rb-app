@@ -18,6 +18,7 @@
         <header class="topbar">
             <div class="brand"><span class="brand-dot"></span> ANIME3RB</div>
             <div class="topbar-actions">
+                <button class="btn focusable" data-action="diag">تشخيص</button>
                 <button class="btn focusable" data-action="search">بحث</button>
                 <button class="btn focusable" data-action="reload">تحديث</button>
             </div>
@@ -46,6 +47,9 @@
     <section id="screen-series" class="screen">
         <header class="topbar">
             <div class="brand" id="series-title">…</div>
+            <div class="topbar-actions">
+                <button class="btn focusable" data-action="diag">تشخيص</button>
+            </div>
         </header>
         <div id="series-rows" class="rows"></div>
     </section>
@@ -57,6 +61,22 @@
             <div id="player-title" class="player-title"></div>
             <div id="player-hint" class="player-hint"></div>
         </div>
+    </section>
+
+    <!-- 5. Diagnostics: one tap runs every check and prints one line per
+         step, so one screenshot says where the app stops. The report is also
+         written to anime3rb-diag.txt in the app's own folder. -->
+    <section id="screen-diag" class="screen diag">
+        <header class="topbar">
+            <div class="brand">تشخيص</div>
+            <div class="topbar-actions">
+                <button class="btn focusable" data-action="diag-copy">نسخ</button>
+                <button class="btn focusable" data-action="diag-rerun">إعادة</button>
+                <button class="btn focusable" data-action="diag-close">إغلاق</button>
+            </div>
+        </header>
+        <pre id="diag-out" class="diag-out"></pre>
+        <div id="diag-hint" class="diag-hint"></div>
     </section>
 
     <!-- Error / loading overlay, focusable so the remote can retry. -->
@@ -75,6 +95,7 @@
 <script src="js/parse.js"></script>
 <script src="js/player.js"></script>
 <script src="js/app.js"></script>
+<script src="js/diag.js"></script>
 <script src="js/touch.js"></script>
 </body>
 </html>
