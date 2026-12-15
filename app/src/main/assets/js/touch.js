@@ -9,6 +9,15 @@
  * the ring moves to it, then the page's own activation runs - the same
  * activate() the remote uses, so the routes are one path, not two.
  *
+ * A tile is recognised by what it IS, not only by an attribute: his episode
+ * grid is a wall of `.ep-card` divs inside a scroller, and a phone's WebView
+ * sometimes reports the scroller - or a container - as the thing under the
+ * finger instead of the tile that is painted there. So when the element under
+ * the finger carries nothing, the finger's own position is asked for the tile:
+ * the element at that point first, then every tappable on the open screen by
+ * its box, smallest first. A tap that lands on no tile at all still says
+ * `tap n: nothing here`.
+ *
  * Only the Android shell loads this file. The Tizen build does not, so the TV
  * keeps its remote as it was. */
 
@@ -18,7 +27,11 @@
     var doc = global.document;
     if (!doc || !doc.addEventListener) { return; }
 
-    var TAPPABLE = '[data-action],[data-payload]';
+    /* Everything a finger can open: the payload, an action, and the shapes the
+     * app draws them in - a home card, an episode tile, a search row, a season
+     * chip, a button, a key. */
+    var SELECTOR = '[data-action],[data-payload],.card,.ep-card,.sr-row,.season-chip,.btn,.key';
+    var TILE_CLASS = /(^|\s)(card|ep-card|sr-row|season-chip|btn|key)(\s|$)/;
     var taps = 0;
     var last = '';
 
@@ -37,12 +50,78 @@
 
     /* ---------- what the finger landed on ---------- */
 
+    function isTappable(node) {
+        if (!node || node.nodeType !== 1) { return false; }
+        if (node.hasAttribute && (node.hasAttribute('data-action') || node.hasAttribute('data-payload'))) { return true; }
+        return TILE_CLASS.test(String(node.className || ''));
+    }
+
     function closestTappable(node) {
         while (node && node.nodeType === 1) {
-            if (node.hasAttribute('data-action') || node.hasAttribute('data-payload')) { return node; }
+            if (isTappable(node)) { return node; }
             node = node.parentNode;
         }
         return null;
+    }
+
+    /* Where the finger was, in the page's own coordinates. A click has
+     * clientX/clientY; a touch that was turned into one carries it on the
+     * changed touch. Neither means nothing to ask the layout here. */
+    function pointOf(event) {
+        if (!event) { return null; }
+        var x = event.clientX;
+        var y = event.clientY;
+        if ((typeof x !== 'number' || typeof y !== 'number') && event.changedTouches && event.changedTouches.length) {
+            x = event.changedTouches[0].clientX;
+            y = event.changedTouches[0].clientY;
+        }
+        if (typeof x !== 'number' || typeof y !== 'number') { return null; }
+        return { x: x, y: y };
+    }
+
+    function rectOf(node) {
+        try {
+            if (node && typeof node.getBoundingClientRect === 'function') { return node.getBoundingClientRect(); }
+        } catch (e) { /* an element that cannot measure itself */ }
+        return null;
+    }
+
+    function holds(rect, p) {
+        if (!rect || !p) { return false; }
+        return p.x >= rect.left && p.x <= rect.right && p.y >= rect.top && p.y <= rect.bottom;
+    }
+
+    /* The element under the finger was not the tile: ask the layout which tile
+     * is painted at that point. The element at the point first - so a chip on
+     * top of a tile wins, as it is painted - then every tappable of the open
+     * screen whose box holds the point, the smallest box first, because the
+     * tile is inside its row and its scroller. */
+    function byPoint(event) {
+        var p = pointOf(event);
+        if (!p) { return null; }
+
+        if (doc.elementFromPoint) {
+            var hit = null;
+            try { hit = doc.elementFromPoint(p.x, p.y); } catch (e) { hit = null; }
+            var found = closestTappable(hit);
+            if (found) { return found; }
+        }
+
+        var app = global.App;
+        var screen = (app && app.state && app.state.screen) || 'home';
+        var host = doc.getElementById('screen-' + screen) || doc;
+        if (!host.querySelectorAll) { return null; }
+        var nodes = host.querySelectorAll(SELECTOR);
+        var best = null;
+        var bestArea = 0;
+        for (var i = 0; i < nodes.length; i++) {
+            var rect = rectOf(nodes[i]);
+            if (!holds(rect, p)) { continue; }
+            var area = (rect.right - rect.left) * (rect.bottom - rect.top);
+            if (!area) { continue; }
+            if (!best || area < bestArea) { best = nodes[i]; bestArea = area; }
+        }
+        return best;
     }
 
     /* The debug line names exactly what was tapped, so a photo of the screen
@@ -63,7 +142,8 @@
         }
         var action = node.getAttribute('data-action');
         if (action === 'key') { return 'key ' + node.getAttribute('data-key'); }
-        return 'action ' + action;
+        if (action) { return 'action ' + action; }
+        return 'tile ' + String(node.className || '').replace(/\s+/g, '.');
     }
 
     /* ---------- moving the ring, then activating ---------- */
@@ -86,7 +166,7 @@
             /* every other screen: its tappable things in the order they sit,
              * as one row, which is all activate() needs */
             var host = doc.getElementById('screen-' + screen);
-            var nodes = host ? host.querySelectorAll(TAPPABLE) : [];
+            var nodes = host ? host.querySelectorAll(SELECTOR) : [];
             var list = [];
             for (var k = 0; k < nodes.length; k++) { list.push(nodes[k]); }
             var index = list.indexOf(node);
@@ -108,6 +188,11 @@
 
     function onTap(event) {
         var node = closestTappable(event && event.target);
+        var byLayout = false;
+        if (!node) {
+            node = byPoint(event);
+            byLayout = !!node;
+        }
         taps++;
         if (!node) {
             last = 'miss ' + taps;
@@ -131,8 +216,10 @@
             return;
         }
         /* written after the activation, so the line that stays on screen when
-         * nothing opened is the one that names what was tapped */
-        writeLine('tap ' + taps + ': ' + name, false);
+         * nothing opened is the one that names what was tapped. `· point` says
+         * the tile was found by where the finger was, not by the element the
+         * engine reported - the road a phone's own layout takes. */
+        writeLine('tap ' + taps + ': ' + name + (byLayout ? ' · point' : ''), false);
     }
 
     /* ---------- a phone screen scrolls what it cannot fit ---------- */
