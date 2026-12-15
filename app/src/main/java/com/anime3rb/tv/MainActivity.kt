@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager as WebCookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -331,6 +332,38 @@ class MainActivity : Activity() {
             runOnUiThread { finish() }
         }
 
+        /* ---------- the phone ---------- */
+
+        /** 'phone' or 'tv': the page types with a real keyboard on one and with
+         *  its on-screen keypad on the other. */
+        @JavascriptInterface
+        fun device(): String = if (isTelevision()) "tv" else "phone"
+
+        /** The system keyboard, up for the search field, away when it closes. */
+        @JavascriptInterface
+        fun showKeyboard(on: Boolean): String {
+            runOnUiThread {
+                try {
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    if (on) {
+                        web.requestFocus()
+                        web.postDelayed({
+                            try {
+                                imm.showSoftInput(web, InputMethodManager.SHOW_FORCED)
+                            } catch (ignored: Exception) {
+                                // no keyboard service on this device
+                            }
+                        }, 120L)
+                    } else {
+                        imm.hideSoftInputFromWindow(web.windowToken, 0)
+                    }
+                } catch (e: Exception) {
+                    // a TV box has no soft keyboard and says so by throwing
+                }
+            }
+            return "ok"
+        }
+
         /* ---------- the bridge, for js/origin.js ---------- */
 
         /** loading | ready | failed, as the hidden WebView stands right now. */
@@ -356,6 +389,24 @@ class MainActivity : Activity() {
             if (!originAllowed(url)) return "reject"
             if (!originReady) return "reject"
             runOnUiThread { evalOriginFetch(url, tag) }
+            return "ok"
+        }
+
+        /**
+         * One page as a document, inside the site's own page: the bridge
+         * navigates a hidden iframe to it and hands the document back. This is
+         * the shape the site's own search form produces - a browser navigating
+         * to /search?q=… - which its wall answers, while a script's fetch of
+         * the same URL is the shape it refuses (his diagnostics: home 200,
+         * search blocked).
+         */
+        @JavascriptInterface
+        fun originDoc(url: String?, id: String?): String {
+            val tag = id ?: return "reject"
+            if (url.isNullOrBlank() || !url.startsWith("http")) return "reject"
+            if (!originAllowed(url)) return "reject"
+            if (!originReady) return "reject"
+            runOnUiThread { evalOriginDoc(url, tag) }
             return "ok"
         }
 
@@ -604,6 +655,35 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * One page as a document: a hidden iframe inside the site's own document,
+     * read back once it loads. Same origin, so its DOM is readable; a wall or
+     * a challenge reads back as itself and the page decides what it is.
+     */
+    private fun evalOriginDoc(url: String, id: String) {
+        val tag = jsString(id)
+        val script = "(function(){try{" +
+            "var f=document.createElement('iframe');" +
+            "f.style.cssText='position:absolute;left:-9999px;top:0;width:412px;height:900px;border:0;opacity:0;';" +
+            "var done=false;" +
+            "function finish(status,html){if(done){return;}done=true;" +
+            "try{if(f.parentNode){f.parentNode.removeChild(f);}}catch(e){}" +
+            "A3Origin.onFetch(" + tag + ",status,html||'');}" +
+            "f.onload=function(){var h='';" +
+            "try{h=f.contentDocument&&f.contentDocument.documentElement?f.contentDocument.documentElement.outerHTML:'';}catch(e){h='';}" +
+            "finish(h?200:0,h);};" +
+            "f.onerror=function(){finish(0,'');};" +
+            "setTimeout(function(){finish(0,'');},12000);" +
+            "f.setAttribute('src'," + jsString(url) + ");" +
+            "document.documentElement.appendChild(f);" +
+            "}catch(e){A3Origin.onFetch(" + tag + ",0,'')}})()"
+        try {
+            origin.evaluateJavascript(script, null)
+        } catch (e: Exception) {
+            jsOriginFetch(id, 0, "")
+        }
+    }
+
     /** One page, fetched by the bridge: fetch() from the site's own document. */
     private fun evalOriginFetch(url: String, id: String) {
         val script = "(function(){try{" +
@@ -673,6 +753,20 @@ class MainActivity : Activity() {
         }
         if (body.length > MAX_PAGE_CHARS) body = body.substring(0, MAX_PAGE_CHARS)
         jsNet(id, status, body)
+    }
+
+    /** A TV box has no touchscreen and says it is leanback (or a television);
+     *  everything else types with its system keyboard. */
+    private fun isTelevision(): Boolean {
+        return try {
+            val pm = packageManager
+            val bigScreen = pm.hasSystemFeature("android.software.leanback") ||
+                pm.hasSystemFeature("android.hardware.type.television")
+            val touch = pm.hasSystemFeature("android.hardware.touchscreen")
+            bigScreen && !touch
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun appVersion(): String {
@@ -883,20 +977,62 @@ class MainActivity : Activity() {
             .setReadTimeoutMs(15_000)
             .createDataSource()
 
+        /**
+         * The spec this request opened with, held for as long as the request
+         * is open. Media3's own close() reads it back, and its own close() on a
+         * source that never opened throws
+         *   'Attempt to invoke virtual method boolean DataSpec.isFlagSet(int)
+         *    on a null object reference'
+         * - the crash his diagnostics caught. So a close here only ever closes
+         * an inner source that opened, and open() sets the flag only after the
+         * inner open came back.
+         */
+        @Volatile private var opened = false
+        @Volatile private var spec: DataSpec? = null
+
         override fun open(dataSpec: DataSpec): Long {
             transferInitializing(dataSpec)
-            val length = inner.open(withSiteCookies(dataSpec))
+            spec = dataSpec
+            opened = false
+            val length = try {
+                inner.open(withSiteCookies(dataSpec))
+            } catch (e: Exception) {
+                spec = null
+                throw e
+            }
+            opened = true
             val type = contentType()
-            if (type.contains("text/") || type.contains("html") || type.contains("json") || type.contains("xml")) {
-                try {
-                    inner.close()
-                } catch (ignored: Exception) {
-                    // nothing to release
-                }
+            if (type.isNotEmpty() && isNotVideo(type)) {
+                closeQuietly()
                 throw IOException("content-type " + type + " (not video)")
             }
             transferStarted(dataSpec)
             return length
+        }
+
+        /** A body that is a page, a wall or an image is not a video, and
+         *  playing it is the black picture he photographed. */
+        private fun isNotVideo(type: String): Boolean {
+            val t = type.lowercase(Locale.ROOT)
+            if (t.isEmpty()) return false
+            if (t.startsWith("video/") || t.startsWith("audio/")) return false
+            if (t.startsWith("application/vnd.apple.mpegurl")) return false
+            if (t.startsWith("application/octet-stream")) return false
+            return true
+        }
+
+        private fun closeQuietly() {
+            if (!opened) {
+                spec = null
+                return
+            }
+            opened = false
+            spec = null
+            try {
+                inner.close()
+            } catch (ignored: Exception) {
+                // nothing left to release
+            }
         }
 
         /**
@@ -952,8 +1088,14 @@ class MainActivity : Activity() {
         override fun getResponseHeaders(): Map<String, List<String>> = inner.responseHeaders
 
         override fun close() {
+            if (!opened) {
+                /* Never opened (or already closed): Media3 still calls close,
+                 * and closing the inner source here is what crashed it. */
+                spec = null
+                return
+            }
             try {
-                inner.close()
+                closeQuietly()
             } finally {
                 transferEnded()
             }
