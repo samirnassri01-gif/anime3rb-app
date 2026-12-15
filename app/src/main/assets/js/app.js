@@ -142,6 +142,10 @@
 
     function runAction(action, node) {
         switch (action) {
+        case 'diag': return openDiag();
+        case 'diag-copy': return copyDiag();
+        case 'diag-rerun': return openDiag();
+        case 'diag-close': return closeDiag();
         case 'search': return openSearch();
         case 'reload': return loadHome(true);
         case 'site-search': return openSiteSearch();
@@ -204,7 +208,7 @@
     /* ---------- screens ---------- */
 
     function showScreen(name) {
-        var names = ['home', 'search', 'series', 'player'];
+        var names = ['home', 'search', 'series', 'player', 'diag'];
         for (var i = 0; i < names.length; i++) {
             var node = $('screen-' + names[i]);
             if (node) { node.className = node.className.replace(/\s*active/g, '') + (names[i] === name ? ' active' : ''); }
@@ -323,7 +327,9 @@
 
     function buildHomeFocusRows() {
         /* row 0 is the top bar, then one row per section strip */
-        var rows = [collectAll('[data-action="search"]').concat(collectAll('[data-action="reload"]'))];
+        var rows = [collectAll('#screen-home [data-action="diag"]')
+            .concat(collectAll('#screen-home [data-action="search"]'))
+            .concat(collectAll('#screen-home [data-action="reload"]'))];
         var rowNodes = els.homeRows ? els.homeRows.getElementsByClassName('row') : [];
         for (var r = 0; r < rowNodes.length; r++) {
             var cards = rowNodes[r].getElementsByClassName('card');
@@ -426,7 +432,8 @@
         state.series.episodes = episodes;
         hideOverlay();
         renderSeries(episodes);
-        setFocusRows(buildSeriesFocusRows(), 0);
+        var rows = buildSeriesFocusRows();
+        setFocusRows(rows, (rows[1] && rows[1].length) ? 1 : 0);
         dbg('series ' + episodes.length + ' eps');
     }
 
@@ -460,7 +467,8 @@
         var cards = els.seriesRows ? els.seriesRows.getElementsByClassName('ep-card') : [];
         var list = [];
         for (var i = 0; i < cards.length; i++) { list.push(cards[i]); }
-        return [list];
+        /* row 0 is the series header, where تشخيص sits; the grid is row 1 */
+        return [collectAll('#screen-series [data-action="diag"]'), list];
     }
 
     /* ---------- search ---------- */
@@ -636,7 +644,7 @@
      * Nothing here is first-response-wins: the episode page and the player
      * page are both in hand before the list is built, so a slow player page
      * can no longer lose to a download link that was already on the page. */
-    function buildTiers(sources, downloads, iframeUrl, note) {
+    function tierEntries(sources, downloads, iframeUrl) {
         var useExo = Player.hasExo();
         var entries = [];
         var seen = {};
@@ -672,17 +680,24 @@
 
         if (iframeUrl) { add('iframe', iframeUrl, 'site player', 'site'); }
 
+        return entries;
+    }
+
+    function buildTiers(sources, downloads, iframeUrl, note) {
+        var entries = tierEntries(sources, downloads, iframeUrl);
+        var summary = [];
+        var count = {};
+        var i;
+
         if (!entries.length) {
             playerFailed('ما لقيناش رابط نشغلو بيه هاد الحلقة');
             dbg('episode: no tier' + (note ? ' (' + note + ')' : ''), true);
             return;
         }
 
-        var count = {};
         for (i = 0; i < entries.length; i++) {
             count[entries[i].tier] = (count[entries[i].tier] || 0) + 1;
         }
-        var summary = [];
         for (var k in count) {
             if (Object.prototype.hasOwnProperty.call(count, k)) { summary.push(k + '×' + count[k]); }
         }
@@ -719,6 +734,55 @@
         dbg('player failed: ' + message, true);
     }
 
+    /* ---------- diagnostics ---------- */
+
+    /* One tap runs every check the app can run on its own and prints one line
+     * per step into a pane he can photograph: the site pages, the player page,
+     * every tier with its HEAD status, an ExoPlayer attempt, and the build and
+     * device it all came from. The runner is js/diag.js; this is only the
+     * screen around it. */
+    function openDiag() {
+        if (!global.Diag) { return; }
+        Player.stop();
+        closeFrame();
+        showScreen('diag');
+        if (els.diagOut) { els.diagOut.textContent = ''; }
+        setDiagHint('جاري التشخيص…');
+        setFocusRows([collectAll('#screen-diag [data-action]')], 0);
+        dbg('diag running');
+
+        global.Diag.start({
+            onLine: function (line, text) {
+                if (!els.diagOut) { return; }
+                els.diagOut.textContent = text;
+                try { els.diagOut.scrollTop = els.diagOut.scrollHeight; } catch (e) { /* not laid out */ }
+            },
+            onDone: function () {
+                setDiagHint('خلص. اضغط نسخ وابعت الصورة، ولا خد الملف من الهاتف.');
+                dbg('diag done');
+            }
+        });
+    }
+
+    function setDiagHint(text) {
+        if (els.diagHint) { els.diagHint.textContent = text || ''; }
+    }
+
+    function copyDiag() {
+        var text = (global.Diag && global.Diag.lastText()) ||
+            (els.diagOut ? els.diagOut.textContent : '');
+        if (!text) {
+            setDiagHint('ما كاين والو باش يتنسخ — دير التشخيص أولا');
+            return;
+        }
+        var ok = global.Diag ? global.Diag.copy(text) : false;
+        setDiagHint(ok ? 'تنسخ. الصقه في المحادثة.' : 'ما قدرناش ننسخ — صورت الشاشة كافية');
+    }
+
+    function closeDiag() {
+        goHome();
+    }
+
     /* ---------- back ---------- */
 
     function goBack() {
@@ -744,6 +808,7 @@
             }
             return;
         }
+        if (state.screen === 'diag') { return goHome(); }
         if (state.screen === 'series') { return goHome(); }
         if (state.screen === 'search') { return goHome(); }
         if (state.screen === 'home') {
@@ -815,7 +880,9 @@
             overlayText: $('overlay-text'),
             overlayBtn: $('overlay-btn'),
             iframeWrap: $('iframe-wrap'),
-            siteFrame: $('site-frame')
+            siteFrame: $('site-frame'),
+            diagOut: $('diag-out'),
+            diagHint: $('diag-hint')
         };
 
         /* The episode grid of a long series is taller than the screen: it
@@ -854,6 +921,9 @@
         state: state,
         focus: focus,
         keys: KEY,
+        /* the one tier builder, used by playback and by the diagnostics
+         * screen, so the reported ladder is the ladder that plays */
+        tierEntries: tierEntries,
         /* exported for the headless tests: nothing here touches the network */
         _test: {
             setElements: function (map) { els = map; },
@@ -867,7 +937,10 @@
             loadHome: loadHome,
             openSeries: openSeries,
             runSearch: runSearch,
-            openEpisode: openEpisode
+            openEpisode: openEpisode,
+            openDiag: openDiag,
+            copyDiag: copyDiag,
+            tierEntries: tierEntries
         }
     };
 
