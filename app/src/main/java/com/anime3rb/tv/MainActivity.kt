@@ -219,7 +219,7 @@ class MainActivity : Activity() {
             )
         )
 
-        playerView = PlayerView(this)
+        playerView = layoutInflater.inflate(R.layout.player_view, root, false) as PlayerView
         playerView.useController = false
         playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
         playerView.setShutterBackgroundColor(Color.BLACK)
@@ -1116,6 +1116,20 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) immersive()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        val p = exo
+        if (p != null && p.isPlaying && playerView.visibility == View.VISIBLE) {
+            try {
+                enterPictureInPictureMode(
+                    android.app.PictureInPictureParams.Builder()
+                        .setAspectRatio(android.util.Rational(16, 9))
+                        .build()
+                )
+            } catch (e: Exception) { }
+        }
     }
 
     override fun onDestroy() {
