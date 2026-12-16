@@ -1,9 +1,11 @@
 package com.anime3rb.tv
 
+import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
@@ -124,7 +126,7 @@ class MainActivity : Activity() {
     /* The phone as the TV's proxy (see PageProxy): the TV's engine cannot pass
      * the site's challenge, this phone's bridge can. One callback per request
      * in flight, keyed by the id the proxy made up. */
-    private var pageProxy: PageProxy? = null
+    private var proxyHost: PageProxy.Host? = null
     private val proxyPending = ConcurrentHashMap<String, (Int, String) -> Unit>()
     private val proxyWatch = ConcurrentHashMap<String, Runnable>()
 
@@ -174,7 +176,7 @@ class MainActivity : Activity() {
         /* The proxy the TV reads its pages through. A page it cannot answer
          * inside 18 s is a timeout, never a page that lands after the TV has
          * given up on it. */
-        private const val PROXY_PORT = 8081
+        private const val REQ_NOTIFICATIONS = 8082
         private const val PROXY_ANSWER_TIMEOUT_MS = 18000L
     }
 
@@ -188,6 +190,7 @@ class MainActivity : Activity() {
         web.loadUrl(START_URL)
         loadOrigin()
         startProxy()
+        requestNotifications()
     }
 
     @Suppress("SetJavaScriptEnabled", "DEPRECATION")
@@ -545,8 +548,11 @@ class MainActivity : Activity() {
                 info.put("app", appVersion())
                 info.put("build", buildTag())
                 info.put("device", deviceLine())
-                info.put("proxy", PROXY_PORT.toString() + " " +
-                    if (originReady) "ready" else (if (originFailed) "failed" else "busy"))
+                val bridge = if (originReady) "ready" else (if (originFailed) "failed" else "busy")
+                info.put("proxy", ProxyService.PORT.toString() +
+                    " · service " + (if (ProxyService.running) "running" else "stopped") +
+                    " · bridge " + bridge +
+                    " · battery: طفي تحسين البطارية")
                 info.toString()
             } catch (e: Exception) {
                 ""
@@ -625,7 +631,7 @@ class MainActivity : Activity() {
      * refusal stays a refusal, so the TV's own ladder decides what to do next.
      */
     private fun startProxy() {
-        val proxy = PageProxy(PROXY_PORT, object : PageProxy.Host {
+        val host = object : PageProxy.Host {
             override fun ready(): Boolean = originReady && navPending == null
 
             override fun page(id: String, url: String, callback: (Int, String) -> Unit) {
@@ -657,13 +663,37 @@ class MainActivity : Activity() {
 
             override fun note(line: String) {
                 runOnUiThread {
-                    debugLine.text = line
-                    debugLine.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
+                    try {
+                        debugLine.text = line
+                        debugLine.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
+                    } catch (e: Exception) {
+                        // the activity is going away
+                    }
                 }
             }
-        })
-        pageProxy = proxy
-        proxy.start()
+        }
+        proxyHost = host
+        ProxyService.attach(host)
+        ProxyService.start(this)
+    }
+
+    /** Android 13 asks the user once for the proxy's notification; a no
+     *  leaves the service running, the notification just stays hidden. */
+    private fun requestNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            try {
+                if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(
+                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                        REQ_NOTIFICATIONS
+                    )
+                }
+            } catch (e: Exception) {
+                // the system refused to ask; the service runs anyway
+            }
+        }
     }
 
     /** The headers a media request carries: the desktop UA, the site's
@@ -953,7 +983,7 @@ class MainActivity : Activity() {
             "function wall(h){if(!h){return true;}" +
             "var marks=['cf-challenge','challenge-platform','cf_chl','cf-browser-verification'," +
             "'Just a moment','Checking your browser','Attention Required','__cf_chl'," +
-            "'الموقع حجب الطلب','حجب الطلب'];" +
+            "'الموقع حجب الطلب','حجب الطلب'];";
             "for(var i=0;i<marks.length;i++){if(h.indexOf(marks[i])!==-1){return true;}}" +
             "if(h.length<1200&&h.indexOf('<script')!==-1&&h.indexOf('</html>')!==-1){return true;}" +
             "return false;}" +
@@ -1613,12 +1643,10 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        try {
-            pageProxy?.stop()
-        } catch (e: Exception) {
-            // the socket is already gone
-        }
-        pageProxy = null
+        /* The proxy socket belongs to ProxyService now: detach the bridge and
+         * leave the service (and its port) running in the background. */
+        proxyHost?.let { ProxyService.detach(it) }
+        proxyHost = null
         stopExoTest()
         try {
             exo?.release()
