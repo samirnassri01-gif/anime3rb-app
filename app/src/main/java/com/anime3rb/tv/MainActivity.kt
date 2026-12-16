@@ -1181,7 +1181,7 @@ class MainActivity : Activity() {
                 open = c
                 c.requestMethod = verb
                 c.instanceFollowRedirects = true
-                c.connectTimeout = DIAG_EXO_MS.toInt() + 0
+                c.connectTimeout = DIAG_HTTP_TIMEOUT_MS
                 c.readTimeout = DIAG_HTTP_TIMEOUT_MS
                 c.setRequestProperty("User-Agent", UA_DESKTOP)
                 c.setRequestProperty("Referer", "https://anime3rb.com/")
