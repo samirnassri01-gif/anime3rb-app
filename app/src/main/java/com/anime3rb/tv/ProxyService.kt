@@ -34,6 +34,8 @@ class ProxyService : Service() {
     private val host = object : PageProxy.Host {
         override fun ready(): Boolean = engine?.isReady() ?: false
 
+        override fun state(): String = engine?.bridgeState() ?: "failed"
+
         override fun page(id: String, url: String, callback: (Int, String) -> Unit) {
             val e = engine
             if (e == null) {
@@ -160,8 +162,8 @@ class ProxyService : Service() {
 
         fun bridge(): OriginEngine? = activeEngine
 
-        /** `ready` when the bridge can answer a page, `busy` otherwise. */
-        fun bridgeState(): String = if (activeEngine?.isReady() == true) "ready" else "busy"
+        /** ready | loading | challenge | failed, as the bridge really stands. */
+        fun bridgeState(): String = activeEngine?.bridgeState() ?: "failed"
 
         /** The activity's visible page listens here while it is alive. */
         fun attachPage(listener: OriginEngine.Listener) {
