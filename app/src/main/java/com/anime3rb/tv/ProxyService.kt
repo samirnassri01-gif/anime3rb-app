@@ -9,39 +9,45 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 
 /**
- * The foreground service that owns the TV's page proxy on port 8081.
+ * The foreground service that owns the TV's page proxy on port 8081 and the
+ * hidden bridge WebView behind it.
  *
  * The socket used to live in MainActivity, so closing the activity or letting
  * the screen go dark left the TV with nothing to read. Now the service holds
- * the ServerSocket and stays in front with a low-importance notification; the
- * running activity supplies the bridge [PageProxy.Host] that answers the pages
- * and the process keeps running in the background. Swiping the task keeps the
- * service (stopWithTask="false"); only stopping the service closes the socket.
+ * the ServerSocket and the origin bridge [OriginEngine], and stays in front
+ * with a low-importance notification: the activity only starts the service
+ * and reads its status, so the bridge answers the TV whether or not the
+ * activity is still there. Swiping the task keeps the service
+ * (stopWithTask="false"); only stopping the service closes the socket.
  */
 class ProxyService : Service() {
 
     private var proxy: PageProxy? = null
+    private var engine: OriginEngine? = null
+    private val main = Handler(Looper.getMainLooper())
 
     private val host = object : PageProxy.Host {
-        override fun ready(): Boolean = activeHost?.ready() ?: false
+        override fun ready(): Boolean = engine?.isReady() ?: false
 
         override fun page(id: String, url: String, callback: (Int, String) -> Unit) {
-            val h = activeHost
-            if (h == null) {
+            val e = engine
+            if (e == null) {
                 callback(0, "")
             } else {
-                h.page(id, url, callback)
+                e.requestPage(id, url, callback)
             }
         }
 
         override fun headers(url: String): Map<String, String> =
-            activeHost?.headers(url) ?: emptyMap()
+            engine?.mediaHeaders(url) ?: emptyMap()
 
         override fun note(line: String) {
-            activeHost?.note(line)
+            engine?.note(line)
         }
     }
 
@@ -50,6 +56,13 @@ class ProxyService : Service() {
         running = true
         createChannel()
         startInForeground()
+
+        val e = OriginEngine(this)
+        e.listener = activeListener
+        engine = e
+        activeEngine = e
+        main.post { e.start() }
+
         val p = PageProxy(PORT, host)
         proxy = p
         p.start()
@@ -66,6 +79,9 @@ class ProxyService : Service() {
             // the socket is already gone
         }
         proxy = null
+        engine?.destroy()
+        engine = null
+        activeEngine = null
         running = false
         super.onDestroy()
     }
@@ -134,16 +150,29 @@ class ProxyService : Service() {
         var running: Boolean = false
             private set
 
-        /** The bridge of the live activity, or null while it is gone. */
+        /** The service's origin bridge, shared with the activity's page. */
         @Volatile
-        private var activeHost: PageProxy.Host? = null
+        private var activeEngine: OriginEngine? = null
 
-        fun attach(host: PageProxy.Host) {
-            activeHost = host
+        /** The activity's page listener, kept across a service restart. */
+        @Volatile
+        private var activeListener: OriginEngine.Listener? = null
+
+        fun bridge(): OriginEngine? = activeEngine
+
+        /** `ready` when the bridge can answer a page, `busy` otherwise. */
+        fun bridgeState(): String = if (activeEngine?.isReady() == true) "ready" else "busy"
+
+        /** The activity's visible page listens here while it is alive. */
+        fun attachPage(listener: OriginEngine.Listener) {
+            activeListener = listener
+            activeEngine?.listener = listener
         }
 
-        fun detach(host: PageProxy.Host) {
-            if (activeHost === host) activeHost = null
+        fun detachPage(listener: OriginEngine.Listener) {
+            if (activeListener === listener) activeListener = null
+            val e = activeEngine
+            if (e != null && e.listener === listener) e.listener = null
         }
 
         fun start(context: Context) {
