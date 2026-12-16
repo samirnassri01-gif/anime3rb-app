@@ -56,6 +56,11 @@ class OriginEngine(private val context: Context) {
     @Volatile private var originReady = false
     @Volatile private var originFailed = false
     @Volatile private var originLoaded = false
+    /* when a real page last came through the bridge, and whether the last
+     * answer was the site's challenge: /a3/health reads these so "ready"
+     * never means just "the socket is up". */
+    @Volatile private var lastRealPageAt = 0L
+    @Volatile private var lastChallenge = false
     private var originProbeTries = 0
     private var originReloads = 0
     private val originTimeout = Runnable { originGiveUp() }
@@ -76,6 +81,11 @@ class OriginEngine(private val context: Context) {
     /* One proxy request in flight, keyed by the id the proxy made up. */
     private val proxyPending = ConcurrentHashMap<String, (Int, String) -> Unit>()
     private val proxyWatch = ConcurrentHashMap<String, Runnable>()
+    private val proxyUrls = ConcurrentHashMap<String, String>()
+    /* requests whose challenge is being waited out: id -> url to retry */
+    private val challengePending = ConcurrentHashMap<String, String>()
+    /* ids that already spent their one retry after the challenge reload */
+    private val challengeRetried = ConcurrentHashMap<String, Boolean>()
 
     /** Create the WebView and load the site. Call on the main thread. */
     fun start() {
@@ -112,7 +122,22 @@ class OriginEngine(private val context: Context) {
     }
 
     /** The bridge can answer a page right now. */
-    fun isReady(): Boolean = originReady && navPending == null
+    fun isReady(): Boolean =
+        originReady && navPending == null && !originFailed && challengePending.isEmpty()
+
+    /**
+     * The bridge's own state for the proxy's /a3/health: "ready" only when a
+     * real page came through the bridge recently, never just because the
+     * socket is up or the last answer was a challenge.
+     */
+    fun bridgeState(): String {
+        if (originFailed) return "failed"
+        if (challengePending.isNotEmpty() || lastChallenge) return "challenge"
+        if (!originReady || navPending != null) return "loading"
+        val age = System.currentTimeMillis() - lastRealPageAt
+        if (lastRealPageAt > 0L && age <= BRIDGE_FRESH_MS) return "ready"
+        return "loading"
+    }
 
     /**
      * One page, asked for from inside the site's own page: the answer
@@ -192,31 +217,46 @@ class OriginEngine(private val context: Context) {
         return "ok"
     }
 
-    /** One page the TV asked the proxy for: the bridge if it can, the shell's
-     *  own client otherwise (video.vid3rb.com is not the bridge's host). */
+    /** One page the TV asked the proxy for: the bridge for the site's own
+     *  host, the shell's own client for the player host (video.vid3rb.com is
+     *  not the bridge's host). A challenge body the bridge returns is retried
+     *  once after a reload, and answered 503 {"challenge":true} when it stays
+     *  a challenge, never handed to the TV as a page. */
     fun requestPage(id: String, url: String, callback: (Int, String) -> Unit) {
         proxyPending[id] = callback
-        if (allowed(url) && originReady && navPending == null) {
-            main.post { evalOriginFetch(url, id) }
+        proxyUrls[id] = url
+        if (allowed(url)) {
+            if (originReady && navPending == null && challengePending.isEmpty()) {
+                main.post { evalOriginFetch(url, id) }
+            } else {
+                answerProxy(id, 503, "{\"ready\":false}")
+                return
+            }
         } else {
             /* The player page lives on video.vid3rb.com, a host the bridge
              * cannot fetch from inside the site: the shell's own client,
              * with this app's cookies and headers. */
             Thread {
                 val (status, body) = fetchPageSync(url)
-                val waiting = proxyPending.remove(id)
-                if (waiting != null) {
-                    proxyWatch.remove(id)?.let { main.removeCallbacks(it) }
-                    waiting(status, body)
-                }
+                answerProxy(id, status, body)
             }.start()
         }
         val late = Runnable {
-            val waiting = proxyPending.remove(id)
-            if (waiting != null) waiting(0, "")
+            if (proxyPending.containsKey(id)) answerProxy(id, 0, "")
         }
         proxyWatch[id] = late
         main.postDelayed(late, PROXY_ANSWER_TIMEOUT_MS)
+    }
+
+    /** One proxy answer, once: the waiting socket gets it and every map drops
+     *  the request. */
+    private fun answerProxy(id: String, status: Int, body: String) {
+        val waiting = proxyPending.remove(id) ?: return
+        proxyWatch.remove(id)?.let { main.removeCallbacks(it) }
+        proxyUrls.remove(id)
+        challengePending.remove(id)
+        challengeRetried.remove(id)
+        waiting(status, body)
     }
 
     /** The headers a media request carries: the desktop UA, the site's
@@ -290,8 +330,26 @@ class OriginEngine(private val context: Context) {
     private inner class OriginBridge {
 
         @JavascriptInterface
-        fun onProbe(status: Int) {
-            main.post { originProbeAnswer(status) }
+        fun onProbe(status: Int, real: Boolean) {
+            main.post { originProbeAnswer(status, real) }
+        }
+
+        /** The reloaded home page is real again: the challenge cleared. */
+        @JavascriptInterface
+        fun onCleared(id: String?, ok: Boolean) {
+            val tag = id ?: return
+            if (!ok) return
+            main.post {
+                val url = challengePending.remove(tag) ?: return@post
+                if (!proxyPending.containsKey(tag)) return@post
+                lastChallenge = false
+                lastRealPageAt = System.currentTimeMillis()
+                originReady = true
+                originFailed = false
+                originLoaded = true
+                pushOriginState("ready")
+                evalOriginFetch(url, tag)
+            }
         }
 
         /** A stage the navigation went through, for the debug line. */
@@ -312,10 +370,8 @@ class OriginEngine(private val context: Context) {
             if (text.length > MAX_PAGE_CHARS) text = text.substring(0, MAX_PAGE_CHARS)
             /* A page the TV asked for through the proxy is answered to the
              * socket that is waiting on it, not to the app's own page. */
-            val waiting = proxyPending.remove(tag)
-            if (waiting != null) {
-                proxyWatch.remove(tag)?.let { main.removeCallbacks(it) }
-                waiting(status, text)
+            if (proxyPending.containsKey(tag)) {
+                handleProxyFetch(tag, status, text)
                 return
             }
             listener?.onFetch(tag, status, text)
@@ -347,6 +403,98 @@ class OriginEngine(private val context: Context) {
             // not a stage list
         }
         return out
+    }
+
+    /**
+     * A page the TV asked for, answered by the bridge: a real page updates
+     * the freshness stamp the health route reads; a challenge body reloads
+     * the bridge to the site's home, waits for the challenge to clear, then
+     * retries the fetch once.
+     */
+    private fun handleProxyFetch(id: String, status: Int, body: String) {
+        val wall = looksLikeChallenge(body)
+        if (status in 200..299 && body.isNotEmpty() && !wall) {
+            lastRealPageAt = System.currentTimeMillis()
+            lastChallenge = false
+            answerProxy(id, status, body)
+            return
+        }
+        if (wall || status == 403 || status == 429 || status == 503) {
+            startChallengeRecovery(id)
+            return
+        }
+        answerProxy(id, status, body)
+    }
+
+    /**
+     * The bridge returned a challenge. Reload it to https://anime3rb.com/
+     * and poll until that page is real again (up to 12 s), then retry the
+     * page once; a second challenge answers 503 {"challenge":true}.
+     */
+    private fun startChallengeRecovery(id: String) {
+        if (!proxyPending.containsKey(id)) return
+        val url = proxyUrls[id] ?: ""
+        if (url.isBlank() || !allowed(url)) {
+            answerProxy(id, 503, "{\"challenge\":true}")
+            return
+        }
+        if (challengeRetried.put(id, true) != null) {
+            lastChallenge = true
+            note("proxy challenge")
+            answerProxy(id, 503, "{\"challenge\":true}")
+            return
+        }
+        lastChallenge = true
+        note("proxy challenge")
+        challengePending[id] = url
+        pushOriginState("loading")
+        main.post {
+            main.removeCallbacks(originTimeout)
+            originReady = false
+            originFailed = false
+            originLoaded = false
+            originProbeTries = 0
+            try {
+                val view = origin
+                if (view == null) rebuildOrigin() else view.loadUrl(SITE_URL)
+            } catch (e: Exception) {
+                finishChallenge(id)
+            }
+        }
+        pollChallenge(id, System.currentTimeMillis() + CHALLENGE_WAIT_MS)
+    }
+
+    private fun pollChallenge(id: String, deadline: Long) {
+        main.postDelayed({
+            if (!challengePending.containsKey(id) || !proxyPending.containsKey(id)) return@postDelayed
+            if (System.currentTimeMillis() >= deadline) {
+                finishChallenge(id)
+                return@postDelayed
+            }
+            val marks = jsArray(CHALLENGE_MARKS.toList())
+            val script = "(function(){try{" +
+                "var h=document.documentElement?document.documentElement.outerHTML:'';" +
+                "var grid=h.indexOf('/titles/')!==-1||h.indexOf('/episode/')!==-1;" +
+                "var marks=" + marks + ";var wall=false;" +
+                "for(var i=0;i<marks.length;i++){if(h.indexOf(marks[i])!==-1){wall=true;break;}}" +
+                "A3Origin.onCleared(" + jsString(id) + ",grid&&!wall);" +
+                "}catch(e){A3Origin.onCleared(" + jsString(id) + ",false)}})()"
+            try {
+                origin?.evaluateJavascript(script, null)
+            } catch (e: Exception) {
+                finishChallenge(id)
+                return@postDelayed
+            }
+            pollChallenge(id, deadline)
+        }, CHALLENGE_POLL_MS)
+    }
+
+    private fun finishChallenge(id: String) {
+        if (challengePending.remove(id) == null) return
+        lastChallenge = true
+        note("proxy challenge")
+        answerProxy(id, 503, "{\"challenge\":true}")
+        restoreOriginHome()
     }
 
     /* ---------- the hidden WebView's life ---------- */
@@ -394,6 +542,7 @@ class OriginEngine(private val context: Context) {
                     }
                     return
                 }
+                if (challengePending.isNotEmpty()) return
                 originLoaded = true
                 originProbeTries = 1
                 if (!originReady && !originFailed) probeOrigin()
@@ -462,14 +611,19 @@ class OriginEngine(private val context: Context) {
      * declared dead and every fetch goes the native way.
      */
     private fun probeOrigin() {
-        if (originReady || originFailed) return
+        if (originReady || originFailed || challengePending.isNotEmpty()) return
+        val marks = jsArray(CHALLENGE_MARKS.toList())
         val script = "(function(){try{fetch(" + jsString(SITE_URL) + "," +
             "{credentials:'include',cache:'no-store',headers:{" +
             "'Accept':'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'," +
             "'Accept-Language':'ar,en;q=0.8'}})" +
-            ".then(function(r){A3Origin.onProbe(r.status)})" +
-            ".catch(function(e){A3Origin.onProbe(0)});" +
-            "}catch(e){A3Origin.onProbe(-1)}})()"
+            ".then(function(r){return r.text().then(function(b){" +
+            "var h=b||'';var grid=h.indexOf('/titles/')!==-1||h.indexOf('/episode/')!==-1;" +
+            "var marks=" + marks + ";var wall=false;" +
+            "for(var i=0;i<marks.length;i++){if(h.indexOf(marks[i])!==-1){wall=true;break;}}" +
+            "A3Origin.onProbe(r.status,grid&&!wall);" +
+            "})}).catch(function(e){A3Origin.onProbe(0,false)});" +
+            "}catch(e){A3Origin.onProbe(-1,false)}})()"
         try {
             origin?.evaluateJavascript(script, null)
         } catch (e: Exception) {
@@ -477,11 +631,13 @@ class OriginEngine(private val context: Context) {
         }
     }
 
-    private fun originProbeAnswer(status: Int) {
-        if (originReady || originFailed) return
-        if (status in 200..299) {
+    private fun originProbeAnswer(status: Int, real: Boolean) {
+        if (originReady || originFailed || challengePending.isNotEmpty()) return
+        if (status in 200..299 && real) {
             originReady = true
             originFailed = false
+            lastChallenge = false
+            lastRealPageAt = System.currentTimeMillis()
             main.removeCallbacks(originTimeout)
             pushOriginState("ready")
             return
@@ -729,7 +885,30 @@ class OriginEngine(private val context: Context) {
 
         private const val PAGE_TIMEOUT_MS = 15000
         private const val MAX_PAGE_CHARS = 700000
-        private const val PROXY_ANSWER_TIMEOUT_MS = 18000L
+        private const val PROXY_ANSWER_TIMEOUT_MS = 46000L
+        /* how long a real page keeps /a3/health answering "ready" */
+        private const val BRIDGE_FRESH_MS = 300000L
+        /* how long the reloaded home gets to clear the challenge */
+        private const val CHALLENGE_WAIT_MS = 12000L
+        private const val CHALLENGE_POLL_MS = 600L
+
+        /* What a challenge page says. A body that carries the site's results
+         * grid is a real page even if a script mentions one of these. */
+        private val CHALLENGE_MARKS = arrayOf(
+            "Just a moment", "cf-challenge", "challenge-platform", "cf_chl",
+            "cf-browser-verification", "__cf_chl", "Attention Required",
+            "Checking your browser", "الموقع حجب الطلب", "حجب الطلب"
+        )
+
+        /** A body with no results grid that carries challenge markers. */
+        fun looksLikeChallenge(body: String): Boolean {
+            if (body.isBlank()) return false
+            if (body.contains("/titles/") || body.contains("/episode/")) return false
+            for (m in CHALLENGE_MARKS) {
+                if (body.contains(m)) return true
+            }
+            return false
+        }
 
         /** One cookie jar for every page this app fetches. */
         val cookieJar = CookieManager(null, CookiePolicy.ACCEPT_ALL)
