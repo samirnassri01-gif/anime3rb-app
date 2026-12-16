@@ -26,15 +26,17 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  *   GET /a3?u=<percent-encoded absolute URL>   the page HTML, fetched through
  *                                              the bridge inside the site
- *   GET /a3/health                             {"ok":true,"ready":true|false}
+ *   GET /a3/health                             {"ok":true,"bridge":"ready|loading|challenge|failed"}
  *   GET /a3/media?u=<...>                      the bytes of a media URL, so a
  *                                              TV player that refuses the
  *                                              signed URL can play it anyway
  *
  * Everything else is 404. The page route answers 503 {"ready":false} while the
- * bridge is not up, so the TV knows to keep trying. Each answer carries
- * Access-Control-Allow-Origin: * because the TV reads them as XHR from its own
- * file:// widget.
+ * bridge is not up, and 503 {"challenge":true} when the site's challenge came
+ * back again after the bridge reloaded and retried once, so the TV knows to
+ * show the waiting message and try again instead of rendering an empty page.
+ * Each answer carries Access-Control-Allow-Origin: * because the TV reads them
+ * as XHR from its own file:// widget.
  *
  * It is deliberately small: one ServerSocket, four worker threads, no state
  * beyond the request in flight, and every media byte streamed straight
@@ -46,6 +48,9 @@ class PageProxy(private val port: Int, private val host: Host) {
     interface Host {
         /** the bridge can answer a page right now */
         fun ready(): Boolean
+
+        /** the bridge's own state: ready | loading | challenge | failed */
+        fun state(): String
 
         /** one page, through the bridge or the shell's client; answers once */
         fun page(id: String, url: String, callback: (Int, String) -> Unit)
@@ -136,7 +141,8 @@ class PageProxy(private val port: Int, private val host: Host) {
             when {
                 method == "OPTIONS" -> writeHead(out, 204, emptyMap())
                 path == "/a3/health" -> writeJson(
-                    out, 200, "{\"ok\":true,\"ready\":" + host.ready() + "}"
+                    out, 200,
+                    "{\"ok\":true,\"bridge\":\"" + host.state().replace("\"", "") + "\"}"
                 )
                 path == "/a3" || path == "/a3/" -> {
                     if (url.isNullOrBlank()) writeJson(out, 400, "{\"error\":\"no url\"}")
@@ -174,6 +180,10 @@ class PageProxy(private val port: Int, private val host: Host) {
         val status = if (done) answer.status else 0
         val body = if (done) answer.body else ""
         when {
+            status == 503 && body.contains("\"challenge\"") ->
+                writeJson(out, 503, "{\"challenge\":true}")
+            status == 503 && body.contains("\"ready\"") ->
+                writeJson(out, 503, "{\"ready\":false}")
             status in 200..299 && body.isNotEmpty() -> writeHtml(out, 200, body)
             status == 0 -> writeJson(out, 504, "{\"ready\":true,\"error\":\"timeout\"}")
             else -> writeHtml(out, status, body)
@@ -361,7 +371,7 @@ class PageProxy(private val port: Int, private val host: Host) {
         private const val SOCKET_TIMEOUT_MS = 20000
         private const val CONNECT_TIMEOUT_MS = 15000
         private const val READ_TIMEOUT_MS = 20000
-        private const val PAGE_TIMEOUT_MS = 18000L
+        private const val PAGE_TIMEOUT_MS = 42000L
         private const val MAX_HEAD_BYTES = 16384
         private const val COPY_BUFFER = 32 * 1024
     }
