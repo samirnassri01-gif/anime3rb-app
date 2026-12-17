@@ -1,0 +1,172 @@
+{
+ "startedAt": "2026-12-17T21:33:55.274Z",
+ "direct": {
+  "anslayer-google": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "cf": "cloudflare",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta...[clip 4547]",
+   "location": ""
+  },
+  "anslayer-google-plain": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "cf": "cloudflare",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta...[clip 4547]",
+   "location": ""
+  },
+  "areslayer": {
+   "error": "fetch failed"
+  },
+  "kunaiu": {
+   "status": 404,
+   "ctype": "text/html; charset=utf-8",
+   "cf": "cloudflare",
+   "body": "<!DOCTYPE html><html dir=\"rtl\" lang=\"en\"><head><meta charSet=\"utf-8\" data-next-head=\"\"/><meta name=\"viewport\" content=\"width=device-width\" data-next-head=\"\"/><title data-next-head=\"\">404<!-- --> - اضافة و تعديل</title><link href=\"https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600&amp;family=Roboto+Mono&amp;display=swap\" rel=\"stylesheet\"/><link rel=\"preload\" href=\"/_next/stat...[clip 4193]",
+   "location": ""
+  },
+  "anslayer-home": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "cf": "cloudflare",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta...[clip 4547]",
+   "location": ""
+  }
+ },
+ "proxies": {
+  "allorigins": {
+   "status": 200,
+   "ctype": "text/html; charset=UTF-8",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!...[clip 4547]"
+  },
+  "codetabs": {
+   "status": 521,
+   "ctype": "text/html; charset=UTF-8",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!...[clip 6994]"
+  },
+  "corsproxy.io": {
+   "status": 401,
+   "ctype": "application/json",
+   "body": "{\"error\":\"A valid API key is required. Get one at https://console.corsproxy.io/\"}"
+  },
+  "isomorphic": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!...[clip 4553]"
+  },
+  "cors.eu.org": {
+   "status": 429,
+   "ctype": "text/html",
+   "body": "\n\t<!doctype html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!-->\n<html class=\"no-js\" lang=\"en-US\">\n...[clip 53085]"
+  },
+  "thingproxy": {
+   "error": "fetch failed"
+  },
+  "jina": {
+   "status": 200,
+   "ctype": "text/plain; charset=utf-8",
+   "body": "Title: Attention Required! | Cloudflare\n\nURL Source: https://anslayer.com/anime/public/google.php\n\nWarning: Target URL returned error 403: Forbidden\nWarning: This page maybe requiring CAPTCHA, please make sure you are authorized to access this page.\n\nMarkdown Content:\n## Why have I been blocked?\n\nTh...[clip 795]"
+  },
+  "corsfix": {
+   "status": 400,
+   "ctype": "application/json",
+   "body": "{\n  \"corsfix_error\": \"invalid_origin\",\n  \"message\": \"Request is missing a valid Origin header\",\n  \"if_you_are_admin\": \"Ensure requests are made from browser JavaScript (fetch/AJAX), not server-side or direct access\",\n  \"if_you_are_user\": \"Please contact the website owner about this issue\"\n}"
+  },
+  "corslol": {
+   "status": 401,
+   "ctype": "application/json",
+   "body": "{\"error\":\"api_key_required\",\"message\":\"API key is required. Register and activate a Pro plan at https://cors.lol/register to get an API key.\"}\n"
+  },
+  "whateverorigin": {
+   "status": 400,
+   "ctype": "text/plain; charset=utf-8",
+   "body": "Origin header is required for cross origin requests."
+  },
+  "yacdn": {
+   "error": "fetch failed"
+  }
+ },
+ "post": {
+  "allorigins": {
+   "status": 520,
+   "ctype": "application/json; charset=utf-8",
+   "body": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-520/\",\"title\":\"Error 520: Web server is returning an unknown error\",\"status\":520,\"detail\":\"The origin web server sent a response that Cloudflare could not parse. This may indicate the origin returned an empty response, malformed HTTP headers, or an otherwise invalid response.\",\"instance\":\"a6b90e588e5dba3c\",\"error_code\":520,\"error_name\":\"unknown_origin_error\",\"error_category\":\"origin\",...[clip 963]"
+  },
+  "codetabs": {
+   "status": 521,
+   "ctype": "application/json; charset=utf-8",
+   "body": "{\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-521/\",\"title\":\"Error 521: Web server is down\",\"status\":521,\"detail\":\"Cloudflare attempted to connect to the origin web server, but the connection was refused. The origin is down, blocking Cloudflare IPs, or not accepting connections on the configured port.\",\"instance\":\"a6b90e607b2b768a\",\"error_code\":521,\"error_name\":\"origin_down\",\"error_category\":\"origin\",\"ray_id\":\"a6b90e607b2b768a\",\"...[clip 953]"
+  },
+  "isomorphic": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n<meta http-equiv=\"X-UA-Compatible\" ...[clip 4553]"
+  },
+  "cors.eu.org": {
+   "status": 429,
+   "ctype": "text/html",
+   "body": "\n\t<!doctype html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!-->\n<html class=\"no-js\" lang=\"en-US\">\n    <!--<![endif]-->\n    <head>\n        <title>\n            This website has been temporarily rate limited |\n            cors.eu.org | Cloudflare\n        </title>\n        <meta charset=\"UTF-8\" />\n    ...[clip 53085]"
+  },
+  "jina": {
+   "status": 200,
+   "ctype": "application/json; charset=utf-8",
+   "body": "{\"code\":200,\"status\":20000,\"data\":{\"title\":\"Attention Required! | Cloudflare\",\"description\":\"\",\"url\":\"https://anslayer.com/anime/public/episodes/get-episodes-new\",\"finalUrl\":\"https://anslayer.com/anime/public/episodes/get-episodes-new\",\"content\":\"## Why have I been blocked?\\n\\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. There are several actions that could trigger this block including submitting a ...[clip 1256]"
+  }
+ },
+ "anime3rb": {
+  "naruto": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "len": 5311,
+   "items": [],
+   "body": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-uFKrt0SRrSimrNCdxmq8wE&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s...[clip 5311]"
+  },
+  "one+piece": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "len": 5324,
+   "items": [],
+   "body": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-QYoVWFXNVKJBUV047L5UnH&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s...[clip 5324]"
+  },
+  "black+clover": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "len": 5336,
+   "items": [],
+   "body": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-f69OiOfutQ9Pcg9vYYbFYU&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s...[clip 5336]"
+  },
+  "haikyuu": {
+   "status": 403,
+   "ctype": "text/html; charset=UTF-8",
+   "len": 5317,
+   "items": [],
+   "body": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"content-security-policy\" content=\"default-src &#39;none&#39;; script-src &#39;nonce-fQtLpJ4g6WOjh5eBRn6CUM&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-s...[clip 5317]"
+  }
+ },
+ "probes": [],
+ "searches": {
+  "allorigins": {
+   "status": 522,
+   "ctype": "text/html; charset=UTF-8",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n\n<title>allorigins.win | 522: Connection timed out</title>\n<meta charset=\"UTF-8\" />\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n<meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\" />\n<meta name=\"robots\" content=\"noindex, nofollow\" />\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n<link rel=\"stylesheet\" id=\"cf_styles-css\" href=\"/cdn-cgi/styles/main.css\" />\n</head>\n<body>\n<div id=\"cf-wrapper\">\n    <div id=\"cf-error-details\" cl...[clip 7257]"
+  },
+  "jina": {
+   "status": 200,
+   "ctype": "text/plain; charset=utf-8",
+   "body": "Title: Attention Required! | Cloudflare\n\nURL Source: https://anslayer.com/anime/public/animes/get-published-animes?json={%22list_type%22:%22anime_list%22,%22anime_name%22:%22naruto%22,%22limit%22:5}\n\nWarning: Target URL returned error 403: Forbidden\nWarning: This page maybe requiring CAPTCHA, please make sure you are authorized to access this page.\n\nMarkdown Content:\n## Why have I been blocked?\n\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. There are several actions that could trigger this block including submitting a certain word or phrase, a SQL command or malformed data.\n\n## What can I do to resolve this?\n\nYou can email the site owner to let them know you were blocked. Please include what yo...[clip 896]"
+  }
+ },
+ "epFallback": {
+  "allorigins": {
+   "status": 200,
+   "ctype": "text/html; charset=UTF-8",
+   "body": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!--<![endif]-->\n<head>\n<title>Attention Required! | Cloudflare</title>\n<meta charset=\"UTF-8\" />\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n<meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\" />\n<meta name=\"robots\" content=\"noindex, nofollow\" />\n<meta name=\"viewport\" conten...[clip 4547]"
+  },
+  "jina": {
+   "status": 200,
+   "ctype": "text/plain; charset=utf-8",
+   "body": "Title: Attention Required! | Cloudflare\n\nURL Source: https://anslayer.com/anime/public/episodes/get-episodes?json={%22anime_id%22:485,%22episode_ids%22:[11150],%22limit%22:1}\n\nWarning: Target URL returned error 403: Forbidden\nWarning: This page maybe requiring CAPTCHA, please make sure you are authorized to access this page.\n\nMarkdown Content:\n## Why have I been blocked?\n\nThis website is using a security service to protect itself from online attacks. The action you just performed triggered the security solution. There are several actions that could trigger this block including submitting a cer...[clip 872]"
+  }
+ },
+ "finishedAt": "2026-12-17T21:35:13.528Z"
+}
