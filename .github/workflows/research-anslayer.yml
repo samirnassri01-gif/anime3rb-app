@@ -5,7 +5,7 @@ on:
     branches: [research/anslayer]
     paths:
       - '.github/workflows/research-anslayer.yml'
-      - 'research/anslayer/probe.js'
+      - 'research/anslayer/*.js'
 
 permissions:
   contents: write
@@ -27,7 +27,8 @@ jobs:
       - name: Run probe
         run: |
           node --check research/anslayer/probe.js
-          node research/anslayer/probe.js
+          node --check research/anslayer/proxy.js
+          node research/anslayer/proxy.js
 
       - name: Commit output
         if: always()
