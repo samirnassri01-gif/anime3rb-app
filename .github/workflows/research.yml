@@ -35,6 +35,7 @@ jobs:
         run: |
           sed -i "s|egyaflam.com-|egyaflam.com/|" research/run.js
           sed -i "s|getAttribute('date-index'|getAttribute('data-index')|" research/run.js
+          sed -i "s|data-index')) || ''|data-index') || ''|" research/run.js
           node --check research/run.js
           node research/run.js
 
