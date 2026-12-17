@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>anslayer probe</title></head>
+<body>
+<h1 id="h">anslayer probe</h1>
+<pre id="out">running…</pre>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  var H = { 'Client-Id': 'android-app2', 'Client-Secret': '7befba6263cc14c90d2f1d6da2c5cf9b251bfbbd', 'Accept': 'application/json' };
+  var lines = [];
+  function done() { out.textContent = lines.join('\n\n'); document.title = 'ready'; }
+  function get(name, url) {
+    return fetch(url, { headers: H }).then(function (r) {
+      return r.text().then(function (t) {
+        lines.push('== ' + name + ' STATUS ' + r.status + ' CT ' + r.headers.get('content-type') + ' ACAO ' + (r.headers.get('access-control-allow-origin') || '-') + '\n' + t.slice(0, 6000));
+      });
+    }).catch(function (e) { lines.push('== ' + name + ' ERROR ' + e); });
+  }
+  var q = encodeURIComponent(JSON.stringify({ list_type: 'anime_list', anime_name: 'naruto', limit: 3 }));
+  get('google', 'https://anslayer.com/anime/public/google.php')
+    .then(function () { return get('search-naruto', 'https://anslayer.com/anime/public/animes/get-published-animes?json=' + q); })
+    .then(done);
+}());
+</script>
+</body></html>
