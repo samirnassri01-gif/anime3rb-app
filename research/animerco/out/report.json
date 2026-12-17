@@ -1,0 +1,72 @@
+{
+ "ranAt": "2026-12-17T20:56:34.149Z",
+ "hosts": {
+  "animerco.com": {
+   "status": 403,
+   "finalUrl": "https://jet.animerco.org/",
+   "len": 5345,
+   "contentType": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "error": "",
+   "title": "Just a moment..."
+  },
+  "jet.animerco.org": {
+   "status": 403,
+   "finalUrl": "https://jet.animerco.org/",
+   "len": 5343,
+   "contentType": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "error": "",
+   "title": "Just a moment..."
+  },
+  "det.animerco.org": {
+   "status": 403,
+   "finalUrl": "https://jet.animerco.org/",
+   "len": 5350,
+   "contentType": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "error": "",
+   "title": "Just a moment..."
+  },
+  "eta.animerco.org": {
+   "status": 403,
+   "finalUrl": "https://jet.animerco.org/",
+   "len": 5350,
+   "contentType": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "error": "",
+   "title": "Just a moment..."
+  },
+  "eva.animerco.org": {
+   "status": 403,
+   "finalUrl": "https://jet.animerco.org/",
+   "len": 5343,
+   "contentType": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "error": "",
+   "title": "Just a moment..."
+  },
+  "gat.animerco.org": {
+   "status": 403,
+   "finalUrl": "https://jet.animerco.org/",
+   "len": 5350,
+   "contentType": "text/html; charset=UTF-8",
+   "server": "cloudflare",
+   "error": "",
+   "title": "Just a moment..."
+  }
+ },
+ "pages": {},
+ "home": {
+  "len": 5345,
+  "anchors": 0,
+  "shapes": {},
+  "forms": [],
+  "inputTags": [],
+  "scripts": [
+   "<script nonce=\"ykXkReJHAGVXC0dQ1GTdV9\">"
+  ],
+  "sampleLinks": []
+ },
+ "seriesPick": ""
+}
