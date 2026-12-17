@@ -1,0 +1,64 @@
+{
+ "at": "2026-12-17T20:59:40.870Z",
+ "routes": {
+  "plain_desktop": {
+   "status": 403,
+   "len": 5211,
+   "challenge": true,
+   "ct": "text/html; charset=UTF-8"
+  },
+  "plain_googlebot": {
+   "status": 403,
+   "len": 5160,
+   "challenge": true,
+   "ct": "text/html; charset=UTF-8"
+  },
+  "plain_curl": {
+   "status": 403,
+   "len": 5052,
+   "challenge": true,
+   "ct": "text/html; charset=UTF-8"
+  },
+  "proxy_allorigins": {
+   "status": 408,
+   "len": 24,
+   "challenge": false,
+   "ct": "text/plain;charset=UTF-8",
+   "head": "Oops... Request Timeout."
+  },
+  "proxy_codetabs": {
+   "status": 521,
+   "len": 6994,
+   "challenge": false,
+   "ct": "text/html; charset=UTF-8",
+   "head": "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if I"
+  },
+  "proxy_corsproxy": {
+   "status": 401,
+   "len": 81,
+   "challenge": false,
+   "ct": "application/json",
+   "head": "{\"error\":\"A valid API key is required. Get one at https://console.corsproxy.io/\"}"
+  }
+ },
+ "browser": {
+  "homeStatus": 403,
+  "firstTitle": "لحظة…",
+  "cleared": false,
+  "title": "لحظة…",
+  "finalUrl": "https://jet.animerco.org/",
+  "htmlBytes": 44964,
+  "anchors": [
+   {
+    "href": "https://www.cloudflare.com/?utm_source=challenge&utm_campaign=m",
+    "text": "Cloudflare"
+   },
+   {
+    "href": "https://www.cloudflare.com/privacypolicy/",
+    "text": "الخصوصية"
+   }
+  ],
+  "forms": [],
+  "cookieNames": []
+ }
+}
