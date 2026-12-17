@@ -1,0 +1,232 @@
+[
+ {
+  "stage": "no-redirect",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "status": 302,
+  "location": "https://b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "headers": {
+   "cache-control": "no-cache",
+   "content-length": "0",
+   "location": "https://b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?"
+  }
+ },
+ {
+  "label": "plain-range-chrome",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-A536E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+   "Range": "bytes=0-127"
+  },
+  "status": 403,
+  "finalUrl": "https://b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "555",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:14 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 555,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>..<!-- a padding to disable MSIE and Chrome friendly error page -->..<!-- a padding to disable MSIE and Chrome friendly error page -->..<!-- a paddin"
+ },
+ {
+  "label": "range-referer-anslayer-okhttp",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "okhttp/4.12.0",
+   "Range": "bytes=0-127",
+   "Referer": "https://anslayer.com/",
+   "Origin": "https://anslayer.com"
+  },
+  "status": 403,
+  "finalUrl": "https://b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "153",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:14 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ },
+ {
+  "label": "range-referer-app-okhttp",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "okhttp/4.12.0",
+   "Range": "bytes=0-127",
+   "Referer": "https://anime-slayer.com/"
+  },
+  "status": 403,
+  "finalUrl": "https://b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "153",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:15 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ },
+ {
+  "label": "plain-no-range-vlc",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "VLC/3.0.20 LibVLC/3.0.20"
+  },
+  "status": 403,
+  "finalUrl": "https://b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-encoding": "gzip",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:15 GMT",
+   "server": "nginx/1.28.0",
+   "transfer-encoding": "chunked"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ },
+ {
+  "label": "range-vlc-referer",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "VLC/3.0.20 LibVLC/3.0.20",
+   "Range": "bytes=0-127",
+   "Referer": "https://anslayer.com/"
+  },
+  "status": 403,
+  "finalUrl": "https://b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "153",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:15 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ },
+ {
+  "stage": "no-redirect",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "status": 302,
+  "location": "https://b115.ab-hunter.com/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "headers": {
+   "cache-control": "no-cache",
+   "content-length": "0",
+   "location": "https://b115.ab-hunter.com/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?"
+  }
+ },
+ {
+  "label": "plain-range-chrome",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-A536E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+   "Range": "bytes=0-127"
+  },
+  "status": 403,
+  "finalUrl": "https://b115.ab-hunter.com/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "555",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:16 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 555,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>..<!-- a padding to disable MSIE and Chrome friendly error page -->..<!-- a padding to disable MSIE and Chrome friendly error page -->..<!-- a paddin"
+ },
+ {
+  "label": "range-referer-anslayer-okhttp",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "okhttp/4.12.0",
+   "Range": "bytes=0-127",
+   "Referer": "https://anslayer.com/",
+   "Origin": "https://anslayer.com"
+  },
+  "status": 403,
+  "finalUrl": "https://b115.ab-hunter.com/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "153",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:16 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ },
+ {
+  "label": "range-referer-app-okhttp",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "okhttp/4.12.0",
+   "Range": "bytes=0-127",
+   "Referer": "https://anime-slayer.com/"
+  },
+  "status": 403,
+  "finalUrl": "https://b115.ab-hunter.com/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "153",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:16 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ },
+ {
+  "label": "plain-no-range-vlc",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "VLC/3.0.20 LibVLC/3.0.20"
+  },
+  "status": 403,
+  "finalUrl": "https://b115.ab-hunter.com/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-encoding": "gzip",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:16 GMT",
+   "server": "nginx/1.28.0",
+   "transfer-encoding": "chunked"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ },
+ {
+  "label": "range-vlc-referer",
+  "url": "https://b3.ab-hunter.com:8443/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "headers": {
+   "User-Agent": "VLC/3.0.20 LibVLC/3.0.20",
+   "Range": "bytes=0-127",
+   "Referer": "https://anslayer.com/"
+  },
+  "status": 403,
+  "finalUrl": "https://b115.ab-hunter.com/naruto/1/m.mp4?token=8uFLV_D7rnOr0lyG4yhAHA&expires=1797550876&?",
+  "respHeaders": {
+   "connection": "keep-alive",
+   "content-length": "153",
+   "content-type": "text/html",
+   "date": "Thu, 17 Dec 2026 22:16:17 GMT",
+   "server": "nginx/1.28.0"
+  },
+  "bytes": 153,
+  "hex": "3c68746d6c3e0d0a3c686561643e3c7469746c653e34303320466f7262696464656e3c2f7469746c653e3c2f686561643e0d0a3c626f64793e0d0a3c63656e74",
+  "head": "<html>..<head><title>403 Forbidden</title></head>..<body>..<center><h1>403 Forbidden</h1></center>..<hr><center>nginx/1.28.0</center>..</body>..</html>.."
+ }
+]
