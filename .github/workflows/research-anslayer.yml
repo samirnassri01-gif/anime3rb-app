@@ -1,0 +1,39 @@
+name: Research anime slayer
+
+on:
+  push:
+    branches: [research/anslayer]
+    paths:
+      - '.github/workflows/research-anslayer.yml'
+      - 'research/anslayer/probe.js'
+
+permissions:
+  contents: write
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: research/anslayer
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run probe
+        run: |
+          node --check research/anslayer/probe.js
+          node research/anslayer/probe.js
+
+      - name: Commit output
+        if: always()
+        run: |
+          git config user.name "pally-research"
+          git config user.email "pally@users.noreply.github.com"
+          git add -A research/anslayer/out || true
+          git commit -m "research: anslayer probe output" || true
+          git push origin HEAD:research/anslayer || true
