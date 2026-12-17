@@ -1,0 +1,3608 @@
+{
+ "at": "2026-12-17T20:34:10.802Z",
+ "sites": {
+  "witanime": {
+   "id": "witanime",
+   "plain": {
+    "home": {
+     "status": 403,
+     "contentType": "text/html; charset=UTF-8",
+     "length": 5241,
+     "head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal",
+     "challenge": true
+    },
+    "search": {
+     "status": 403,
+     "contentType": "text/html; charset=UTF-8",
+     "length": 5321,
+     "head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><meta http-equiv=\"X-UA-Compatible\" content=\"IE=Edge\"><meta name=\"robots\" content=\"noindex,nofollow\"><meta name=\"viewport\" content=\"width=device-width,initial-scal",
+     "challenge": true
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://witanime.site/",
+     "requests": {},
+     "status": 403,
+     "finalUrl": "https://witanime.site/",
+     "title": "لحظة…",
+     "anchors": [
+      {
+       "href": "https://www.cloudflare.com/?utm_source=challenge&utm_campaign=m",
+       "text": "Cloudflare"
+      },
+      {
+       "href": "https://www.cloudflare.com/privacypolicy/",
+       "text": "الخصوصية"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "witanime.site\nإجراء التحقق من الأمان\n\nيستخدم هذا الموقع خدمة أمنية للحماية من برامج الروبوتات الضارة. يتم عرض هذه الصفحة بينما يتحقق موقع الويب من أنك لست روبوتًا.\n\nRay ID: a6b8b5040ee73e9a\nالأداء والأمان من Cloudflare\nالخصوصية",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/witanime/home.html'"
+    },
+    "series": {
+     "label": "series",
+     "url": "https://witanime.site/anime/naruto",
+     "requests": {},
+     "status": 403,
+     "finalUrl": "https://witanime.site/anime/naruto",
+     "title": "لحظة…",
+     "anchors": [
+      {
+       "href": "https://www.cloudflare.com/?utm_source=challenge&utm_campaign=m",
+       "text": "Cloudflare"
+      },
+      {
+       "href": "https://www.cloudflare.com/privacypolicy/",
+       "text": "الخصوصية"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "witanime.site\nإجراء التحقق من الأمان\n\nيستخدم هذا الموقع خدمة أمنية للحماية من برامج الروبوتات الضارة. يتم عرض هذه الصفحة بينما يتحقق موقع الويب من أنك لست روبوتًا.\n\nRay ID: a6b8b52b2b032e78\nالأداء والأمان من Cloudflare\nالخصوصية",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/witanime/series.html'"
+    },
+    "episode": {
+     "label": "episode",
+     "url": "https://witanime.site/watch/naruto/1",
+     "requests": {},
+     "status": 403,
+     "finalUrl": "https://witanime.site/watch/naruto/1",
+     "title": "لحظة…",
+     "anchors": [
+      {
+       "href": "https://www.cloudflare.com/?utm_source=challenge&utm_campaign=m",
+       "text": "Cloudflare"
+      },
+      {
+       "href": "https://www.cloudflare.com/privacypolicy/",
+       "text": "الخصوصية"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "witanime.site\nإجراء التحقق من الأمان\n\nيستخدم هذا الموقع خدمة أمنية للحماية من برامج الروبوتات الضارة. يتم عرض هذه الصفحة بينما يتحقق موقع الويب من أنك لست روبوتًا.\n\nRay ID: a6b8b55228930ce7\nالأداء والأمان من Cloudflare\nالخصوصية",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/witanime/episode.html'"
+    },
+    "search": {
+     "label": "search",
+     "url": "https://witanime.site/search?q=naruto",
+     "requests": {},
+     "status": 403,
+     "finalUrl": "https://witanime.site/search?q=naruto",
+     "title": "لحظة…",
+     "anchors": [
+      {
+       "href": "https://www.cloudflare.com/?utm_source=challenge&utm_campaign=m",
+       "text": "Cloudflare"
+      },
+      {
+       "href": "https://www.cloudflare.com/privacypolicy/",
+       "text": "الخصوصية"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "witanime.site\nإجراء التحقق من الأمان\n\nيستخدم هذا الموقع خدمة أمنية للحماية من برامج الروبوتات الضارة. يتم عرض هذه الصفحة بينما يتحقق موقع الويب من أنك لست روبوتًا.\n\nRay ID: a6b8b579fc674e9e\nالأداء والأمان من Cloudflare\nالخصوصية",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/witanime/search.html'"
+    }
+   },
+   "probes": [],
+   "playable": []
+  },
+  "animelek": {
+   "id": "animelek",
+   "plain": {
+    "home": {
+     "status": 522,
+     "contentType": "",
+     "length": 0,
+     "head": "",
+     "challenge": false
+    },
+    "search": {
+     "status": 522,
+     "contentType": "",
+     "length": 0,
+     "head": "",
+     "challenge": false
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://animelek.top/",
+     "requests": {},
+     "status": 522,
+     "finalUrl": "https://animelek.top/",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/animelek/home.html'"
+    },
+    "series": {
+     "label": "series",
+     "url": "https://animelek.top/anime/one-piece/",
+     "requests": {},
+     "status": 522,
+     "finalUrl": "https://animelek.top/anime/one-piece/",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/animelek/series.html'"
+    },
+    "episode": {
+     "label": "episode",
+     "url": "https://animelek.top/episode/one-piece-1160/",
+     "requests": {},
+     "status": 522,
+     "finalUrl": "https://animelek.top/episode/one-piece-1160/",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/animelek/episode.html'"
+    },
+    "search": {
+     "label": "search",
+     "url": "https://animelek.top/?s=naruto",
+     "requests": {},
+     "status": 522,
+     "finalUrl": "https://animelek.top/?s=naruto",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/animelek/search.html'"
+    }
+   },
+   "probes": [],
+   "playable": []
+  },
+  "animelekapp": {
+   "id": "animelekapp",
+   "plain": {
+    "home": {
+     "status": 522,
+     "contentType": "",
+     "length": 0,
+     "head": "",
+     "challenge": false
+    },
+    "search": {
+     "status": 522,
+     "contentType": "",
+     "length": 0,
+     "head": "",
+     "challenge": false
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://animelek.app/",
+     "requests": {},
+     "status": 522,
+     "finalUrl": "https://animelek.app/",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/animelekapp/home.html'"
+    },
+    "series": {
+     "label": "series",
+     "url": "https://animelek.app/anime/one-piece/",
+     "requests": {},
+     "status": 522,
+     "finalUrl": "https://animelek.app/anime/one-piece/",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/animelekapp/series.html'"
+    },
+    "search": {
+     "label": "search",
+     "url": "https://animelek.app/?s=naruto",
+     "requests": {},
+     "status": 522,
+     "finalUrl": "https://animelek.app/?s=naruto",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/animelekapp/search.html'"
+    }
+   },
+   "discoveredEpisode": ""
+  },
+  "shahiid": {
+   "id": "shahiid",
+   "plain": {
+    "home": {
+     "status": 200,
+     "contentType": "text/html; charset=UTF-8",
+     "length": 260655,
+     "head": "<!DOCTYPE html>\n<html dir=\"rtl\" lang=\"ary\">\n<head>\n\n<meta name=\"a.validate.02\" content=\"QpvH3ce52moWIN-V_rCxl4WvsLQ2G-AX4tYw\" />\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"monetag\" content=\"8fb2ebe6ef382115171e777765a9fa68\">\n\n<link rel=\"pr",
+     "challenge": false
+    },
+    "search": {
+     "status": 200,
+     "contentType": "text/html; charset=UTF-8",
+     "length": 116215,
+     "head": "<!DOCTYPE html>\n<html dir=\"rtl\" lang=\"ary\">\n<head>\n\n<meta name=\"a.validate.02\" content=\"QpvH3ce52moWIN-V_rCxl4WvsLQ2G-AX4tYw\" />\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"monetag\" content=\"8fb2ebe6ef382115171e777765a9fa68\">\n\n<link rel=\"pr",
+     "challenge": false
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://shahiid-anime.net/",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://shahiid-anime.net/",
+     "title": "Shahiid Anime – تحميل ومشاهدة الانمي المترجم اون لاين Shahiid Anime",
+     "anchors": [
+      {
+       "href": "https://shahiid-anime.net/#",
+       "text": ""
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://shahiid-anime.net/#",
+       "text": "قائمة الأنمي ►"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/",
+       "text": "أفلام الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seriesDubbed/",
+       "text": "الأنميات المدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/#",
+       "text": "مكتبتى ►"
+      },
+      {
+       "href": "https://shahiid-anime.net/#",
+       "text": "مكتبتى"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d9%85%d8%aa-%d8%a7%d9%84%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "تمت المشاهدة"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a%d8%a7%d8%aa/",
+       "text": "مواعيد الحلقات"
+      },
+      {
+       "href": "https://shahiid-anime.net/",
+       "text": ""
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/",
+       "text": "أفلام الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seriesDubbed/",
+       "text": "الأنميات المدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/#",
+       "text": "مكتبتى"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d9%85%d8%aa-%d8%a7%d9%84%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "تمت المشاهدة"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a%d8%a7%d8%aa/",
+       "text": "مواعيد الحلقات"
+      },
+      {
+       "href": "https://shahiid-anime.net/wp-login.php?redirect_to=https%3A%2F%2Fshahiid-anime.net",
+       "text": "تسجيل/دخول"
+      },
+      {
+       "href": "https://www.facebook.com/Shahiidanime2",
+       "text": ""
+      },
+      {
+       "href": "https://twitter.com/shahidanime1",
+       "text": ""
+      },
+      {
+       "href": "https://www.instagram.com/shahidanime/",
+       "text": ""
+      },
+      {
+       "href": "https://www.youtube.com/channel/UCQt27x66N_H7w1ZRqHotjyw",
+       "text": ""
+      },
+      {
+       "href": "https://t.me/shahiid_anime",
+       "text": ""
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100040",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100017",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100072",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100058",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100044",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100040",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100017",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100072",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/?p=100058",
+       "text": "شاهده الآن"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/tokyo-revengers-santen-sensou-hen/",
+       "text": "TV 7.76 أنمي Tokyo Revengers: Santen Sensou-hen مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/ao-no-hako-season-2/",
+       "text": "TV 8.18 أنمي Ao no Hako Season 2 الموسم الثاني مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/tensei-shitara-ken-deshita-ii/",
+       "text": "TV 7.53 أنمي Tensei shitara Ken deshita II الموسم الثاني مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/black-clover-2nd-season/",
+       "text": "TV 8.82 انمي Black Clover 2nd Season مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/kusuriya-no-hitorigoto-3rd-season/",
+       "text": "TV 8.64 أنمي Kusuriya no Hitorigoto 3rd Season الموسم الثالث مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%88%d9%86-%d8%a8%d9%8a%d8%b3-one-piece-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "TV 8.73 انمي One Piece ون بيس مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/tsue-to-tsurugi-no-wistoria/",
+       "text": "TV 7.85 أنمي Tsue to Tsurugi no Wistoria مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/meitantei-conan-movie-29-highway-no-datenshi/",
+       "text": "Bluray 7.22 فيلم المحقق كونان 29 Meitantei Conan Movie 29: Highway no Datenshi مترجم بلوراي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/kusuriya-no-hitorigoto-2nd-season/",
+       "text": "TV 8.90 أنمي Kusuriya no Hitorigoto 2nd Season الموسم الثاني مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/kaijuu-8-gou-2nd-season/",
+       "text": "TV 7.78 مشاهدة وتحميل أنمي كايجو رقم 8 الموسم الثاني مدبلج | Kaijuu No. 8 Season 2"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/hunter-x-hunter-2011/",
+       "text": "TV 9.03 أنمي Hunter x Hunter (2011) مدبلج (كرانشي رول)"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/dragon-ball-super-beerus/",
+       "text": "TV 8.31 أنمي Dragon Ball Super: Beerus مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/tokyo-revengers-santen-sensou-hen/",
+       "text": "TV 7.76 أنمي Tokyo Revengers: Santen Sensou-hen مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/ao-no-hako-season-2/",
+       "text": "TV 8.18 أنمي Ao no Hako Season 2 الموسم الثاني مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/tensei-shitara-ken-deshita-ii/",
+       "text": "TV 7.53 أنمي Tensei shitara Ken deshita II الموسم الثاني مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/black-clover-2nd-season/",
+       "text": "TV 8.82 انمي Black Clover 2nd Season مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/kusuriya-no-hitorigoto-3rd-season/",
+       "text": "TV 8.64 أنمي Kusuriya no Hitorigoto 3rd Season الموسم الثالث مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%88%d9%86-%d8%a8%d9%8a%d8%b3-one-piece-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "TV 8.73 انمي One Piece ون بيس مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/tsue-to-tsurugi-no-wistoria/",
+       "text": "TV 7.85 أنمي Tsue to Tsurugi no Wistoria مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/meitantei-conan-movie-29-highway-no-datenshi/",
+       "text": "Bluray 7.22 فيلم المحقق كونان 29 Meitantei Conan Movie 29: Highway no Datenshi مترجم بلوراي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/kusuriya-no-hitorigoto-2nd-season/",
+       "text": "TV 8.90 أنمي Kusuriya no Hitorigoto 2nd Season الموسم الثاني مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/kaijuu-8-gou-2nd-season/",
+       "text": "TV 7.78 مشاهدة وتحميل أنمي كايجو رقم 8 الموسم الثاني مدبلج | Kaijuu No. 8 Season 2"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasonsDubbed/hunter-x-hunter-2011/",
+       "text": "TV 9.03 أنمي Hunter x Hunter (2011) مدبلج (كرانشي رول)"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/dragon-ball-super-beerus/",
+       "text": "TV 8.31 أنمي Dragon Ball Super: Beerus مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/",
+       "text": "تصفح المزيد ..."
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tsuihou-sareta-tensei-juukishi-wa-game-chishiki-de-musou-suru-25/",
+       "text": "TV 6.83"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tsuihou-sareta-tensei-juukishi-wa-game-chishiki-de-musou-suru-25/",
+       "text": "أنمي Tsuihou sareta Tensei Juukishi wa Game Chishiki de Musou suru الحلقة 25 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/gensou-suikoden-ep-11/",
+       "text": "TV 6.61"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/gensou-suikoden-ep-11/",
+       "text": "أنمي Gensou Suikoden الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/koori-no-jouheki-2nd-season-ep-12/",
+       "text": "TV 8.41"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/koori-no-jouheki-2nd-season-ep-12/",
+       "text": "أنمي Koori no Jouheki 2nd Season الموسم الثاني الحلقة 12 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tensei-shitara-ken-deshita-ii-ep-12/",
+       "text": "TV 7.53مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tensei-shitara-ken-deshita-ii-ep-12/",
+       "text": "أنمي Tensei shitara Ken deshita II الموسم الثاني الحلقة 12 والأخيرة مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/fx-senshi-kurumi-chan-ep-12/",
+       "text": "TV 7.01مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/fx-senshi-kurumi-chan-ep-12/",
+       "text": "أنمي FX Senshi Kurumi-chan الحلقة 12 والأخيرة مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/kikansha-no-mahou-wa-tokubetsu-desu-2nd-season-ep-11/",
+       "text": "TV 7.14"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/kikansha-no-mahou-wa-tokubetsu-desu-2nd-season-ep-11/",
+       "text": "أنمي Kikansha no Mahou wa Tokubetsu desu 2nd Season الموسم الثاني الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/juuou-mujin-dandivine-ep-11/",
+       "text": "TV 5.60"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/juuou-mujin-dandivine-ep-11/",
+       "text": "أنمي Juuou Mujin Dandivine الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/shin-tennis-no-oujisama-u-17-world-cup-kesshou-member-ketteisen-ep-12/",
+       "text": "TV 6.65"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/shin-tennis-no-oujisama-u-17-world-cup-kesshou-member-ketteisen-ep-12/",
+       "text": "أنمي Shin Tennis no Oujisama: U-17 World Cup Kesshou Member Ketteisen الحلقة 12 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tantei-wa-mou-shindeiru-season-2-ep-11/",
+       "text": "TV 7.15"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tantei-wa-mou-shindeiru-season-2-ep-11/",
+       "text": "أنمي Tantei wa Mou, Shindeiru. Season 2 الموسم الثاني الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/zi-jin-yu-miao-fang-ep-14/",
+       "text": "ONA 6.63"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/zi-jin-yu-miao-fang-ep-14/",
+       "text": "أونا Zi Jin: Yu Miao Fang الحلقة 14 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/sekai-saikyou-no-majo-hajimemashita-ep-11/",
+       "text": "TV 6.81"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/sekai-saikyou-no-majo-hajimemashita-ep-11/",
+       "text": "أنمي Sekai Saikyou no Majo, Hajimemashita الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/sasaki-to-pii-chan-season-2-ep-11/",
+       "text": "TV 7.25"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/sasaki-to-pii-chan-season-2-ep-11/",
+       "text": "أنمي Sasaki to Pii-chan Season 2 الموسم الثاني الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/kyouran-reijou-nia-liston-byoujaku-reijou-ni-tensei-shita-kamigoroshi-no-bujin-no-karei-naru-musouroku-ep-11/",
+       "text": "TV 7.58"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/kyouran-reijou-nia-liston-byoujaku-reijou-ni-tensei-shita-kamigoroshi-no-bujin-no-karei-naru-musouroku-ep-11/",
+       "text": "أنمي Kyouran Reijou Nia Liston: Byoujaku Reijou ni Tensei shita Kamigoroshi no Bujin no Karei Naru Musouroku الحلقة 11 م"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/dark-machine-the-animation-ep-10/",
+       "text": "TV 5.89"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/dark-machine-the-animation-ep-10/",
+       "text": "أنمي Dark Machine: The Animation الحلقة 10 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/sora-wa-akai-kawa-no-hotori-ep-24/",
+       "text": "TV 5.96مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/sora-wa-akai-kawa-no-hotori-ep-24/",
+       "text": "أنمي Sora wa Akai Kawa no Hotori الحلقة 24 والأخيرة مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/chitose-kun-wa-ramune-bin-no-naka-part-2-ep-10/",
+       "text": "TV 7.43"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/chitose-kun-wa-ramune-bin-no-naka-part-2-ep-10/",
+       "text": "أنمي Chitose-kun wa Ramune Bin no Naka Part 2 النصف الثاني الحلقة 10 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tsuihou-sareta-cheat-fuyo-majutsushi-wa-kimama-na-second-life-wo-ouka-suru-ore-wa-buki-dake-ja-naku-ep-11/",
+       "text": "TV 7.50"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/tsuihou-sareta-cheat-fuyo-majutsushi-wa-kimama-na-second-life-wo-ouka-suru-ore-wa-buki-dake-ja-naku-ep-11/",
+       "text": "أنمي Tsuihou sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka suru. Ore wa Buki dake ja Naku الحلقة 11 مترج"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/choujun-choujou-senpai-ep-11/",
+       "text": "TV 6.84"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/choujun-choujou-senpai-ep-11/",
+       "text": "أنمي Choujun! Choujou-senpai الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/battle-spirits-re-zekkai-no-kuu-ep-10/",
+       "text": "TV 5.64"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/battle-spirits-re-zekkai-no-kuu-ep-10/",
+       "text": "أنمي Battle Spirits [Re]: Zekkai no Kuu الحلقة 10 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/shiotaiou-no-satou-san-ga-ore-ni-dake-amai-ep-11/",
+       "text": "TV 6.93"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/shiotaiou-no-satou-san-ga-ore-ni-dake-amai-ep-11/",
+       "text": "أنمي Shiotaiou no Satou-san ga Ore ni dake Amai الحلقة 11 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/detective-conan-ep-1223/",
+       "text": "TV 8.18"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/detective-conan-ep-1223/",
+       "text": "المحقق كونان Detective Conan الحلقة 1223 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/mahou-shoujo-ikusei-keikaku-restart-ep-8/",
+       "text": "TV 6.68"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/mahou-shoujo-ikusei-keikaku-restart-ep-8/",
+       "text": "أنمي Mahou Shoujo Ikusei Keikaku: Restart الحلقة 8 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/aoki-denshou-welsh-shedar-ep-9/",
+       "text": "TV 6.44"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/aoki-denshou-welsh-shedar-ep-9/",
+       "text": "أنمي Aoki Denshou Welsh & Shedar الحلقة 9 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/psyren-ep-8/",
+       "text": "TV 7.11"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodes/psyren-ep-8/",
+       "text": "أنمي Psyren الحلقة 8 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/seriesDubbed/",
+       "text": "تصفح كافة الأنميات المدبلجة ..."
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/koori-no-jouheki-2nd-season-ep-12/",
+       "text": "TV 8.41"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/koori-no-jouheki-2nd-season-ep-12/",
+       "text": "أنمي Koori no Jouheki 2nd Season الموسم الثاني الحلقة 12 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/detective-conan-ep-1223/",
+       "text": "TV 8.18"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/detective-conan-ep-1223/",
+       "text": "أنمي Detective Conan المحقق كونان الحلقة 1223 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/detective-conan-ep-1222/",
+       "text": "TV 8.18"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/detective-conan-ep-1222/",
+       "text": "أنمي Detective Conan المحقق كونان الحلقة 1222 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-boku-no-hero-academia-2nd-season-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-25-%d9%88%d8%a7%d9%84%d8%a3/",
+       "text": "TV 8.04مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-boku-no-hero-academia-2nd-season-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-25-%d9%88%d8%a7%d9%84%d8%a3/",
+       "text": "أنمي Boku no Hero Academia 2nd Season الموسم الثاني الحلقة 25 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-sousou-no-frieren-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-18-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "TV 9.24مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-sousou-no-frieren-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-18-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "أنمي Sousou no Frieren الحلقة 18 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-tsue-to-tsurugi-no-wistoria-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-12-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "TV 7.85مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-tsue-to-tsurugi-no-wistoria-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-12-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "أنمي Tsue to Tsurugi no Wistoria الحلقة 12 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/tempal-item-no-chikara-ep-12/",
+       "text": "TV 7.81مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/tempal-item-no-chikara-ep-12/",
+       "text": "أنمي Tempal: Item no Chikara الحلقة 12 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/ao-no-hako-season-2-ep-10/",
+       "text": "TV 8.29"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/ao-no-hako-season-2-ep-10/",
+       "text": "أنمي Ao no Hako Season 2 الموسم الثاني الحلقة 10 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/hotaru-no-yomeiri-ep-7/",
+       "text": "TV 7.75"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/hotaru-no-yomeiri-ep-7/",
+       "text": "أنمي Hotaru no Yomeiri الحلقة 7 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/black-clover-2nd-season-ep-8/",
+       "text": "TV 8.81"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/black-clover-2nd-season-ep-8/",
+       "text": "أنمي Black Clover 2nd Season الموسم الثاني الحلقة 8 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/koori-no-jouheki-2nd-season-ep-11/",
+       "text": "TV 8.41"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/koori-no-jouheki-2nd-season-ep-11/",
+       "text": "أنمي Koori no Jouheki 2nd Season الموسم الثاني الحلقة 11 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-kusuriya-no-hitorigoto-2nd-season-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-24-%d9%88%d8%a7%d9%84%d8%a3/",
+       "text": "TV 8.90مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-kusuriya-no-hitorigoto-2nd-season-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-24-%d9%88%d8%a7%d9%84%d8%a3/",
+       "text": "أنمي Kusuriya no Hitorigoto 2nd Season الموسم الثاني الحلقة 24 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/detective-conan-ep-1221/",
+       "text": "TV 8.18"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/detective-conan-ep-1221/",
+       "text": "أنمي Detective Conan المحقق كونان الحلقة 1221 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-kaijuu-8-gou-hoshina-no-kyuujitsu-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-%d8%a7%d9%84%d8%ae%d8%a7%d8%b5%d8%a9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "Special 7.78مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-kaijuu-8-gou-hoshina-no-kyuujitsu-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-%d8%a7%d9%84%d8%ae%d8%a7%d8%b5%d8%a9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "أنمي Kaijuu 8-gou: Hoshina no Kyuujitsu الحلقة الخاصة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-kaijuu-8-gou-2nd-season-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-11-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a/",
+       "text": "TV 7.78مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-kaijuu-8-gou-2nd-season-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-11-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a/",
+       "text": "أنمي Kaijuu 8-gou 2nd Season الموسم الثاني الحلقة 11 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/tempal-item-no-chikara-ep-11/",
+       "text": "TV 7.81مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/tempal-item-no-chikara-ep-11/",
+       "text": "أنمي Tempal: Item no Chikara الحلقة 11 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/ao-no-hako-season-2-ep-9/",
+       "text": "TV 8.29"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/ao-no-hako-season-2-ep-9/",
+       "text": "أنمي Ao no Hako Season 2 الموسم الثاني الحلقة 9 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/black-clover-2nd-season-ep-7/",
+       "text": "TV 8.81"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/black-clover-2nd-season-ep-7/",
+       "text": "أنمي Black Clover 2nd Season الموسم الثاني الحلقة 7 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/hotaru-no-yomeiri-ep-6/",
+       "text": "TV 7.75"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/hotaru-no-yomeiri-ep-6/",
+       "text": "أنمي Hotaru no Yomeiri الحلقة 6 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/koori-no-jouheki-2nd-season-ep-10/",
+       "text": "TV 8.41"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/koori-no-jouheki-2nd-season-ep-10/",
+       "text": "أنمي Koori no Jouheki 2nd Season الموسم الثاني الحلقة 10 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-tenmaku-no-jaadugar-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-12-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "TV 8.35مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-tenmaku-no-jaadugar-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-12-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "أنمي Tenmaku no Jaadugar الحلقة 12 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-mushoku-tensei-iii-isekai-ittara-honki-dasu-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%84%d8%ab-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-14-%d9%88%d8%a7/",
+       "text": "TV 8.65مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-mushoku-tensei-iii-isekai-ittara-honki-dasu-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%84%d8%ab-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-14-%d9%88%d8%a7/",
+       "text": "أنمي Mushoku Tensei III: Isekai Ittara Honki Dasu الموسم الثالث الحلقة 14 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-sousou-no-frieren-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-17-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "TV 9.24مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-sousou-no-frieren-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-17-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "أنمي Sousou no Frieren الحلقة 17 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-sousou-no-frieren-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-16-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "TV 9.24مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodesDubbed/%d8%a3%d9%86%d9%85%d9%8a-sousou-no-frieren-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-16-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "أنمي Sousou no Frieren الحلقة 16 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/",
+       "text": "تصفح المزيد ..."
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/oomuro-ke-dear-sisters/",
+       "text": "Bluray 7.83"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/oomuro-ke-dear-sisters/",
+       "text": "فيلم Oomuro-ke: Dear Sisters مترجم بلوراي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/oomuro-ke-dear-friends/",
+       "text": "Bluray 7.81"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/oomuro-ke-dear-friends/",
+       "text": "فيلم Oomuro-ke: Dear Friends مترجم بلوراي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/meitantei-conan-movie-29-highway-no-datenshi/",
+       "text": "Bluray 7.22"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/meitantei-conan-movie-29-highway-no-datenshi/",
+       "text": "فيلم المحقق كونان 29 Meitantei Conan Movie 29: Highway no Datenshi مترجم بلوراي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-boku-no-kokoro-no-yabai-yatsu-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Web 7.76"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-boku-no-kokoro-no-yabai-yatsu-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "فيلم Boku no Kokoro no Yabai Yatsu مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/mononoke-movie-3-hebigami/",
+       "text": "Web 7.33"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/mononoke-movie-3-hebigami/",
+       "text": "فيلم Mononoke Movie 3: Hebigami مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/chou-kaguya-hime/",
+       "text": "ONA 8.45"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/chou-kaguya-hime/",
+       "text": "أونا Chou Kaguya-hime! مترجم بلوراي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-meitantei-conan-movie-13-shikkoku-no-chaser-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "مدبلج 8.20"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-meitantei-conan-movie-13-shikkoku-no-chaser-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "فيلم Meitantei Conan Movie 13: Shikkoku no Chaser مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-kidou-senshi-gundam-senkou-no-hathaway-circe-no-majo-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Web 7.80"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-kidou-senshi-gundam-senkou-no-hathaway-circe-no-majo-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "فيلم Kidou Senshi Gundam: Senkou no Hathaway – Circe no Majo مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-gintama-movie-3-yoshiwara-daienjou-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Web 8.80"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d9%81%d9%8a%d9%84%d9%85-gintama-movie-3-yoshiwara-daienjou-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "فيلم Gintama Movie 3: Yoshiwara Daienjou مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/sutopuri-movie-hajimari-no-monogatari-strawberry-school-festival/",
+       "text": "Web 6.18"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/sutopuri-movie-hajimari-no-monogatari-strawberry-school-festival/",
+       "text": "فيلم SutoPuri Movie: Hajimari no Monogatari – Strawberry School Festival!!! مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/the-ribbon-hero/",
+       "text": "ONA"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/the-ribbon-hero/",
+       "text": "أونا The Ribbon Hero مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d8%a3%d9%88%d9%86%d8%a7-the-ribbon-hero-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/%d8%a3%d9%88%d9%86%d8%a7-the-ribbon-hero-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "أونا The Ribbon Hero مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/serieses/",
+       "text": "تصفح كافة المسلسلات الأجنبية ..."
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-6-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "TV 7.1مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-6-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "مسلسل Viral Hit الحلقة 6 والأخيرة مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-5-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "TV 7.1مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-5-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "مسلسل Viral Hit الحلقة 5 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "TV 7.1مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "مسلسل Viral Hit الحلقة 4 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "TV 7.1مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "مسلسل Viral Hit الحلقة 3 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "TV 7.1مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "مسلسل Viral Hit الحلقة 2 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-1-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "TV 7.1مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-viral-hit-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-1-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/",
+       "text": "مسلسل Viral Hit الحلقة 1 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-8-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-8-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 8 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-7-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-7-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 7 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-6-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-6-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 6 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-5-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-5-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 5 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 4 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 3 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 2 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-1-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-1-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 1 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-8/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-8/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 8 والأخيرة مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-7/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-7/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 7 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-6/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-6/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 6 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-5/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-5/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 5 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 4 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 3 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 2 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-1/",
+       "text": "TV 8.3مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-one-piece-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d9%85%d9%88%d8%b3%d9%85-%d8%a7%d9%84%d8%ab%d8%a7%d9%86%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-1/",
+       "text": "مسلسل ONE PIECE الواقعي الموسم الثاني الحلقة 1 مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-cowboy-bebop-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-10-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%af%d8%a8%d9%84/",
+       "text": "TV 6.70مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-cowboy-bebop-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-10-%d9%88%d8%a7%d9%84%d8%a3%d8%ae%d9%8a%d8%b1%d8%a9-%d9%85%d8%af%d8%a8%d9%84/",
+       "text": "مسلسل Cowboy Bebop الواقعي الحلقة 10 والأخيرة مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-cowboy-bebop-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "TV 6.70مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/episodeses/%d9%85%d8%b3%d9%84%d8%b3%d9%84-cowboy-bebop-%d8%a7%d9%84%d9%88%d8%a7%d9%82%d8%b9%d9%8a-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-9-%d9%85%d8%af%d8%a8%d9%84%d8%ac%d8%a9/",
+       "text": "مسلسل Cowboy Bebop الواقعي الحلقة 9 مدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "تصفح المزيد ..."
+      },
+      {
+       "href": "https://shahiid-anime.net/series/fool-night/",
+       "text": "ONA 8.02مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/fool-night/",
+       "text": "Fool Night مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/bass-x-machina/",
+       "text": "ONA 7.7مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/bass-x-machina/",
+       "text": "Bass X Machina مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/demons-crest/",
+       "text": "ONA"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/demons-crest/",
+       "text": "Demons’ Crest مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/cyberpunk-edgerunners/",
+       "text": "ONA 8.62مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/cyberpunk-edgerunners/",
+       "text": "أونا Cyberpunk: Edgerunners مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/li-xiongmao/",
+       "text": "ONA 6.95مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/li-xiongmao/",
+       "text": "أونا Li Xiongmao مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dreamland/",
+       "text": "ONA"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dreamland/",
+       "text": "Dreamland مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/da-wang-rao-ming/",
+       "text": "ONA 7.49مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/da-wang-rao-ming/",
+       "text": "أونا Da Wang Rao Ming مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/aoki-denshou-welsh-shedar/",
+       "text": "TV 6.44"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/aoki-denshou-welsh-shedar/",
+       "text": "Aoki Denshou Welsh & Shedar مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/zi-jin-yu-miao-fang/",
+       "text": "ONA 6.63مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/zi-jin-yu-miao-fang/",
+       "text": "أونا Zi Jin: Yu Miao Fang مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kyoufu-collector/",
+       "text": "TV 5.91"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kyoufu-collector/",
+       "text": "Kyoufu Collector مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/juuou-mujin-dandivine/",
+       "text": "TV 5.60"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/juuou-mujin-dandivine/",
+       "text": "Juuou Mujin Dandivine مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/battle-spirits-re-zekkai-no-kuu/",
+       "text": "TV 5.64"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/battle-spirits-re-zekkai-no-kuu/",
+       "text": "Battle Spirits [Re]: Zekkai no Kuu مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d8%a8%d9%84%d9%8a%d8%ba/",
+       "text": "تبليغ"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%b7%d9%84%d8%a8-id/",
+       "text": "طلب ID"
+      },
+      {
+       "href": "https://shahiid-anime.net/privacy/",
+       "text": "PRIVACY"
+      },
+      {
+       "href": "https://shahiid-anime.net/dmca/",
+       "text": "DMCA"
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "انمي مترجم اون لاين"
+      },
+      {
+       "href": "https://shahiid-anime.net/38901-2/",
+       "text": "دردشة الموقع"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%a3%d8%ae%d8%a8%d8%a7%d8%b1-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a/",
+       "text": "طلب اعادة الرفع الأنميات"
+      },
+      {
+       "href": "https://megamax.me/",
+       "text": "Megamax.me"
+      },
+      {
+       "href": "https://shahiid-anime.net/",
+       "text": "220PX"
+      }
+     ],
+     "iframes": [
+      "https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-4611018208352620&output=html&adk=1812271804&adf=2578278456&abgtt=6&lmt=1797526500&plat=3%3A16%2C4%3A16%2C9%3A32%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1081344%2C32%3A32%2C41%3A32%2C42%3A32%2C43%3A32%2C44%3A32&format=0x0&url=https%3A%2F%2Fshahiid-anime.net%2F&pra=5&aiof=14&asro=0&aimartd=4&aieuf=1&aicrs=1&uach=WyJXaW5kb3dzIiwiMTAuMCIsIng2NCIsIiIsIjEzMS4wLjY3NzguMzMiLG51bGwsMCxudWxsLCI2NCIsW1siSGVhZGxlc3NDaHJvbWUiLCIxMzEuMC42Nzc4LjMzIl0sWyJDaHJvbWl1bSIsIjEzMS4wLjY3NzguMzMiXSxbIk5vdF9BIEJyYW5kIiwiMjQuMC4wLjAiXV0sMF0.&dt=1797539936012&bpp=160&bdt=55&idt=160&shv=r20261217&mjsv=m202612100101&ptt=9&saldr=aa&abxe=1&cookie_enabled=1&eoidce=1&nras=1&correlator=3851242575852&frm=20&pv=2&u_tz=0&u_his=2&u_h=900&u_w=1366&u_ah=900&u_aw=1366&u_cd=24&u_sd=1&dmc=8&adx=-12245933&ady=-12245933&biw=1366&bih=900&scr_x=0&scr_y=0&eid=95409938%2C95413381%2C95414174%2C95414191%2C95340253%2C95340255&oid=2&pvsid=634915415763403&tmod=1380958019&uas=0&nvt=1&fsapi=1&fc=1920&brdim=0%2C0%2C0%2C0%2C1366%2C0%2C1366%2C900%2C1366%2C900&vis=1&rsz=%7C%7Cs%7C&abl=NS&fu=32768&bc=31&bz=1&pgls=CAEaBTcuMS41&ifi=1&uci=a!1&fsb=1&dtd=188",
+      "https://www.google.com/recaptcha/api2/aframe",
+      "https://googleads.g.doubleclick.net/pagead/html/r20261217/r20190131/zrt_lookup_fy2021.html"
+     ],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://shahiid-anime.net/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "s",
+         "type": "search"
+        }
+       ]
+      }
+     ],
+     "bodySample": "الرئيسية\nقائمة الأنمي\nمكتبتى\nمواعيد الحلقات\n تسجيل/دخول\nشاهده الآن\nشاهده الآن\nشاهده الآن\nشاهده الآن\nشاهده الآن\nشاهده الآن\nشاهده الآن\nشاهده الآن\nشاهده الآن\n\n\n\nTV\n 7.76\nأنمي TOKYO REVENGERS: SANTEN SENSOU-HEN مترجم\nTV\n 8.18\nأنمي AO NO HAKO SEASON 2 الموسم الثاني مترجم\nTV\n 7.53\nأنمي TENSEI SHITARA KEN DESHITA II الموسم الثاني مترجم\nTV\n 8.82\nانمي BLACK CLOVER 2ND SEASON مترجم\nTV\n 8.64\nأنمي KUSURIYA NO HITORIGOTO 3RD SEASON الموسم الثالث مترجم\nTV\n 8.73\nانمي ONE PIECE ون بيس مترجم\nTV\n 7.85\nأنمي TSUE TO TSURUGI NO WISTORIA مدبلج\nBluray\n 7.22\nفيلم المحقق كونان 29 MEITANTEI CONAN MOVIE 29: HIGHWAY NO DATENSHI مترجم بلوراي\nTV\n 8.90\nأنمي KUSURIYA NO HITORIGOTO 2ND SEASON الموسم الثاني مدبلج\nTV\n 7.78\nمشاهدة وتحميل أنمي كايجو رقم 8 الموسم الثاني مدبلج | KAIJUU NO. 8 SEASON 2\nTV\n 9.03\nأنمي HUNTER X HUNTER (2011) مدبلج (كرانشي رول)\nTV\n 8.31\nأنمي DRAGON BALL SUPER: BEERUS مترجم\nTV\n 7.76\nأنمي TOKYO REVENGERS: SANTEN SENSOU-HEN مترجم\nTV\n 8.18\nأنمي AO NO HAKO SEASON 2 الموسم الثاني مترجم\nTV\n 7.53\nأنمي TENSEI SHITARA KEN DESHITA II الموسم الثاني مترجم\nTV\n 8.82\nانمي BLACK CLOVER 2ND SEASON مترجم\nTV\n 8.64\nأنمي KUSURIYA NO HITORIGOTO 3RD SEASON الموسم الثالث مترجم\nTV\n 8.73\nانمي ONE PIECE ون بيس مترجم\nTV\n 7.85\nأنمي TSUE TO TSURUGI NO WISTORIA مدبلج\nBluray\n 7.22\nفيلم المحقق كونان 29 MEITANTEI CONAN MOVIE 29: HIGHWAY NO DATENSHI مترجم بلوراي\nTV\n 8.90\nأنمي KUSURIYA NO HITORIGOTO 2ND SEASON الموسم الثاني مدبلج\nTV\n 7.78\nمشاهدة وتحميل أنمي كايجو رقم 8 الموسم الثاني مدبلج | KAIJUU NO. 8 SEASON 2\nTV\n 9.03\nأ",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/shahiid/home.html'"
+    },
+    "series": {
+     "label": "series",
+     "url": "https://shahiid-anime.net/series/",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://shahiid-anime.net/series/",
+     "title": "الأنميات Archive – Shahiid Anime",
+     "anchors": [
+      {
+       "href": "https://shahiid-anime.net/series/#",
+       "text": ""
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/#",
+       "text": "قائمة الأنمي ►"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/",
+       "text": "أفلام الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seriesDubbed/",
+       "text": "الأنميات المدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/#",
+       "text": "مكتبتى ►"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/#",
+       "text": "مكتبتى"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d9%85%d8%aa-%d8%a7%d9%84%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "تمت المشاهدة"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a%d8%a7%d8%aa/",
+       "text": "مواعيد الحلقات"
+      },
+      {
+       "href": "https://shahiid-anime.net/",
+       "text": ""
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/",
+       "text": "أفلام الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seriesDubbed/",
+       "text": "الأنميات المدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/#",
+       "text": "مكتبتى"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d9%85%d8%aa-%d8%a7%d9%84%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "تمت المشاهدة"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a%d8%a7%d8%aa/",
+       "text": "مواعيد الحلقات"
+      },
+      {
+       "href": "https://shahiid-anime.net/wp-login.php?redirect_to=https%3A%2F%2Fshahiid-anime.net",
+       "text": "تسجيل/دخول"
+      },
+      {
+       "href": "https://www.facebook.com/Shahiidanime2",
+       "text": ""
+      },
+      {
+       "href": "https://twitter.com/shahidanime1",
+       "text": ""
+      },
+      {
+       "href": "https://www.instagram.com/shahidanime/",
+       "text": ""
+      },
+      {
+       "href": "https://www.youtube.com/channel/UCQt27x66N_H7w1ZRqHotjyw",
+       "text": ""
+      },
+      {
+       "href": "https://t.me/shahiid_anime",
+       "text": ""
+      },
+      {
+       "href": "https://shahiid-anime.net/series/fool-night/",
+       "text": "ONA 8.02 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/fool-night/",
+       "text": "Fool Night مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/bass-x-machina/",
+       "text": "ONA 7.7 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/bass-x-machina/",
+       "text": "Bass X Machina مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/demons-crest/",
+       "text": "ONA"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/demons-crest/",
+       "text": "Demons’ Crest مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/cyberpunk-edgerunners/",
+       "text": "ONA 8.62 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/cyberpunk-edgerunners/",
+       "text": "أونا Cyberpunk: Edgerunners مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/li-xiongmao/",
+       "text": "ONA 6.95 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/li-xiongmao/",
+       "text": "أونا Li Xiongmao مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dreamland/",
+       "text": "ONA"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dreamland/",
+       "text": "Dreamland مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/da-wang-rao-ming/",
+       "text": "ONA 7.49 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/da-wang-rao-ming/",
+       "text": "أونا Da Wang Rao Ming مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/aoki-denshou-welsh-shedar/",
+       "text": "TV 6.44"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/aoki-denshou-welsh-shedar/",
+       "text": "Aoki Denshou Welsh & Shedar مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/zi-jin-yu-miao-fang/",
+       "text": "ONA 6.63 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/zi-jin-yu-miao-fang/",
+       "text": "أونا Zi Jin: Yu Miao Fang مترجمة"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kyoufu-collector/",
+       "text": "TV 5.91"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kyoufu-collector/",
+       "text": "Kyoufu Collector مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/juuou-mujin-dandivine/",
+       "text": "TV 5.60"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/juuou-mujin-dandivine/",
+       "text": "Juuou Mujin Dandivine مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/battle-spirits-re-zekkai-no-kuu/",
+       "text": "TV 5.64"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/battle-spirits-re-zekkai-no-kuu/",
+       "text": "Battle Spirits [Re]: Zekkai no Kuu مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/keroro-gunsou%e2%98%86/",
+       "text": "TV 6.42"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/keroro-gunsou%e2%98%86/",
+       "text": "Keroro Gunsou☆ مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dark-machine-the-animation/",
+       "text": "TV 5.89"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dark-machine-the-animation/",
+       "text": "Dark Machine: The Animation مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/vertex-force/",
+       "text": "TV 5.90"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/vertex-force/",
+       "text": "Vertex Force مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tetsuryou-meet-with-tetsudou-musume/",
+       "text": "TV"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tetsuryou-meet-with-tetsudou-musume/",
+       "text": "Tetsuryou! Meet with Tetsudou Musume مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/marronnier-oukoku-no-shichinin-no-kishi/",
+       "text": "TV 6.36"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/marronnier-oukoku-no-shichinin-no-kishi/",
+       "text": "Marronnier Oukoku no Shichinin no Kishi مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/choujun-choujou-senpai/",
+       "text": "TV 6.84"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/choujun-choujou-senpai/",
+       "text": "Choujun! Choujou-senpai مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/ojisan-wa-kawaii-mono-ga-osuki/",
+       "text": "TV 6.59"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/ojisan-wa-kawaii-mono-ga-osuki/",
+       "text": "Ojisan wa Kawaii Mono ga Osuki. مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kanata-kara/",
+       "text": "TV"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kanata-kara/",
+       "text": "Kanata kara مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/gensou-suikoden/",
+       "text": "TV 6.61"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/gensou-suikoden/",
+       "text": "Gensou Suikoden مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tensei-goblin-dakedo-shitsumon-aru/",
+       "text": "TV 6.84"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tensei-goblin-dakedo-shitsumon-aru/",
+       "text": "Tensei Goblin dakedo Shitsumon Aru? مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tank-chair/",
+       "text": "TV"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tank-chair/",
+       "text": "Tank Chair مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kashita-maryoku-wa-revo-barai-de-kyousei-choushuu/",
+       "text": "TV 6.24"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kashita-maryoku-wa-revo-barai-de-kyousei-choushuu/",
+       "text": "Kashita Maryoku wa “Revo Barai” de Kyousei Choushuu مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/sekai-saikyou-no-majo-hajimemashita/",
+       "text": "TV 6.81"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/sekai-saikyou-no-majo-hajimemashita/",
+       "text": "Sekai Saikyou no Majo, Hajimemashita مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/zombie-sagashitemasu/",
+       "text": "TV 6.63"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/zombie-sagashitemasu/",
+       "text": "#Zombie Sagashitemasu مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shinja-zero-no-megami-sama-to-hajimeru-isekai-kouryaku/",
+       "text": "TV 6.63"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shinja-zero-no-megami-sama-to-hajimeru-isekai-kouryaku/",
+       "text": "Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/romelia-senki/",
+       "text": "TV 7.24"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/romelia-senki/",
+       "text": "Romelia Senki مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tsuihou-sareta-cheat-fuyo-majutsushi-wa-kimama-na-second-life-wo-ouka-suru-ore-wa-buki-dake-ja-naku/",
+       "text": "TV 7.50"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tsuihou-sareta-cheat-fuyo-majutsushi-wa-kimama-na-second-life-wo-ouka-suru-ore-wa-buki-dake-ja-naku/",
+       "text": "Tsuihou sareta Cheat Fuyo Majutsushi wa Kimama na Second Life wo Ouka suru. Ore wa Buki dake ja Naku مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/fx-senshi-kurumi-chan/",
+       "text": "TV 7.01 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/fx-senshi-kurumi-chan/",
+       "text": "FX Senshi Kurumi-chan مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/yowaki-max-reijou-nanoni-ratsuwan-konyakusha-sama-no-kake-ni-notte-shimatta/",
+       "text": "TV"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/yowaki-max-reijou-nanoni-ratsuwan-konyakusha-sama-no-kake-ni-notte-shimatta/",
+       "text": "Yowaki Max Reijou nanoni, Ratsuwan Konyakusha-sama no Kake ni Notte Shimatta مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shuiro-no-kamen/",
+       "text": "TV 7.11"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shuiro-no-kamen/",
+       "text": "Shuiro no Kamen مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/mahou-shoujo-ikusei-keikaku-restart/",
+       "text": "TV 6.68"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/mahou-shoujo-ikusei-keikaku-restart/",
+       "text": "Mahou Shoujo Ikusei Keikaku: Restart مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/magical%e2%98%85explorer/",
+       "text": "TV 6.89"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/magical%e2%98%85explorer/",
+       "text": "Magical★Explorer مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/toaru-anbu-no-item-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "TV 7.45"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/toaru-anbu-no-item-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Toaru Anbu no Item مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shiotaiou-no-satou-san-ga-ore-ni-dake-amai/",
+       "text": "TV 6.93"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shiotaiou-no-satou-san-ga-ore-ni-dake-amai/",
+       "text": "Shiotaiou no Satou-san ga Ore ni dake Amai مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tempal-item-no-chikara/",
+       "text": "TV 7.81 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tempal-item-no-chikara/",
+       "text": "Tempal: Item no Chikara مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/mezametara-saikyou-soubi-to-uchuusenmochi-datta-node-ikkodate-mezashite-youhei-toshite-jiyuu-ni-ikitai/",
+       "text": "TV 6.89"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/mezametara-saikyou-soubi-to-uchuusenmochi-datta-node-ikkodate-mezashite-youhei-toshite-jiyuu-ni-ikitai/",
+       "text": "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kyouran-reijou-nia-liston-byoujaku-reijou-ni-tensei-shita-kamigoroshi-no-bujin-no-karei-naru-musouroku/",
+       "text": "TV 7.58"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/kyouran-reijou-nia-liston-byoujaku-reijou-ni-tensei-shita-kamigoroshi-no-bujin-no-karei-naru-musouroku/",
+       "text": "Kyouran Reijou Nia Liston: Byoujaku Reijou ni Tensei shita Kamigoroshi no Bujin no Karei Naru Musouroku مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/magic-knight-rayearth-2026/",
+       "text": "TV 7.31"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/magic-knight-rayearth-2026/",
+       "text": "Magic Knight Rayearth (2026) مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/psyren/",
+       "text": "TV 7.11"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/psyren/",
+       "text": "Psyren مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tensei-shita-daiseijo-wa-seijo-de-aru-koto-wo-hitakakusu/",
+       "text": "TV 6.89"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tensei-shita-daiseijo-wa-seijo-de-aru-koto-wo-hitakakusu/",
+       "text": "Tensei shita Daiseijo wa, Seijo de Aru Koto wo Hitakakusu مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/doumo-suki-na-hito-ni-horegusuri-wo-irai-sareta-majo-desu/",
+       "text": "TV 7.39"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/doumo-suki-na-hito-ni-horegusuri-wo-irai-sareta-majo-desu/",
+       "text": "Doumo, Suki na Hito ni Horegusuri wo Irai sareta Majo desu. مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/seitokai-ni-mo-ana-wa-aru/",
+       "text": "TV 7.64"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/seitokai-ni-mo-ana-wa-aru/",
+       "text": "Seitokai ni mo Ana wa Aru! مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dragon-ball-super-beerus/",
+       "text": "TV 8.31"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/dragon-ball-super-beerus/",
+       "text": "Dragon Ball Super: Beerus مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/hotaru-no-yomeiri/",
+       "text": "TV 7.92"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/hotaru-no-yomeiri/",
+       "text": "Hotaru no Yomeiri مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shiguang-dailiren-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "ONA 8.69 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/shiguang-dailiren-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Shiguang Dailiren مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/star-wars-visions-presents-the-ninth-jedi-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "ONA 7.12 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/star-wars-visions-presents-the-ninth-jedi-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Star Wars: Visions Presents – The Ninth Jedi مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/mebius-dust/",
+       "text": "TV 5.43 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/mebius-dust/",
+       "text": "Mebius Dust مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/thunder-3/",
+       "text": "TV 5.70 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/thunder-3/",
+       "text": "Thunder 3 مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/migawari-reijou-wo-sukutta-no-wa-reikoku-mujihi-na-koori-no-ouji-no-ai-deshita/",
+       "text": "TV"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/migawari-reijou-wo-sukutta-no-wa-reikoku-mujihi-na-koori-no-ouji-no-ai-deshita/",
+       "text": "Migawari Reijou wo Sukutta no wa Reikoku Mujihi na Koori no Ouji no Ai deshita مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tetsunabe-no-jan/",
+       "text": "TV 7.53 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/tetsunabe-no-jan/",
+       "text": "Tetsunabe no Jan! مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/lets-go-kaiki-gumi/",
+       "text": "TV 6.81 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/lets-go-kaiki-gumi/",
+       "text": "Let’s Go Kaiki-gumi مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/iwamoto-senpai-no-suisen/",
+       "text": "TV 5.95 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/iwamoto-senpai-no-suisen/",
+       "text": "Iwamoto-senpai no Suisen مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/page/2/",
+       "text": "2"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/page/3/",
+       "text": "3"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/page/2/",
+       "text": "›"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/page/32/",
+       "text": "»"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d8%a8%d9%84%d9%8a%d8%ba/",
+       "text": "تبليغ"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%b7%d9%84%d8%a8-id/",
+       "text": "طلب ID"
+      },
+      {
+       "href": "https://shahiid-anime.net/privacy/",
+       "text": "PRIVACY"
+      },
+      {
+       "href": "https://shahiid-anime.net/dmca/",
+       "text": "DMCA"
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "انمي مترجم اون لاين"
+      },
+      {
+       "href": "https://shahiid-anime.net/38901-2/",
+       "text": "دردشة الموقع"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%a3%d8%ae%d8%a8%d8%a7%d8%b1-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a/",
+       "text": "طلب اعادة الرفع الأنميات"
+      },
+      {
+       "href": "https://megamax.me/",
+       "text": "Megamax.me"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "220PX"
+      }
+     ],
+     "iframes": [
+      "https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-4611018208352620&output=html&adk=1812271804&adf=2578278456&abgtt=6&lmt=1797511856&plat=3%3A16%2C4%3A16%2C9%3A32%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1081344%2C32%3A32%2C41%3A32%2C42%3A32%2C43%3A32%2C44%3A32&format=0x0&url=https%3A%2F%2Fshahiid-anime.net%2Fseries%2F&pra=5&aiof=14&asro=0&aimartd=4&aieuf=1&aicrs=1&uach=WyJXaW5kb3dzIiwiMTAuMCIsIng2NCIsIiIsIjEzMS4wLjY3NzguMzMiLG51bGwsMCxudWxsLCI2NCIsW1siSGVhZGxlc3NDaHJvbWUiLCIxMzEuMC42Nzc4LjMzIl0sWyJDaHJvbWl1bSIsIjEzMS4wLjY3NzguMzMiXSxbIk5vdF9BIEJyYW5kIiwiMjQuMC4wLjAiXV0sMF0.&dt=1797539942864&bpp=174&bdt=57&idt=174&shv=r20261217&mjsv=m202612100101&ptt=9&saldr=aa&abxe=1&cookie_enabled=1&eoidce=1&nras=1&correlator=8065859787196&frm=20&pv=2&u_tz=0&u_his=2&u_h=900&u_w=1366&u_ah=900&u_aw=1366&u_cd=24&u_sd=1&dmc=8&adx=-12245933&ady=-12245933&biw=1366&bih=900&scr_x=0&scr_y=0&eid=95413099%2C95413381%2C95413960%2C95414149%2C95414174%2C95414189%2C95409678%2C95412872&oid=2&pvsid=5134827416618532&tmod=1488961159&uas=0&nvt=1&fsapi=1&fc=1920&brdim=0%2C0%2C0%2C0%2C1366%2C0%2C1366%2C900%2C1366%2C900&vis=1&rsz=%7C%7Cs%7C&abl=NS&fu=32768&bc=31&bz=1&pgls=CAEaBTcuMS41&ifi=1&uci=a!1&fsb=1&dtd=198",
+      "https://www.google.com/recaptcha/api2/aframe",
+      "https://googleads.g.doubleclick.net/pagead/html/r20261217/r20190131/zrt_lookup_fy2021.html"
+     ],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://shahiid-anime.net/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "s",
+         "type": "search"
+        }
+       ]
+      },
+      {
+       "action": "https://shahiid-anime.net/series/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "filter_post_type",
+         "type": "hidden"
+        },
+        {
+         "name": "genre[]",
+         "type": "select-multiple"
+        },
+        {
+         "name": "",
+         "type": "text"
+        },
+        {
+         "name": "years[]",
+         "type": "select-multiple"
+        },
+        {
+         "name": "",
+         "type": "text"
+        },
+        {
+         "name": "season[]",
+         "type": "select-multiple"
+        },
+        {
+         "name": "",
+         "type": "text"
+        },
+        {
+         "name": "format[]",
+         "type": "select-multiple"
+        },
+        {
+         "name": "",
+         "type": "text"
+        },
+        {
+         "name": "type[]",
+         "type": "select-multiple"
+        },
+        {
+         "name": "",
+         "type": "text"
+        }
+       ]
+      }
+     ],
+     "bodySample": "الرئيسية\nقائمة الأنمي\nمكتبتى\nمواعيد الحلقات\n تسجيل/دخول\nالتصنيفات\nAdult Cast\nCGDCT\nUrban Fantasy\nأساطير\nأطفال\nأكشن\nأيدول\nإعادة تجسد\nإيسكاي\nالسفر عبر الزمن\nايتشي\nبقاء\nتاريخي\nتحقيق\nتشويق\nتعليمي\nجريمة\nجوسي\nحب بنات\nحريم\nخارق للطبيعة\nخيال\nخيال علمي\nدراما\nذواقة\nرعب\nرومنسي\nرياضي\nساخر\nساموراي\nسباق\nسحر\nسينين\nشريحة من الحياة\nشوجو\nشونين\nشياطين\nطبي\nعسكري\nعنف دموي\nغموض\nفتيات ساحرات\nفضاء\nفنون أداء\nفنون قتال\nقوى خارقة\nكوميدي\nلعبة\nمدبلج\nمدرسي\nمشاغبون\nمصاص الدماء\nمغامرات\nمكان العمل\nموسيقي\nميكا\nنفسي\nالسنة\n1972\n1989\n1989 خريف\n1990\n1991\n1992\n1993\n1994\n1995\n1996\n1997\n1997 خريف\n1998\n1998 ربيع\n1998 صيف\n1999\n1999 خريف\n2000\n2001\n2002\n2002 خريف\n2003\n2004\n2004 خريف\n2004 صيف\n2005\n2006\n2006 خريف\n2006 ربيع\n2006 شتاء\n2007\n2007 ربيع\n2007 شتاء\n2007 صيف\n2008\n2008 خريف\n2008 شتاء\n2008 صيف\n2009\n2009 خريف\n2009 ربيع\n2009 شتاء\n2010\n2010 ربيع\n2010 شتاء\n2010 صيف\n2011\n2011 خريف\n2011 ربيع\n2011 صيف\n2012\n2012 خريف\n2012 ربيع\n2012 شتاء\n2012 صيف\n2013\n2013 خريف\n2013 ربيع\n2013 صيف\n2014\n2014 خريف\n2014 ربيع\n2014 صيف\n2015\n2015 خريف\n2015 ربيع\n2015 شتاء\n2015 صيف\n2016\n2016 خريف\n2016 ربيع\n2016 شتاء\n2016 صيف\n2017\n2017 خريف\n2017 ربيع\n2017 شتاء\n2017 صيف\n2018\n2018 خريف\n2018 ربيع\n2018 شتاء\n2018 صيف\n2019\n2019 خريف\n2019 ربيع\n2019 شتاء\n2019 صيف\n2020\n2020 خريف\n2020 ربيع\n2020 شتاء\n2020 صيف\n2020/4\n2021\n2021 خريف\n2021 ربيع\n2021 شتاء\n2021 صيف\n2022\n2022 خريف\n2022 ربيع\n2022 شتاء\n2022 صيف\n2023\n2023 خريف\n2023 ربيع\n2023 شتاء\n2023 صيف\n2024\n2024 خريف\n2024 ربيع\n2024 شتاء\n2024 صيف\n2025\n2025 خريف\n2025 ربيع\n2025 شتاء\n2025 صيف\n2026\n2026 ربيع\n2026 شتاء\n2026 ",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/shahiid/series.html'"
+    },
+    "search": {
+     "label": "search",
+     "url": "https://shahiid-anime.net/?s=naruto",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://shahiid-anime.net/?s=naruto",
+     "title": "نتائج البحث ل “naruto” – Shahiid Anime",
+     "anchors": [
+      {
+       "href": "https://shahiid-anime.net/?s=naruto#",
+       "text": ""
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://shahiid-anime.net/?s=naruto#",
+       "text": "قائمة الأنمي ►"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/",
+       "text": "أفلام الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seriesDubbed/",
+       "text": "الأنميات المدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/?s=naruto#",
+       "text": "مكتبتى ►"
+      },
+      {
+       "href": "https://shahiid-anime.net/?s=naruto#",
+       "text": "مكتبتى"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d9%85%d8%aa-%d8%a7%d9%84%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "تمت المشاهدة"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a%d8%a7%d8%aa/",
+       "text": "مواعيد الحلقات"
+      },
+      {
+       "href": "https://shahiid-anime.net/",
+       "text": ""
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/",
+       "text": "أفلام الأنمي"
+      },
+      {
+       "href": "https://shahiid-anime.net/seriesDubbed/",
+       "text": "الأنميات المدبلجة"
+      },
+      {
+       "href": "https://shahiid-anime.net/?s=naruto#",
+       "text": "مكتبتى"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d9%85%d8%aa-%d8%a7%d9%84%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "تمت المشاهدة"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d9%85%d9%88%d8%a7%d8%b9%d9%8a%d8%af-%d8%b9%d8%b1%d8%b6-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a%d8%a7%d8%aa/",
+       "text": "مواعيد الحلقات"
+      },
+      {
+       "href": "https://shahiid-anime.net/wp-login.php?redirect_to=https%3A%2F%2Fshahiid-anime.net",
+       "text": "تسجيل/دخول"
+      },
+      {
+       "href": "https://www.facebook.com/Shahiidanime2",
+       "text": ""
+      },
+      {
+       "href": "https://twitter.com/shahidanime1",
+       "text": ""
+      },
+      {
+       "href": "https://www.instagram.com/shahidanime/",
+       "text": ""
+      },
+      {
+       "href": "https://www.youtube.com/channel/UCQt27x66N_H7w1ZRqHotjyw",
+       "text": ""
+      },
+      {
+       "href": "https://t.me/shahiid_anime",
+       "text": ""
+      },
+      {
+       "href": "https://shahiid-anime.net/series/naruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "TV 8.02 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/naruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Naruto مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/naruto-shippuden-ova/",
+       "text": "8.20 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/naruto-shippuden-ova/",
+       "text": "انمي Naruto Shippuden OVA مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/naruto/",
+       "text": "TV 8.29 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/naruto/",
+       "text": "Naruto: Shippuuden مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-1-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "7.92 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-1-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "مسلسل ناروتو Naruto مدبلج كامل مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/%d8%a8%d9%88%d8%b1%d9%88%d8%aa%d9%88-boruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "TV 5.98 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/series/%d8%a8%d9%88%d8%b1%d9%88%d8%aa%d9%88-boruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "Boruto: Naruto Next Generations مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/naruto-shippuuden-movie-1-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": ""
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/naruto-shippuuden-movie-1-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Naruto: Shippuuden Movie 1 مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d8%a8%d9%88%d8%b1%d9%88%d8%aa%d9%88-boruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "TV 5.98 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d8%a8%d9%88%d8%b1%d9%88%d8%aa%d9%88-boruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "أنمي Boruto: Naruto Next Generations مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-3-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "7.92 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-3-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "ناروتو Naruto الجزء 3 مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-2-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "7.92 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-2-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "ناروتو Naruto الجزء 2 مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-1-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "7.92 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-naruto-%d8%a7%d9%84%d8%ac%d8%b2%d8%a1-1-%d9%85%d8%af%d8%a8%d9%84%d8%ac/",
+       "text": "ناروتو Naruto الجزء 1 مدبلج"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/boruto-naruto-special/",
+       "text": "TV 5.98 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/boruto-naruto-special/",
+       "text": "Boruto: Naruto the Special"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/naruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "TV 8.02 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/naruto-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+       "text": "أنمي Naruto مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-%d8%b4%d9%8a%d8%a8%d9%88%d8%af%d9%86-naruto-shippuden-%d8%ac%d9%85%d9%8a%d8%b9-%d8%a7%d9%84%d8%a3%d9%88%d9%81%d8%a7%d8%aa-%d9%88%d8%ad%d9%84%d9%82%d8%a7%d8%aa/",
+       "text": "8.20 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-%d8%b4%d9%8a%d8%a8%d9%88%d8%af%d9%86-naruto-shippuden-%d8%ac%d9%85%d9%8a%d8%b9-%d8%a7%d9%84%d8%a3%d9%88%d9%81%d8%a7%d8%aa-%d9%88%d8%ad%d9%84%d9%82%d8%a7%d8%aa/",
+       "text": "Naruto Shippuden OVA"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d8%ac%d9%85%d9%8a%d8%b9-%d8%ad%d9%84%d9%82%d8%a7%d8%aa-%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-%d8%b4%d9%8a%d8%a8%d9%88%d8%af%d9%86-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "TV 8.29 مكتمل"
+      },
+      {
+       "href": "https://shahiid-anime.net/seasons/%d8%ac%d9%85%d9%8a%d8%b9-%d8%ad%d9%84%d9%82%d8%a7%d8%aa-%d9%86%d8%a7%d8%b1%d9%88%d8%aa%d9%88-%d8%b4%d9%8a%d8%a8%d9%88%d8%af%d9%86-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9/",
+       "text": "أنمي Naruto: Shippuuden مترجم"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/boruto-naruto-the-movie-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "7.79"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/boruto-naruto-the-movie-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Boruto: Naruto the Movie مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/the-last-naruto-the-movie-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "7.79"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/the-last-naruto-the-movie-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "The Last: Naruto the Movie مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-6-road-to-ninja-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "7.79"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-6-road-to-ninja-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Naruto: Shippuuden Movie 6 – Road to Ninja مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-5-blood-prison-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "7.58"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-5-blood-prison-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Naruto: Shippuuden Movie 5 – Blood Prison مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-4-the-lost-tower-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "7.52"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-4-the-lost-tower-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Naruto: Shippuuden Movie 4 – The Lost Tower مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-3-hi-no-ishi-wo-tsugu-mono-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "7.45"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-3-hi-no-ishi-wo-tsugu-mono-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Naruto: Shippuuden Movie 3 – Hi no Ishi wo Tsugu Mono مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-2-kizuna-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "94"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-2-kizuna-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Naruto: Shippuuden Movie 2 – Kizuna مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-1-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "7.40"
+      },
+      {
+       "href": "https://shahiid-anime.net/anime/naruto-shippuuden-movie-1-%d9%85%d8%aa%d8%b1%d8%ac%d9%85-%d9%85%d8%b4%d8%a7%d9%87%d8%af%d8%a9-%d8%a3%d9%88%d9%86-%d9%84%d8%a7%d9%8a%d9%86%d8%aa%d8%ad%d9%85%d9%8a%d9%84/",
+       "text": "Naruto: Shippuuden Movie 1 مترجم مشاهدة أون لاين+تحميل"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%aa%d8%a8%d9%84%d9%8a%d8%ba/",
+       "text": "تبليغ"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%b7%d9%84%d8%a8-id/",
+       "text": "طلب ID"
+      },
+      {
+       "href": "https://shahiid-anime.net/privacy/",
+       "text": "PRIVACY"
+      },
+      {
+       "href": "https://shahiid-anime.net/dmca/",
+       "text": "DMCA"
+      },
+      {
+       "href": "https://www.shahiid-anime.net/",
+       "text": "انمي مترجم اون لاين"
+      },
+      {
+       "href": "https://shahiid-anime.net/38901-2/",
+       "text": "دردشة الموقع"
+      },
+      {
+       "href": "https://shahiid-anime.net/%d8%a3%d8%ae%d8%a8%d8%a7%d8%b1-%d8%a7%d9%84%d8%a3%d9%86%d9%85%d9%8a/",
+       "text": "طلب اعادة الرفع الأنميات"
+      },
+      {
+       "href": "https://megamax.me/",
+       "text": "Megamax.me"
+      },
+      {
+       "href": "https://shahiid-anime.net/?s=naruto",
+       "text": "220PX"
+      }
+     ],
+     "iframes": [
+      "https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-4611018208352620&output=html&adk=1812271804&adf=2578278456&abgtt=6&lmt=1797539953&plat=3%3A16%2C4%3A16%2C9%3A32%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1081344%2C32%3A32%2C41%3A32%2C42%3A32%2C43%3A32%2C44%3A32&format=0x0&url=https%3A%2F%2Fshahiid-anime.net%2F%3Fs%3Dnaruto&pra=5&aiof=14&asro=0&aimartd=4&aieuf=1&aicrs=1&uach=WyJXaW5kb3dzIiwiMTAuMCIsIng2NCIsIiIsIjEzMS4wLjY3NzguMzMiLG51bGwsMCxudWxsLCI2NCIsW1siSGVhZGxlc3NDaHJvbWUiLCIxMzEuMC42Nzc4LjMzIl0sWyJDaHJvbWl1bSIsIjEzMS4wLjY3NzguMzMiXSxbIk5vdF9BIEJyYW5kIiwiMjQuMC4wLjAiXV0sMF0.&dt=1797539952158&bpp=1054&bdt=61&idt=1054&shv=r20261217&mjsv=m202612100101&ptt=9&saldr=aa&abxe=1&cookie_enabled=1&eoidce=1&nras=1&correlator=4429589208905&frm=20&pv=2&u_tz=0&u_his=2&u_h=900&u_w=1366&u_ah=900&u_aw=1366&u_cd=24&u_sd=1&dmc=8&adx=-12245933&ady=-12245933&biw=1366&bih=900&scr_x=0&scr_y=0&eid=95409938%2C95413372%2C95413381%2C95413959%2C95414175%2C95414191%2C95412268&oid=2&pvsid=2344460661556596&tmod=68176283&uas=0&nvt=1&fsapi=1&fc=1920&brdim=0%2C0%2C0%2C0%2C1366%2C0%2C1366%2C900%2C1366%2C900&vis=1&rsz=%7C%7Cs%7C&abl=NS&fu=32768&bc=31&bz=1&pgls=CAEaBTcuMS41&ifi=1&uci=a!1&fsb=1&dtd=1077",
+      "https://www.google.com/recaptcha/api2/aframe",
+      "https://googleads.g.doubleclick.net/pagead/html/r20261217/r20190131/zrt_lookup_fy2021.html"
+     ],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://shahiid-anime.net/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "s",
+         "type": "search"
+        }
+       ]
+      }
+     ],
+     "bodySample": "الرئيسية\nقائمة الأنمي\nمكتبتى\nمواعيد الحلقات\n تسجيل/دخول\nنتائج البحث عن : NARUTO\n📺 الأنمي المترجم\n14 نتيجة\nالأنميات\n5\nفي هذه الصفحة\nTV\n 8.02\nمكتمل\n 8.20\nمكتمل\nTV\n 8.29\nمكتمل\n 7.92\nمكتمل\nTV\n 5.98\nمكتمل\nالمواسم\n9\nفي هذه الصفحة\nTV\n 5.98\nمكتمل\n 7.92\nمكتمل\n 7.92\nمكتمل\n 7.92\nمكتمل\nTV\n 5.98\nمكتمل\nTV\n 8.02\nمكتمل\n 8.20\nمكتمل\nTV\n 8.29\nمكتمل\n🎬 الأفلام\n8 نتيجة\n 7.79\n 7.79\n 7.79\n 7.58\n 7.52\n 7.45\n 94\n 7.40\nتبليغ\nطلب ID\nPRIVACY\nDMCA\nانمي مترجم اون لاين\nدردشة الموقع\nطلب اعادة الرفع الأنميات\nMegamax.me\n\nكافة الحقوق محفوظة Shahiid Anime © 2026\nCopyright © All rights reserved 2026\n\n220PX",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/shahiid/search.html'"
+    }
+   },
+   "discoveredSeries": "/series/",
+   "discoveredEpisode": ""
+  },
+  "anime3rbonline": {
+   "id": "anime3rbonline",
+   "plain": {
+    "home": {
+     "status": 200,
+     "contentType": "text/html; charset=UTF-8",
+     "length": 36405,
+     "head": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n\n    <title>انمي عرب | Anime3rb - مشاهدة وتحميل حلقات الأنمي المترجم أون لاين</title>\n    <meta name=\"description\" content=\"بوابة انمي عرب Anime3rb ",
+     "challenge": false
+    },
+    "search": {
+     "status": 200,
+     "contentType": "text/html; charset=UTF-8",
+     "length": 36405,
+     "head": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n\n    <title>انمي عرب | Anime3rb - مشاهدة وتحميل حلقات الأنمي المترجم أون لاين</title>\n    <meta name=\"description\" content=\"بوابة انمي عرب Anime3rb ",
+     "challenge": false
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://anime3rb.online/",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://anime3rb.online/",
+     "title": "انمي عرب | Anime3rb - مشاهدة وتحميل حلقات الأنمي المترجم أون لاين",
+     "anchors": [
+      {
+       "href": "https://anime3rb.online/",
+       "text": "انمي عرب"
+      },
+      {
+       "href": "https://anime3rb.online/premium",
+       "text": "👑 اشتراك VIP"
+      },
+      {
+       "href": "https://anime3rb.online/login",
+       "text": "دخول"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://anime3rb.online/#anime-list",
+       "text": "مشاهدة أحدث الأنميات"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "الفهرس الكامل (A-Z)"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "⚡ المضاف حديثاً"
+      },
+      {
+       "href": "https://anime3rb.online/?sort=popular",
+       "text": "🔥 الأكثر متابعة"
+      },
+      {
+       "href": "https://anime3rb.online/?sort=alpha",
+       "text": "🔤 ترتيب أبجدي"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "📚 فهرس انمي عرب الكامل"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season",
+       "text": "مترجم HD 0 Black Clover 2nd Season انمي عرب 11 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/110/Dark-Machine-The-Animation",
+       "text": "مترجم HD 0 Dark Machine: The Animation انمي عرب 6 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/112/Code-Geass-Hangyaku-no-Lelouch-III-Oudou",
+       "text": "مترجم HD 0 Code Geass: Hangyaku no Lelouch III - Oudou انمي عرب 1 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/113/Cyberpunk-Edgerunners-2",
+       "text": "مترجم HD 0 Cyberpunk: Edgerunners 2 انمي عرب 10 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/116/Dragon-Ball-Super-Beerus",
+       "text": "مترجم HD 0 Dragon Ball Super: Beerus انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/117/Diamond-no-Ace-Act-II-Second-Season-Part-2",
+       "text": "مترجم HD 0 Diamond no Ace: Act II Second Season Part 2 انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/118/Shinja-Zero-no-Megami-sama-to-Hajimeru-Isekai-Kouryaku",
+       "text": "مترجم HD 0 Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/119/Kuroshitsuji-Kishuku-Gakkou-hen",
+       "text": "مترجم HD 0 Kuroshitsuji: Kishuku Gakkou-hen انمي عرب 11 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/120/Kyoufu-Collector",
+       "text": "مترجم HD 0 Kyoufu Collector انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/122/Shuiro-no-Kamen",
+       "text": "مترجم HD 0 Shuiro no Kamen انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/123/Hotaru-no-Yomeiri",
+       "text": "مترجم HD 0 Hotaru no Yomeiri انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/125/Hyouken-no-Majutsushi-ga-Sekai-wo-Suberu-II",
+       "text": "مترجم HD 0 Hyouken no Majutsushi ga Sekai wo Suberu II انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/127/Kikansha-no-Mahou-wa-Tokubetsu-desu-2nd-Season",
+       "text": "مترجم HD 0 Kikansha no Mahou wa Tokubetsu desu 2nd Season انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/128/Juuou-Mujin-Dandivine",
+       "text": "مترجم HD 0 Juuou Mujin Dandivine انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/129/Magic-Knight-Rayearth-2026",
+       "text": "مترجم HD 0 Magic Knight Rayearth (2026) انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/130/Sekai-Saikyou-no-Majo-Hajimemashita",
+       "text": "مترجم HD 0 Sekai Saikyou no Majo, Hajimemashita انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/131/Sasaki-to-Pii-chan-Season-2",
+       "text": "مترجم HD 0 Sasaki to Pii-chan Season 2 انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/132/Hunter-x-Hunter-Movie-1-Phantom-Rouge",
+       "text": "مترجم HD 0 Hunter x Hunter Movie 1: Phantom Rouge انمي عرب 1 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "1"
+      },
+      {
+       "href": "https://anime3rb.online/?page=2",
+       "text": "2"
+      },
+      {
+       "href": "https://anime3rb.online/?page=3",
+       "text": "3"
+      },
+      {
+       "href": "https://anime3rb.online/?page=2",
+       "text": "التالي"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "فهرس انمي عرب الكامل"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "القائمة"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://anime3rb.online/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "search",
+         "type": "text"
+        }
+       ]
+      }
+     ],
+     "bodySample": "انمي عرب\n👑 اشتراك VIP\nدخول\nقائمة الأنمي\nبوابة انمي عرب Anime3rb\nانمي عرب Anime3rb - مكتبة الأنمي المترجم للعربية أون لاين\n\nشاهد أحدث حلقات الأنمي الموسمية والمكتملة بترجمة عربية واضحة ومشغلات سريعة متوافقة مع جميع الأجهزة.\n\nمشاهدة أحدث الأنميات الفهرس الكامل (A-Z)\n⚡ المضاف حديثاً\n🔥 الأكثر متابعة\n🔤 ترتيب أبجدي\n📚 فهرس انمي عرب الكامل\nأحدث الأنميات المترجمة على انمي عرب\n418 عمل أنمي • صفحة 1 من 24\nمترجم HD\n0\nBlack Clover 2nd Season\nانمي عرب\n11 حلقة\nمترجم HD\n0\nDark Machine: The Animation\nانمي عرب\n6 حلقة\nمترجم HD\n0\nCode Geass: Hangyaku no Lelouch III - Oudou\nانمي عرب\n1 حلقة\nمترجم HD\n0\nCyberpunk: Edgerunners 2\nانمي عرب\n10 حلقة\nمترجم HD\n0\nDragon Ball Super: Beerus\nانمي عرب\n7 حلقة\nمترجم HD\n0\nDiamond no Ace: Act II Second Season Part 2\nانمي عرب\n7 حلقة\nمترجم HD\n0\nShinja Zero no Megami-sama to Hajimeru Isekai Kouryaku\nانمي عرب\n7 حلقة\nمترجم HD\n0\nKuroshitsuji: Kishuku Gakkou-hen\nانمي عرب\n11 حلقة\nمترجم HD\n0\nKyoufu Collector\nانمي عرب\n7 حلقة\nمترجم HD\n0\nShuiro no Kamen\nانمي عرب\n7 حلقة\nمترجم HD\n0\nHotaru no Yomeiri\nانمي عرب\n7 حلقة\nمترجم HD\n0\nHyouken no Majutsushi ga Sekai wo Suberu II\nانمي عرب\n7 حلقة\nمترجم HD\n0\nKikansha no Mahou wa Tokubetsu desu 2nd Season\nانمي عرب\n7 حلقة\nمترجم HD\n0\nJuuou Mujin Dandivine\nانمي عرب\n7 حلقة\nمترجم HD\n0\nMagic Knight Rayearth (2026)\nانمي عرب\n7 حلقة\nمترجم HD\n0\nSekai Saikyou no Majo, Hajimemashita\nانمي عرب\n7 حلقة\nمترجم HD\n0\nSasaki to Pii-chan Season 2\nانمي عرب\n7 حلقة\nمترجم HD\n0\nHunter x Hunter Movie 1: Phantom Rouge\nانمي عرب\n1 حلقة\n1\n2\n3\nالتالي\nدليل المشاهدة على مو",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/anime3rbonline/home.html'"
+    },
+    "series": {
+     "label": "series",
+     "url": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season",
+     "title": "أنمي Black Clover 2nd Season مترجم جميع الحلقات أون لاين - انمي عرب Anime3rb",
+     "anchors": [
+      {
+       "href": "https://anime3rb.online/",
+       "text": "انمي عرب"
+      },
+      {
+       "href": "https://anime3rb.online/premium",
+       "text": "👑 اشتراك VIP"
+      },
+      {
+       "href": "https://anime3rb.online/login?redirect=%2Fanime%2F104%2FBlack-Clover-2nd-Season",
+       "text": "دخول"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "فهرس الأنمي"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "انمي عرب"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season",
+       "text": "Black Clover 2nd Season"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-1",
+       "text": "الحلقة الحلقة 1 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-2",
+       "text": "الحلقة الحلقة 2 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-3",
+       "text": "الحلقة الحلقة 3 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-4",
+       "text": "الحلقة الحلقة 4 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-5",
+       "text": "الحلقة الحلقة 5 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-6",
+       "text": "الحلقة الحلقة 6 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-7",
+       "text": "الحلقة الحلقة 7 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-8",
+       "text": "الحلقة الحلقة 8 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-9",
+       "text": "الحلقة الحلقة 9 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-10",
+       "text": "الحلقة الحلقة 10 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-11",
+       "text": "الحلقة الحلقة 11 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/110/Dark-Machine-The-Animation",
+       "text": "مترجم Dark Machine: The Animation 6 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/112/Code-Geass-Hangyaku-no-Lelouch-III-Oudou",
+       "text": "مترجم Code Geass: Hangyaku no Lelouch III - Oudou 1 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/113/Cyberpunk-Edgerunners-2",
+       "text": "مترجم Cyberpunk: Edgerunners 2 10 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/116/Dragon-Ball-Super-Beerus",
+       "text": "مترجم Dragon Ball Super: Beerus 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/117/Diamond-no-Ace-Act-II-Second-Season-Part-2",
+       "text": "مترجم Diamond no Ace: Act II Second Season Part 2 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/118/Shinja-Zero-no-Megami-sama-to-Hajimeru-Isekai-Kouryaku",
+       "text": "مترجم Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku 7 حلقة"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://anime3rb.online/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "search",
+         "type": "text"
+        }
+       ]
+      }
+     ],
+     "bodySample": "انمي عرب\n👑 اشتراك VIP\nدخول\nفهرس الأنمي\nانمي عرب / قائمة الأنمي / Black Clover 2nd Season\nأنمي Black Clover 2nd Season مترجم للعربية\nانمي عرب HD\n👁 0\n📅 2026\n11 حلقة متوفرة\nBlack Clover 2nd Season ( مسلسل )\nقائمة حلقات Black Clover 2nd Season\nالحلقة الحلقة 1\n•\nالحلقة الحلقة 2\n•\nالحلقة الحلقة 3\n•\nالحلقة الحلقة 4\n•\nالحلقة الحلقة 5\n•\nالحلقة الحلقة 6\n•\nالحلقة الحلقة 7\n•\nالحلقة الحلقة 8\n•\nالحلقة الحلقة 9\n•\nالحلقة الحلقة 10\n•\nالحلقة الحلقة 11\n•\nعروض أنمي مقترحة على انمي عرب\nمترجم\nDark Machine: The Animation\n6 حلقة\nمترجم\nCode Geass: Hangyaku no Lelouch III - Oudou\n1 حلقة\nمترجم\nCyberpunk: Edgerunners 2\n10 حلقة\nمترجم\nDragon Ball Super: Beerus\n7 حلقة\nمترجم\nDiamond no Ace: Act II Second Season Part 2\n7 حلقة\nمترجم\nShinja Zero no Megami-sama to Hajimeru Isekai Kouryaku\n7 حلقة",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/anime3rbonline/series.html'"
+    },
+    "episode": {
+     "label": "episode",
+     "url": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-1",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-1",
+     "title": "انمي عرب | مشاهدة Black Clover 2nd Season الحلقة 1 مترجمة للعربية - Anime3rb",
+     "anchors": [
+      {
+       "href": "https://anime3rb.online/",
+       "text": "انمي عرب"
+      },
+      {
+       "href": "https://anime3rb.online/premium",
+       "text": "👑 اشتراك VIP"
+      },
+      {
+       "href": "https://anime3rb.online/login?redirect=%2Fanime%2F104%2FBlack-Clover-2nd-Season%2Fep-1",
+       "text": "دخول"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "فهرس الأنمي"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "انمي عرب"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season",
+       "text": "Black Clover 2nd Season"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-1",
+       "text": "الحلقة الحلقة 1 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-2",
+       "text": "الحلقة الحلقة 2 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-3",
+       "text": "الحلقة الحلقة 3 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-4",
+       "text": "الحلقة الحلقة 4 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-5",
+       "text": "الحلقة الحلقة 5 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-6",
+       "text": "الحلقة الحلقة 6 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-7",
+       "text": "الحلقة الحلقة 7 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-8",
+       "text": "الحلقة الحلقة 8 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-9",
+       "text": "الحلقة الحلقة 9 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-10",
+       "text": "الحلقة الحلقة 10 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season/ep-11",
+       "text": "الحلقة الحلقة 11 •"
+      },
+      {
+       "href": "https://anime3rb.online/anime/110/Dark-Machine-The-Animation",
+       "text": "مترجم Dark Machine: The Animation 6 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/112/Code-Geass-Hangyaku-no-Lelouch-III-Oudou",
+       "text": "مترجم Code Geass: Hangyaku no Lelouch III - Oudou 1 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/113/Cyberpunk-Edgerunners-2",
+       "text": "مترجم Cyberpunk: Edgerunners 2 10 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/116/Dragon-Ball-Super-Beerus",
+       "text": "مترجم Dragon Ball Super: Beerus 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/117/Diamond-no-Ace-Act-II-Second-Season-Part-2",
+       "text": "مترجم Diamond no Ace: Act II Second Season Part 2 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/118/Shinja-Zero-no-Megami-sama-to-Hajimeru-Isekai-Kouryaku",
+       "text": "مترجم Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku 7 حلقة"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://anime3rb.online/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "search",
+         "type": "text"
+        }
+       ]
+      }
+     ],
+     "bodySample": "انمي عرب\n👑 اشتراك VIP\nدخول\nفهرس الأنمي\nانمي عرب / قائمة الأنمي / Black Clover 2nd Season / الحلقة 1\nمشاهدة Black Clover 2nd Season الحلقة 1 مترجمة\nانمي عرب HD\n👁 0\n📅 2026\n11 حلقة متوفرة\nBlack Clover 2nd Season ( مسلسل )\nقائمة حلقات Black Clover 2nd Season\nالحلقة الحلقة 1\n•\nالحلقة الحلقة 2\n•\nالحلقة الحلقة 3\n•\nالحلقة الحلقة 4\n•\nالحلقة الحلقة 5\n•\nالحلقة الحلقة 6\n•\nالحلقة الحلقة 7\n•\nالحلقة الحلقة 8\n•\nالحلقة الحلقة 9\n•\nالحلقة الحلقة 10\n•\nالحلقة الحلقة 11\n•\nعروض أنمي مقترحة على انمي عرب\nمترجم\nDark Machine: The Animation\n6 حلقة\nمترجم\nCode Geass: Hangyaku no Lelouch III - Oudou\n1 حلقة\nمترجم\nCyberpunk: Edgerunners 2\n10 حلقة\nمترجم\nDragon Ball Super: Beerus\n7 حلقة\nمترجم\nDiamond no Ace: Act II Second Season Part 2\n7 حلقة\nمترجم\nShinja Zero no Megami-sama to Hajimeru Isekai Kouryaku\n7 حلقة",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/anime3rbonline/episode.html'"
+    },
+    "search": {
+     "label": "search",
+     "url": "https://anime3rb.online/?s=naruto",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://anime3rb.online/?s=naruto",
+     "title": "انمي عرب | Anime3rb - مشاهدة وتحميل حلقات الأنمي المترجم أون لاين",
+     "anchors": [
+      {
+       "href": "https://anime3rb.online/",
+       "text": "انمي عرب"
+      },
+      {
+       "href": "https://anime3rb.online/premium",
+       "text": "👑 اشتراك VIP"
+      },
+      {
+       "href": "https://anime3rb.online/login",
+       "text": "دخول"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "قائمة الأنمي"
+      },
+      {
+       "href": "https://anime3rb.online/?s=naruto#anime-list",
+       "text": "مشاهدة أحدث الأنميات"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "الفهرس الكامل (A-Z)"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "⚡ المضاف حديثاً"
+      },
+      {
+       "href": "https://anime3rb.online/?sort=popular",
+       "text": "🔥 الأكثر متابعة"
+      },
+      {
+       "href": "https://anime3rb.online/?sort=alpha",
+       "text": "🔤 ترتيب أبجدي"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "📚 فهرس انمي عرب الكامل"
+      },
+      {
+       "href": "https://anime3rb.online/anime/104/Black-Clover-2nd-Season",
+       "text": "مترجم HD 0 Black Clover 2nd Season انمي عرب 11 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/110/Dark-Machine-The-Animation",
+       "text": "مترجم HD 0 Dark Machine: The Animation انمي عرب 6 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/112/Code-Geass-Hangyaku-no-Lelouch-III-Oudou",
+       "text": "مترجم HD 0 Code Geass: Hangyaku no Lelouch III - Oudou انمي عرب 1 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/113/Cyberpunk-Edgerunners-2",
+       "text": "مترجم HD 0 Cyberpunk: Edgerunners 2 انمي عرب 10 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/116/Dragon-Ball-Super-Beerus",
+       "text": "مترجم HD 0 Dragon Ball Super: Beerus انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/117/Diamond-no-Ace-Act-II-Second-Season-Part-2",
+       "text": "مترجم HD 0 Diamond no Ace: Act II Second Season Part 2 انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/118/Shinja-Zero-no-Megami-sama-to-Hajimeru-Isekai-Kouryaku",
+       "text": "مترجم HD 0 Shinja Zero no Megami-sama to Hajimeru Isekai Kouryaku انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/119/Kuroshitsuji-Kishuku-Gakkou-hen",
+       "text": "مترجم HD 0 Kuroshitsuji: Kishuku Gakkou-hen انمي عرب 11 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/120/Kyoufu-Collector",
+       "text": "مترجم HD 0 Kyoufu Collector انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/122/Shuiro-no-Kamen",
+       "text": "مترجم HD 0 Shuiro no Kamen انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/123/Hotaru-no-Yomeiri",
+       "text": "مترجم HD 0 Hotaru no Yomeiri انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/125/Hyouken-no-Majutsushi-ga-Sekai-wo-Suberu-II",
+       "text": "مترجم HD 0 Hyouken no Majutsushi ga Sekai wo Suberu II انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/127/Kikansha-no-Mahou-wa-Tokubetsu-desu-2nd-Season",
+       "text": "مترجم HD 0 Kikansha no Mahou wa Tokubetsu desu 2nd Season انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/128/Juuou-Mujin-Dandivine",
+       "text": "مترجم HD 0 Juuou Mujin Dandivine انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/129/Magic-Knight-Rayearth-2026",
+       "text": "مترجم HD 0 Magic Knight Rayearth (2026) انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/130/Sekai-Saikyou-no-Majo-Hajimemashita",
+       "text": "مترجم HD 0 Sekai Saikyou no Majo, Hajimemashita انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/131/Sasaki-to-Pii-chan-Season-2",
+       "text": "مترجم HD 0 Sasaki to Pii-chan Season 2 انمي عرب 7 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/anime/132/Hunter-x-Hunter-Movie-1-Phantom-Rouge",
+       "text": "مترجم HD 0 Hunter x Hunter Movie 1: Phantom Rouge انمي عرب 1 حلقة"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "1"
+      },
+      {
+       "href": "https://anime3rb.online/?page=2",
+       "text": "2"
+      },
+      {
+       "href": "https://anime3rb.online/?page=3",
+       "text": "3"
+      },
+      {
+       "href": "https://anime3rb.online/?page=2",
+       "text": "التالي"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "فهرس انمي عرب الكامل"
+      },
+      {
+       "href": "https://anime3rb.online/",
+       "text": "الرئيسية"
+      },
+      {
+       "href": "https://anime3rb.online/list",
+       "text": "القائمة"
+      }
+     ],
+     "iframes": [],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://anime3rb.online/",
+       "method": "get",
+       "inputs": [
+        {
+         "name": "search",
+         "type": "text"
+        }
+       ]
+      }
+     ],
+     "bodySample": "انمي عرب\n👑 اشتراك VIP\nدخول\nقائمة الأنمي\nبوابة انمي عرب Anime3rb\nانمي عرب Anime3rb - مكتبة الأنمي المترجم للعربية أون لاين\n\nشاهد أحدث حلقات الأنمي الموسمية والمكتملة بترجمة عربية واضحة ومشغلات سريعة متوافقة مع جميع الأجهزة.\n\nمشاهدة أحدث الأنميات الفهرس الكامل (A-Z)\n⚡ المضاف حديثاً\n🔥 الأكثر متابعة\n🔤 ترتيب أبجدي\n📚 فهرس انمي عرب الكامل\nأحدث الأنميات المترجمة على انمي عرب\n418 عمل أنمي • صفحة 1 من 24\nمترجم HD\n0\nBlack Clover 2nd Season\nانمي عرب\n11 حلقة\nمترجم HD\n0\nDark Machine: The Animation\nانمي عرب\n6 حلقة\nمترجم HD\n0\nCode Geass: Hangyaku no Lelouch III - Oudou\nانمي عرب\n1 حلقة\nمترجم HD\n0\nCyberpunk: Edgerunners 2\nانمي عرب\n10 حلقة\nمترجم HD\n0\nDragon Ball Super: Beerus\nانمي عرب\n7 حلقة\nمترجم HD\n0\nDiamond no Ace: Act II Second Season Part 2\nانمي عرب\n7 حلقة\nمترجم HD\n0\nShinja Zero no Megami-sama to Hajimeru Isekai Kouryaku\nانمي عرب\n7 حلقة\nمترجم HD\n0\nKuroshitsuji: Kishuku Gakkou-hen\nانمي عرب\n11 حلقة\nمترجم HD\n0\nKyoufu Collector\nانمي عرب\n7 حلقة\nمترجم HD\n0\nShuiro no Kamen\nانمي عرب\n7 حلقة\nمترجم HD\n0\nHotaru no Yomeiri\nانمي عرب\n7 حلقة\nمترجم HD\n0\nHyouken no Majutsushi ga Sekai wo Suberu II\nانمي عرب\n7 حلقة\nمترجم HD\n0\nKikansha no Mahou wa Tokubetsu desu 2nd Season\nانمي عرب\n7 حلقة\nمترجم HD\n0\nJuuou Mujin Dandivine\nانمي عرب\n7 حلقة\nمترجم HD\n0\nMagic Knight Rayearth (2026)\nانمي عرب\n7 حلقة\nمترجم HD\n0\nSekai Saikyou no Majo, Hajimemashita\nانمي عرب\n7 حلقة\nمترجم HD\n0\nSasaki to Pii-chan Season 2\nانمي عرب\n7 حلقة\nمترجم HD\n0\nHunter x Hunter Movie 1: Phantom Rouge\nانمي عرب\n1 حلقة\n1\n2\n3\nالتالي\nدليل المشاهدة على مو",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/anime3rbonline/search.html'"
+    }
+   },
+   "discoveredSeries": "/anime/104/Black-Clover-2nd-Season",
+   "discoveredEpisode": "/anime/104/Black-Clover-2nd-Season/ep-1",
+   "probes": [],
+   "playable": []
+  },
+  "egyanime": {
+   "id": "egyanime",
+   "plain": {
+    "home": {
+     "error": "fetch failed"
+    },
+    "search": {
+     "error": "fetch failed"
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://egyanime.com/",
+     "requests": {},
+     "error": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://egyanime.com/\nCall log:\n  - navigating to \"https://egyanime.com/\", waiting until \"domcontentloaded\"\n"
+    },
+    "search": {
+     "label": "search",
+     "url": "https://egyanime.com/?s=naruto",
+     "requests": {},
+     "error": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://egyanime.com/?s=naruto\nCall log:\n  - navigating to \"https://egyanime.com/?s=naruto\", waiting until \"domcontentloaded\"\n"
+    }
+   },
+   "discoveredSeries": ""
+  },
+  "anime4up": {
+   "id": "anime4up",
+   "plain": {
+    "home": {
+     "error": "fetch failed"
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://anime4up.art/",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "https://headlinelogic.com/?d=anime4up.art&pcid=56&a=false&uuid=f76f3a41a1a61f05d858ee880f6c27fe&brand=anime4up.art",
+     "title": "HeadlineLogic News Portal",
+     "anchors": [
+      {
+       "href": "https://headlinelogic.com/index.html",
+       "text": ""
+      },
+      {
+       "href": "javascript:void(0);",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/index.html",
+       "text": "News"
+      },
+      {
+       "href": "https://headlinelogic.com/Entertainment/index.html",
+       "text": "Entertainment"
+      },
+      {
+       "href": "https://headlinelogic.com/Weather/index.html",
+       "text": "Weather"
+      },
+      {
+       "href": "https://headlinelogic.com/Sports/index.html",
+       "text": "Sports"
+      },
+      {
+       "href": "https://headlinelogic.com/Finance/index.html",
+       "text": "Finance"
+      },
+      {
+       "href": "https://headlinelogic.com/Lifestyle/index.html",
+       "text": "Lifestyle"
+      },
+      {
+       "href": "https://headlinelogic.com/Health/index.html",
+       "text": "Health"
+      },
+      {
+       "href": "https://headlinelogic.com/Travel/index.html",
+       "text": "Travel"
+      },
+      {
+       "href": "javascript:void(0)",
+       "text": "Sign-up"
+      },
+      {
+       "href": "https://headlinelogic.com/?d=anime4up.art&pcid=56&a=false&uuid=f76f3a41a1a61f05d858ee880f6c27fe&brand=anime4up.art#",
+       "text": ""
+      },
+      {
+       "href": "javascript:void(0)",
+       "text": "Sign-up"
+      },
+      {
+       "href": "https://headlinelogic.com/?d=anime4up.art&pcid=56&a=false&uuid=f76f3a41a1a61f05d858ee880f6c27fe&brand=anime4up.art#",
+       "text": "Forgot Password?"
+      },
+      {
+       "href": "https://headlinelogic.com/?d=anime4up.art&pcid=56&a=false&uuid=f76f3a41a1a61f05d858ee880f6c27fe&brand=anime4up.art#",
+       "text": "← Back to Login"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121601/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121601/index.html",
+       "text": "Russia and Ukraine exchange 1,000 prisoners in opening stage of swap"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121602/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121602/index.html",
+       "text": "UN calls for scrutiny of Haiti raids after at least 297 people killed"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121603/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121603/index.html",
+       "text": "Trump to give testimony in BBC defamation case in January"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121604/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121604/index.html",
+       "text": "France gets EU clearance to advance under-15 social media plan"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121605/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121605/index.html",
+       "text": "US and India sign interim trade deal after tariff tensions"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121606/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121606/index.html",
+       "text": "Death toll rises to eight after coal mine blast in eastern India"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121607/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/rowan-kelveris/index.html",
+       "text": "Rowan Kelveris"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121607/index.html",
+       "text": "Snow and freezing rain disrupt travel across eastern China"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121608/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121608/index.html",
+       "text": "Venezuela begins releasing prisoners after presidential pardons"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121609/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/nolan-veycroft/index.html",
+       "text": "Nolan Veycroft"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121609/index.html",
+       "text": "Nvidia reportedly pauses shipments of some AI chips to China"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121610/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/nolan-veycroft/index.html",
+       "text": "Nolan Veycroft"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121610/index.html",
+       "text": "Sainsbury’s investigates cyber incident affecting food pre-orders"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121611/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/darian-westmere/index.html",
+       "text": "Darian Westmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121611/index.html",
+       "text": "Messi wins MLS MVP for a record third straight season"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121612/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/darian-westmere/index.html",
+       "text": "Darian Westmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121612/index.html",
+       "text": "McLaren sets July start for former Verstappen race engineer"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121613/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/nolan-veycroft/index.html",
+       "text": "Nolan Veycroft"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121613/index.html",
+       "text": "France backs Mistral loan for AI computing site near Paris"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121614/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121614/index.html",
+       "text": "Lowy report urges Australia to clarify defence arrangements with US"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121615/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/rowan-kelveris/index.html",
+       "text": "Rowan Kelveris"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121615/index.html",
+       "text": "European Parliament backs more flexibility on car emissions targets"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121616/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121616/index.html",
+       "text": "London Tube drivers suspend planned winter strikes"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121617/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/adrian-solmere/index.html",
+       "text": "Adrian Solmere"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121617/index.html",
+       "text": "Aer Lingus staff plan 23 December strike as talks continue"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121618/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121618/index.html",
+       "text": "Ukraine looks to IMF board for next funding instalment"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121619/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121619/index.html",
+       "text": "GM names Sterling Anderson president in leadership reshuffle"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121620/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121620/index.html",
+       "text": "Stellantis plans production pauses at nine North American plants"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121621/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121621/index.html",
+       "text": "Pfizer sees US$5 billion revenue hit from expiring protections"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121622/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121622/index.html",
+       "text": "S&P 500 and Dow close at lowest levels since April"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121623/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121623/index.html",
+       "text": "UK inflation holds at 3.6% ahead of Bank of England decision"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121624/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121624/index.html",
+       "text": "HSBC expects US$8.5 billion equity reduction from BoCom change"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121625/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121625/index.html",
+       "text": "UK watchdog drops defence of car finance compensation scheme"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121626/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121626/index.html",
+       "text": "Bank of Japan interest-rate decision in focus as traders expect rise"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121627/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121627/index.html",
+       "text": "Santander expects 2026 underlying profit to exceed €15 billion"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121628/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121628/index.html",
+       "text": "ECB decision approaches with economists expecting a rate rise"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121629/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121629/index.html",
+       "text": "US producer prices edge lower as goods prices fall"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121630/index.html",
+       "text": ""
+      },
+      {
+       "href": "https://headlinelogic.com/Authors/callen-ordelis/index.html",
+       "text": "Callen Ordelis"
+      },
+      {
+       "href": "https://headlinelogic.com/News-Articles/2026121630/index.html",
+       "text": "Brisbane and Perth lead Australia’s housing downturn"
+      },
+      {
+       "href": "https://headlinelogic.com/index.html",
+       "text": "News"
+      },
+      {
+       "href": "https://headlinelogic.com/Entertainment/index.html",
+       "text": "Entertainment"
+      },
+      {
+       "href": "https://headlinelogic.com/Finance/index.html",
+       "text": "Finance"
+      },
+      {
+       "href": "https://headlinelogic.com/Sports/index.html",
+       "text": "Sports"
+      },
+      {
+       "href": "https://headlinelogic.com/Lifestyle/index.html",
+       "text": "Lifestyle"
+      },
+      {
+       "href": "https://headlinelogic.com/Weather/index.html",
+       "text": "Weather"
+      },
+      {
+       "href": "https://headlinelogic.com/Contact-us/index.html",
+       "text": "Contact Us"
+      },
+      {
+       "href": "https://headlinelogic.com/About/index.html",
+       "text": "About Us"
+      },
+      {
+       "href": "https://headlinelogic.com/legal/Terms-of-Service/index.html",
+       "text": "Terms and conditions"
+      },
+      {
+       "href": "https://headlinelogic.com/legal/Privacy-Policy/index.html",
+       "text": "Privacy Policy"
+      },
+      {
+       "href": "https://headlinelogic.com/legal/Terms-of-Service/index.html",
+       "text": "Terms of Service"
+      },
+      {
+       "href": "https://headlinelogic.com/legal/Privacy-Policy/index.html",
+       "text": "Privacy Policy"
+      }
+     ],
+     "iframes": [
+      "https://googleads.g.doubleclick.net/pagead/ads?gdpr=0&gpp=DBABRg~BVoAACA&gpp_sid=9&client=ca-pub-9565037823771164&output=html&adk=1272721408&adf=3838797007&abgtt=6&lmt=1797405480&plat=3%3A16%2C4%3A16%2C9%3A32%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1081344%2C32%3A32%2C41%3A32%2C42%3A32%2C43%3A32%2C44%3A32&format=0x0&url=https%3A%2F%2Fheadlinelogic.com%2F%3Fd%3Danime4up.art%26pcid%3D56%26a%3Dfalse%26uuid%3Df76f3a41a1a61f05d858ee880f6c27fe%26brand%3Danime4up.art&pra=5&aiof=14&asro=0&aimartd=4&aieuf=1&aicrs=1&uach=WyJXaW5kb3dzIiwiMTAuMCIsIng2NCIsIiIsIjEzMS4wLjY3NzguMzMiLG51bGwsMCxudWxsLCI2NCIsW1siSGVhZGxlc3NDaHJvbWUiLCIxMzEuMC42Nzc4LjMzIl0sWyJDaHJvbWl1bSIsIjEzMS4wLjY3NzguMzMiXSxbIk5vdF9BIEJyYW5kIiwiMjQuMC4wLjAiXV0sMF0.&dt=1797539992809&bpp=10&bdt=226&idt=95&shv=r20261217&mjsv=m202612100101&ptt=9&saldr=aa&abxe=1&cookie_enabled=1&eoidce=1&nras=1&correlator=841623735380&frm=20&pv=2&u_tz=0&u_his=2&u_h=900&u_w=1366&u_ah=900&u_aw=1366&u_cd=24&u_sd=1&dmc=8&adx=-12245933&ady=-12245933&biw=1366&bih=900&scr_x=0&scr_y=0&eid=95409939%2C95413381%2C95413958%2C95414176%2C95414189&oid=2&pvsid=6266743365888453&tmod=1673366364&uas=0&nvt=1&fsapi=1&ref=https%3A%2F%2Fanime4up.art%2F&fc=1920&brdim=0%2C0%2C0%2C0%2C1366%2C0%2C1366%2C900%2C1366%2C900&vis=1&rsz=%7C%7Cs%7C&abl=NS&fu=32768&bc=31&bz=1&ifi=1&uci=a!1&fsb=1&dtd=120",
+      "https://secure-assets.rubiconproject.com/utils/xapi/multi-sync.html?p=mgid&endpoint=us-west&gdpr=0&gdpr_consent=&us_privacy={CCPA_CONSENT}",
+      "https://onetag-sys.com/usync/?pubId=7cd9d7c7c13ff36&sync_id=qbhR_oF02dDc&gdpr=0&gdpr_consent=&us_privacy={CCPA_CONSENT}",
+      "https://cs-server-s2s.yellowblue.io/sync-iframe?gdpr=0&gdpr_consent=&us_privacy={CCPA_CONSENT}&&redirect=https%3A%2F%2Fcm.mgid.com%2Fm%3Fcdsp%3D834173%26c%3D%7BpartnerId%7D",
+      "https://www.google.com/recaptcha/api2/aframe",
+      "https://i.liadm.com/sync-container?duid=6e1132f342e7--01ma2vq6xe4gqspgth1j12xra4&ds=did-006t&euns=1&s=&gdpr=0&gdpr_consent=&gpp_s=DBABRg~BVoAACA&gpp_as=9&version=v3.21.0&cd=.headlinelogic.com&pv=f4e53a0d-5a27-4212-bb37-984ee0c14aba",
+      "https://googleads.g.doubleclick.net/pagead/html/r20261217/r20190131/zrt_lookup_fy2021.html"
+     ],
+     "videos": [],
+     "forms": [
+      {
+       "action": "https://headlinelogic.com/?d=anime4up.art&pcid=56&a=false&uuid=f76f3a41a1a61f05d858ee880f6c27fe&brand=anime4up.art",
+       "method": "post",
+       "inputs": [
+        {
+         "name": "",
+         "type": "email"
+        },
+        {
+         "name": "",
+         "type": "password"
+        },
+        {
+         "name": "path",
+         "type": "hidden"
+        }
+       ]
+      },
+      {
+       "action": "https://headlinelogic.com/?d=anime4up.art&pcid=56&a=false&uuid=f76f3a41a1a61f05d858ee880f6c27fe&brand=anime4up.art",
+       "method": "post",
+       "inputs": [
+        {
+         "name": "",
+         "type": "email"
+        },
+        {
+         "name": "path",
+         "type": "hidden"
+        }
+       ]
+      },
+      {
+       "action": "https://headlinelogic.com/?d=anime4up.art&pcid=56&a=false&uuid=f76f3a41a1a61f05d858ee880f6c27fe&brand=anime4up.art",
+       "method": "post",
+       "inputs": [
+        {
+         "name": "",
+         "type": "text"
+        },
+        {
+         "name": "",
+         "type": "email"
+        },
+        {
+         "name": "",
+         "type": "password"
+        },
+        {
+         "name": "",
+         "type": "password"
+        },
+        {
+         "name": "",
+         "type": "checkbox"
+        },
+        {
+         "name": "signup-path",
+         "type": "hidden"
+        }
+       ]
+      }
+     ],
+     "bodySample": "News\nEntertainment\nWeather\nSports\nFinance\nLifestyle\nHealth\nTravel\nSign-up\nTop Stories\nAdrian Solmere\nRussia and Ukraine exchange 1,000 prisoners in opening stage of swap\nAdrian Solmere\nUN calls for scrutiny of Haiti raids after at least 297 people killed\nAdrian Solmere\nTrump to give testimony in BBC defamation case in January\nADVERTISEMENT\nAdrian Solmere\nFrance gets EU clearance to advance under-15 social media plan\nAdrian Solmere\nUS and India sign interim trade deal after tariff tensions\nAdrian Solmere\nDeath toll rises to eight after coal mine blast in eastern India\nRowan Kelveris\nSnow and freezing rain disrupt travel across eastern China\nAdrian Solmere\nVenezuela begins releasing prisoners after presidential pardons\nNolan Veycroft\nNvidia reportedly pauses shipments of some AI chips to China\nADVERTISEMENT\nBreaking News\nNolan Veycroft\nSainsbury’s investigates cyber incident affecting food pre-orders\nDarian Westmere\nMessi wins MLS MVP for a record third straight season\nDarian Westmere\nMcLaren sets July start for former Verstappen race engineer\nNolan Veycroft\nFrance backs Mistral loan for AI computing site near Paris\nAdrian Solmere\nLowy report urges Australia to clarify defence arrangements with US\nRowan Kelveris\nEuropean Parliament backs more flexibility on car emissions targets\nAdrian Solmere\nLondon Tube drivers suspend planned winter strikes\nAdrian Solmere\nAer Lingus staff plan 23 December strike as talks continue\nCallen Ordelis\nUkraine looks to IMF board for next funding ins",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/anime4up/home.html'"
+    }
+   },
+   "discoveredSeries": ""
+  },
+  "addanime": {
+   "id": "addanime",
+   "plain": {
+    "home": {
+     "status": 401,
+     "contentType": "text/html; charset=utf-8",
+     "length": 9,
+     "head": "Forbidden",
+     "challenge": false
+    },
+    "search": {
+     "status": 200,
+     "contentType": "text/html; charset=utf-8",
+     "length": 486,
+     "head": "<html><head><title>Loading...</title></head><body><script type='text/javascript'>window.location.replace('https://www.addanime.cc/?ch=1&js=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJKb2tlbiIsImV4cCI6MTc5NzU0NzIwNSwiaWF0IjoxNzk3NTQwMDA1LCJpc3MiOiJKb2tlbiIsImpzIjoxLCJqdGkiOiIzM3AyYTczaTFmN2MzMWxz",
+     "challenge": false
+    }
+   },
+   "pages": {
+    "home": {
+     "label": "home",
+     "url": "https://www.addanime.cc/",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "http://ww547.addanime.cc/?tkn=19vnMT3S",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "Forbidden",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/addanime/home.html'"
+    },
+    "search": {
+     "label": "search",
+     "url": "https://www.addanime.cc/?s=naruto",
+     "requests": {},
+     "status": 200,
+     "finalUrl": "http://ww547.addanime.cc/?tkn=19vnMT3S",
+     "title": "",
+     "anchors": [],
+     "iframes": [],
+     "videos": [],
+     "forms": [],
+     "bodySample": "Forbidden",
+     "error": "ENOENT: no such file or directory, open '/home/runner/work/anime3rb-app/anime3rb-app/research/out/addanime/search.html'"
+    }
+   },
+   "discoveredSeries": ""
+  }
+ }
+}
