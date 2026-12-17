@@ -1,0 +1,314 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>anslayer harness2</title>
+<style>body{font-family:monospace;background:#111;color:#eee;padding:10px}#out{white-space:pre-wrap;word-break:break-all}</style>
+</head>
+<body>
+<h1>anslayer harness2</h1>
+<div id="status">starting…</div>
+<pre id="out"></pre>
+<script>
+(function () {
+  var API = 'https://anslayer.com/anime/public/';
+  var H = { 'Client-Id': 'android-app2', 'Client-Secret': '7befba6263cc14c90d2f1d6da2c5cf9b251bfbbd', 'Accept': 'application/json' };
+  var out = document.getElementById('out');
+  var statusEl = document.getElementById('status');
+  var LOGS = [];
+  function log(s) { LOGS.push(String(s)); statusEl.textContent = LOGS[LOGS.length - 1]; }
+  function show(obj) { out.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 1); document.title = 'ready'; }
+
+  function b64(bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); }
+  function unb64(str) { var bin = atob(String(str).replace(/\s+/g, '')); var a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+  function enc(s) { return new TextEncoder().encode(s); }
+  function dec(u8) { return new TextDecoder().decode(u8); }
+  function hex(u8) { var s = ''; for (var i = 0; i < Math.min(u8.length, 24); i++) s += ('0' + u8[i].toString(16)).slice(-2); return s; }
+
+  async function pbkdf2(pw, salt, iter, len) {
+    var k = await crypto.subtle.importKey('raw', enc(pw), 'PBKDF2', false, ['deriveBits']);
+    var b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-1', salt: salt, iterations: iter }, k, len * 8);
+    return new Uint8Array(b);
+  }
+  async function aesEcbB64(key16, text) {
+    var data = enc(text);
+    var padLen = 16 - (data.length % 16);
+    var p = new Uint8Array(data.length + padLen);
+    p.set(data); p.fill(padLen, data.length);
+    var outb = new Uint8Array(p.length);
+    var k = await crypto.subtle.importKey('raw', key16, { name: 'AES-CBC' }, false, ['encrypt']);
+    var zero = new Uint8Array(16);
+    for (var off = 0; off < p.length; off += 16) {
+      var block = p.slice(off, off + 16);
+      var c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv: zero }, k, block));
+      outb.set(c.slice(0, 16), off);
+    }
+    return b64(outb);
+  }
+  async function decryptRNCryptor(b64str, password) {
+    var data = unb64(b64str);
+    if (data.length < 66) throw new Error('short ' + data.length);
+    var salt1 = data.slice(2, 10), salt2 = data.slice(10, 18), iv = data.slice(18, 34);
+    var ct = data.slice(34, data.length - 32), tag = data.slice(data.length - 32);
+    var encKey = await pbkdf2(password, salt1, 10000, 32);
+    var hmacKey = await pbkdf2(password, salt2, 10000, 32);
+    var hk = await crypto.subtle.importKey('raw', hmacKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    var ok = await crypto.subtle.verify('HMAC', hk, tag, data.slice(0, data.length - 32));
+    if (!ok) throw new Error('hmac mismatch');
+    var dk = await crypto.subtle.importKey('raw', encKey, { name: 'AES-CBC' }, false, ['decrypt']);
+    var pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: iv }, dk, ct));
+    return dec(pt);
+  }
+  async function makeInf(seed) {
+    var g = String(seed).trim();
+    var cert = '44D8B79265DDBB9C887320F64521A76D72F6D7D4';
+    var keyStr = (g.slice(0, 10) + cert.slice(0, 22)).slice(0, 16);
+    var payload = JSON.stringify({ uhy: 'com.anslayer', dma: 47, mvd: '1.5.10', vko: cert });
+    var a = await aesEcbB64(enc(keyStr), payload);
+    return JSON.stringify({ a: a, b: g });
+  }
+
+  async function apiGet(path) {
+    var r = await fetch(API + path, { headers: H });
+    var t = await r.text();
+    if (r.status !== 200) throw new Error('status ' + r.status + ' ' + t.slice(0, 200));
+    return JSON.parse(t);
+  }
+  async function apiPost(path, obj) {
+    var r = await fetch(API + path, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/x-www-form-urlencoded' }, H), body: 'json=' + encodeURIComponent(JSON.stringify(obj)) });
+    var t = await r.text();
+    if (r.status !== 200) throw new Error('status ' + r.status + ' ' + t.slice(0, 200));
+    return JSON.parse(t);
+  }
+
+  function findAnimeArray(resp) {
+    try { return resp.response.data; } catch (e) {}
+    function walk(o) {
+      if (!o || typeof o !== 'object') return null;
+      if (Array.isArray(o) && o.length && o[0] && o[0].anime_id && o[0].anime_name) return o;
+      for (var k in o) { var r = walk(o[k]); if (r) return r; }
+      return null;
+    }
+    return walk(resp) || [];
+  }
+  function findEpisodes(det) {
+    function walk(o) {
+      if (!o || typeof o !== 'object') return null;
+      if (Array.isArray(o) && o.length && o[0] && (o[0].episode_id || (o[0].id && o[0].episode_number !== undefined))) return o;
+      for (var k in o) { var r = walk(o[k]); if (r) return r; }
+      return null;
+    }
+    return walk(det) || [];
+  }
+  function epNumOf(e) { return e.episode_number !== undefined ? e.episode_number : (e.number !== undefined ? e.number : e.episode); }
+  function epIdOf(e) { return e.episode_id !== undefined ? e.episode_id : e.id; }
+
+  async function search(title) {
+    var q = encodeURIComponent(JSON.stringify({ list_type: 'anime_list', anime_name: title, limit: 40 }));
+    var resp = await apiGet('animes/get-published-animes?json=' + q);
+    return findAnimeArray(resp);
+  }
+
+  async function discover() {
+    var queries = ['naruto', 'naruto shippuuden', 'one piece', 'black clover', 'haikyuu'];
+    var res = {};
+    for (var i = 0; i < queries.length; i++) {
+      log('search ' + queries[i]);
+      try {
+        var list = await search(queries[i]);
+        res[queries[i]] = list.slice(0, 40).map(function (a) { return { id: a.anime_id, name: a.anime_name, type: a.anime_type, year: a.anime_release_year, status: a.anime_status }; });
+      } catch (e) { res[queries[i]] = 'ERROR ' + e; }
+    }
+    return res;
+  }
+
+  async function episodes(animeId, nums) {
+    log('details ' + animeId);
+    var det = await apiGet('anime/get-anime-details?anime_id=' + encodeURIComponent(animeId) + '&fetch_episodes=Yes&more_info=Yes');
+    var eps = findEpisodes(det);
+    var info = null;
+    (function walk(o) { if (info) return; if (o && typeof o === 'object') { if (Array.isArray(o) && o.length && o[0] && o[0].anime_id && o[0].anime_name) { info = o[0]; return; } for (var k in o) walk(o[k]); } })(det);
+    var map = {}; var max = 0;
+    eps.forEach(function (e) { var n = Number(epNumOf(e)); if (!isNaN(n)) { map[n] = epIdOf(e); if (n > max) max = n; } });
+    var picked = {};
+    (nums || []).forEach(function (n) { picked[n] = map[n] || null; });
+    var sample = eps.slice(0, 2), tail = eps.slice(-2);
+    return { id: animeId, name: info ? info.anime_name : (det.anime_name || null), type: info ? info.anime_type : null, year: info ? info.anime_release_year : null, count: eps.length, maxNum: max, sample: sample, tail: tail, picked: picked, keys: eps[0] ? Object.keys(eps[0]) : [], mapSmall: eps.length <= 300 ? map : undefined };
+  }
+
+  async function probeOne(url, label, depth, seen) {
+    depth = depth || 0; seen = seen || {};
+    if (!url || seen[url]) return null; seen[url] = true;
+    var rec = { url: url, host: '', label: label || '', status: 0, ctype: '', playable: false, kind: '', note: '' };
+    try { rec.host = new URL(url).hostname; } catch (e) {}
+    var res;
+    try {
+      res = await fetch(url, { headers: { 'Range': 'bytes=0-2047' }, redirect: 'follow' });
+    } catch (e) { rec.note = 'err ' + e; return rec; }
+    rec.status = res.status;
+    rec.ctype = res.headers.get('content-type') || '';
+    rec.finalHost = (function () { try { return new URL(res.url).hostname; } catch (e) { return ''; } })();
+    var buf = new Uint8Array(await res.arrayBuffer());
+    rec.len = res.headers.get('content-length') || '';
+    rec.hex = hex(buf);
+    var text = dec(buf.slice(0, 300000));
+    if (/^#EXTM3U/.test(text.trim())) {
+      rec.kind = 'hls'; rec.playable = res.status === 200 || res.status === 206;
+      var lines = text.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s.charAt(0) !== '#'; });
+      rec.lines = lines.length;
+      if (lines.length && depth < 1) {
+        var child = new URL(lines[0], res.url).href;
+        var c = await probeOne(child, label + ' hls-child', depth + 1, seen);
+        if (c) rec.child = { url: c.url, status: c.status, ctype: c.ctype, kind: c.kind, playable: c.playable, note: c.note };
+      }
+      return rec;
+    }
+    if (/video\//i.test(rec.ctype) || text.slice(0, 64).indexOf('ftyp') !== -1) {
+      rec.kind = text.slice(0, 64).indexOf('ftyp') !== -1 ? 'mp4' : 'video';
+      rec.playable = res.status === 200 || res.status === 206;
+      return rec;
+    }
+    if (/html|text\//i.test(rec.ctype) || /<html|<!doctype/i.test(text.slice(0, 200))) {
+      rec.kind = 'html';
+      var links = [];
+      var m; var re = /https?:\/\/[^"'\\\s<>]+?(?:\.m3u8|\.mp4|get_video\?[^"'\\\s<>]*)(?:\?[^"'\\\s<>]*)?/gi;
+      while ((m = re.exec(text)) !== null && links.length < 6) { var u = m[0].replace(/\\\//g, '/').replace(/&amp;/g, '&'); if (links.indexOf(u) === -1) links.push(u); }
+      var mf = text.match(/https?:\/\/download[^"'\\\s<>]+mediafire\.com[^"'\\\s<>]+/i);
+      if (mf && links.indexOf(mf[0]) === -1) links.push(mf[0]);
+      rec.links = links.slice(0, 4);
+      if (depth < 1) {
+        for (var i = 0; i < links.length && i < 3; i++) {
+          await probeOne(links[i], label + ' page-link', depth + 1, seen);
+        }
+      }
+      return rec;
+    }
+    rec.kind = 'other';
+    rec.note = 'ct=' + rec.ctype + ' head=' + rec.hex;
+    return rec;
+  }
+
+  async function servers(animeId, nums) {
+    log('details ' + animeId);
+    var det = await apiGet('anime/get-anime-details?anime_id=' + encodeURIComponent(animeId) + '&fetch_episodes=Yes&more_info=Yes');
+    var eps = findEpisodes(det);
+    var map = {}; eps.forEach(function (e) { map[Number(epNumOf(e))] = epIdOf(e); });
+
+    var seed = '';
+    var seedNotes = [];
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        log('google.php attempt ' + attempt);
+        var gr = await fetch(API + 'google.php', { cache: 'no-store', headers: { 'Accept': '*/*' } });
+        var gt = await gr.text();
+        seedNotes.push('status ' + gr.status + ' len ' + gt.length + ' body ' + gt.slice(0, 60).replace(/\s+/g, ' '));
+        if (gr.status === 200 && /^[0-9a-f.:]+$/i.test(gt.trim())) { seed = gt.trim(); break; }
+      } catch (e) { seedNotes.push('err ' + e); }
+      await new Promise(function (r) { setTimeout(r, 800); });
+    }
+    if (!seed) { seed = '84.8.219.65'; seedNotes.push('FALLBACK seed 84.8.219.65'); }
+
+    var outObj = { anime_id: animeId, seed: seed, seedNotes: seedNotes, episodes: [] };
+    for (var ni = 0; ni < nums.length; ni++) {
+      var num = nums[ni];
+      var epId = map[Number(num)];
+      var item = { num: num, episode_id: epId || null, records: [], resolved: [], probes: [] };
+      outObj.episodes.push(item);
+      if (!epId) continue;
+      log('servers ' + animeId + ' ep ' + num + ' id ' + epId);
+      var srv;
+      try { srv = await apiPost('episodes/get-episodes-new', { anime_id: Number(animeId), episode_ids: [Number(epId)], limit: 1 }); }
+      catch (e) { item.error = String(e); continue; }
+      var recs = [];
+      (function walk(o) {
+        if (!o || typeof o !== 'object') return;
+        if (Array.isArray(o)) { for (var i = 0; i < o.length; i++) {
+          var y = o[i];
+          if (y && typeof y === 'object' && (y.type || y.episode_url_name) && /^https?:/i.test(String(y.episode_url || y.url || ''))) recs.push(y);
+          walk(y);
+        } return; }
+        for (var k in o) walk(o[k]);
+      })(srv);
+      for (var ri = 0; ri < recs.length; ri++) {
+        var rec = recs[ri];
+        var type = String(rec.type || rec.episode_url_name || rec.name || '');
+        var url = String(rec.episode_url || rec.url || '');
+        var s = {}; for (var k in rec) { if (typeof rec[k] !== 'object' || rec[k] === null) s[k] = rec[k]; }
+        item.records.push(s);
+
+        if (/muilt|multi/i.test(type) || /\/api\/f\?/.test(url)) {
+          var urls = [];
+          var tries = [url.replace(/\\/g, '/')];
+          try { var u = new URL(url.replace(/\\/g, '/')); if (u.hostname !== 'anslayer.com') tries.push('https://anslayer.com/anime/public/api/f' + u.search); } catch (e) {}
+          for (var ti = 0; ti < tries.length; ti++) {
+            try {
+              var mr = await fetch(tries[ti], { headers: { 'Accept': 'application/json, text/plain, */*' } });
+              var mt = await mr.text();
+              item.muiltRaw = (item.muiltRaw || []);
+              item.muiltRaw.push({ url: tries[ti], status: mr.status, body: mt.slice(0, 1500) });
+              var arr = null;
+              try { arr = JSON.parse(mt); } catch (e) {}
+              if (Array.isArray(arr)) {
+                arr.forEach(function (x) {
+                  var ux = typeof x === 'string' ? x : (x && (x.url || x.link || x.file || x.episode_url));
+                  if (ux && urls.indexOf(ux) === -1) urls.push(ux);
+                });
+              } else if (typeof arr === 'object' && arr) {
+                (function walkStr(x) { if (typeof x === 'string' && /^https?:\/\//.test(x) && urls.indexOf(x) === -1) urls.push(x); else if (x && typeof x === 'object') { for (var kk in x) walkStr(x[kk]); } })(arr);
+              }
+            } catch (e) { item.muiltError = String(e); }
+          }
+          urls.forEach(function (u2) { item.resolved.push({ from: 'muilt', url: u2, host: (function () { try { return new URL(u2).hostname; } catch (e) { return ''; } })() }); });
+        } else if (/cdn/i.test(type) || /vq\.php/.test(url)) {
+          try {
+            var vu = new URL(url);
+            var f = vu.searchParams.get('f') || '', e2 = vu.searchParams.get('e') || '';
+            var inf = await makeInf(seed);
+            vu.pathname = vu.pathname.replace(/vq\.php/i, 'v-qs.php');
+            var cr = await fetch(vu.href, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'f=' + encodeURIComponent(f) + '&e=' + encodeURIComponent(e2) + '&inf=' + encodeURIComponent(inf) });
+            var ct = await cr.text();
+            item.cdnRaw = { status: cr.status, len: ct.length, head: ct.slice(0, 80) };
+            if (cr.status === 200) {
+              try {
+                var plain = await decryptRNCryptor(ct, 'android-app9>E>VBa=X%;[5BX~=Q~K');
+                item.cdnPlain = plain.slice(0, 2000);
+                var parsed = JSON.parse(plain);
+                (Array.isArray(parsed) ? parsed : [parsed]).forEach(function (x) {
+                  var fx = typeof x === 'string' ? x : (x && (x.file || x.url));
+                  if (fx) item.resolved.push({ from: 'cdn', url: fx, host: (function () { try { return new URL(fx).hostname; } catch (e) { return ''; } })() });
+                });
+              } catch (e) { item.cdnError = String(e); }
+            }
+          } catch (e) { item.cdnError = String(e); }
+        } else if (/\.(mp4|m3u8)(\?|$)/i.test(url)) {
+          item.resolved.push({ from: 'record', url: url, host: (function () { try { return new URL(url).hostname; } catch (e) { return ''; } })() });
+        } else if (/^https?:/i.test(url)) {
+          item.resolved.push({ from: 'other-record', url: url, host: (function () { try { return new URL(url).hostname; } catch (e) { return ''; } })() });
+        }
+      }
+
+      log('probing ' + item.resolved.length + ' links for ep ' + num);
+      var pseen = {};
+      for (var pi = 0; pi < item.resolved.length && pi < 20; pi++) {
+        var r2 = item.resolved[pi];
+        var p = await probeOne(r2.url, r2.from + ' ' + r2.host, 0, pseen);
+        if (p) item.probes.push(p);
+      }
+    }
+    return outObj;
+  }
+
+  (async function main() {
+    try {
+      var h = (location.hash || '').replace(/^#/, '');
+      var params = {};
+      h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); else if (kv) params.mode = kv; });
+      var mode = params.mode || h.split('&')[0].split('=')[0] || 'discover';
+      if (mode === 'discover') show(await discover());
+      else if (mode === 'episodes') show(await episodes(params.id, (params.nums || '1').split(',').map(Number)));
+      else if (mode === 'servers') show(await servers(params.id, (params.nums || '1').split(',').map(Number)));
+      else show('unknown mode ' + mode);
+    } catch (e) {
+      show('ERROR ' + (e && e.stack || e));
+    }
+  }());
+}());
+</script>
+</body></html>
