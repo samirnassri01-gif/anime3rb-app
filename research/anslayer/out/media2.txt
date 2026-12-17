@@ -1,0 +1,15 @@
+manual status=302
+hdr cache-control = no-cache
+hdr content-length = 0
+hdr location = H;b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?
+location_clean=H;b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?
+loc_host=b106.ab-hunter.com proto=https: port= path=/naruto/1/s.mp4 search=?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&?
+try H;b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? status=403 ct=text/html len=153 bytes=153 hex=3c68746d6c3e0d0a3c686561643e3c74
+tryERR H;b106.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? fetch failed
+try H;b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? status=403 ct=text/html len=153 bytes=153 hex=3c68746d6c3e0d0a3c686561643e3c74
+tryERR H;b106.ab-hunter.com:80/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? fetch failed
+try H;b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? status=403 ct=text/html len=153 bytes=153 hex=3c68746d6c3e0d0a3c686561643e3c74
+tryERR H;b106.ab-hunter.com:8443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? fetch failed
+try H;b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? status=301 ct=text/html len=169 bytes=169 hex=3c68746d6c3e0d0a3c686561643e3c74
+try H;b106.ab-hunter.com/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? status=301 ct=text/html len=169 bytes=169 hex=3c68746d6c3e0d0a3c686561643e3c74
+try H;b106.ab-hunter.com:443/naruto/1/s.mp4?token=aA1BNjGM8tBbTbl2IBvRbw&expires=1797550876&? status=400 ct=text/html len=255 bytes=255 hex=3c68746d6c3e0d0a3c686561643e3c74
