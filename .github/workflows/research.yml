@@ -32,7 +32,11 @@ jobs:
           npx playwright install-deps chromium || true
 
       - name: Run research crawler
-        run: node research/run.js
+        run: |
+          sed -i "s|egyaflam.com-|egyaflam.com/|" research/run.js
+          sed -i "s|getAttribute('date-index'|getAttribute('data-index')|" research/run.js
+          node --check research/run.js
+          node research/run.js
 
       - name: Commit research output
         run: |
