@@ -20,9 +20,13 @@ const SITES = [
     series: ['https://animelek.app/anime/one-piece/'], episode: [] },
   { id: 'shahiid', home: 'https://shahiid-anime.net/', search: 'https://shahiid-anime.net/?s=naruto',
     series: [], episode: [] },
-  { id: 'anime3rbonline', home: 'https://anime3rb.online/', search: 'https://anime3rb.online/?s=naruto',
+  { id: 'anime3rbonline', home: 'https://anime3rb.online/', search: 'https://anime3rb.online/search?q=naruto',
     series: [], episode: [] },
-  { id: 'egyanime', home: 'https://egyanime.com/', search: 'https://egyanime.com/?s=naruto',
+  { id: 'egyaflam', home: 'https://egyaflam.com-', search: 'https://egyaflam.com/?s=naruto',
+    series: [], episode: [] },
+  { id: 'animelekme', home: 'https://animelek.me/', search: 'https://animelek.me/?s=naruto',
+    series: [], episode: [] },
+  { id: 'animelekcc', home: 'https://animelek.cc/', search: 'https://animelek.cc/?s=naruto',
     series: [], episode: [] },
   { id: 'anime4up', home: 'https://anime4up.art/', search: '', series: [], episode: [] },
   { id: 'addanime', home: 'https://www.addanime.cc/', search: 'https://www.addanime.cc/?s=naruto',
@@ -80,6 +84,11 @@ async function inspectPage(browser, site, label, url, saveAs) {
     userAgent: UA, locale: 'ar', viewport: { width: 1366, height: 900 },
     extraHTTPHeaders: { 'Accept-Language': 'ar,en;q=0.8' }
   });
+  await ctx.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+    try { Object.defineProperty(navigator, 'languages', { get: () => ['ar','fr','en'] }); } catch (e) {}
+    try { Object.defineProperty(navigator, 'plugins', { get: () => [1,2,3,4,5] }); } catch (e) {}
+  });
   const page = await ctx.newPage();
   const media = [];
   const api = [];
@@ -133,11 +142,13 @@ async function inspectPage(browser, site, label, url, saveAs) {
     rec.videos = dom.videos;
     rec.forms = dom.forms;
     rec.bodySample = dom.bodyText.slice(0, 1500);
+    /* Save the HTML before clicking servers */
     const html0 = await page.content();
-    if (saveAs) fs.writeFileSync(path.join(OUT, saveAs), html0);
+    if (saveAs) { const fp=path.join(OUT, saveAs); fs.mkdirSync(path.dirname(fp), {recursive:true}); fs.writeFileSync(fp, html0); }
     rec.htmlBytes = html0.length;
     rec.mediaSeen = Array.from(new Set(media));
 
+    /* click through candidate server/element buttons and collect what appears */
     if (label === 'episode') {
       const clicked = [];
       const cands = await page.$$('button, .server, [data-server], .server-btn, .servers li, .servers a, .server-item, .quality, .quality-btn, [class*="server"], [id*="server"] a, [id*="server"] li, select option, a[href*="server"], li[data-episode], [data-url], [data-src]');
@@ -146,7 +157,7 @@ async function inspectPage(browser, site, label, url, saveAs) {
         if (count >= 30) break;
         try {
           const info = await el.evaluate(n => ({ tag: n.tagName, text: (n.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80),
-                                                 cls: n.className || '', attr: n.getAttribute('data-server') || n.getAttribute('data-url') || n.getAttribute('data-src') || n.getAttribute('data-index') || '',
+                                                 cls: n.className || '', attr: n.getAttribute('data-server') || n.getAttribute('data-url') || n.getAttribute('data-src') || n.getAttribute('date-index') || '',
                                                  visible: !!(n.offsetWidth || n.offsetHeight || n.getClientRects().length) }));
           if (!info.visible && info.tag !== 'OPTION') continue;
           if (!info.attr && !(info.text && info.text.length < 70 && SERVER_RE.test(info.text))) continue;
@@ -163,7 +174,7 @@ async function inspectPage(browser, site, label, url, saveAs) {
       }
       rec.clicked = clicked;
       const html1 = await page.content();
-      if (saveAs) fs.writeFileSync(path.join(OUT, saveAs.replace(/\.html$/, '-after.html')), html1);
+      if (saveAs) { const fp=path.join(OUT, saveAs.replace(/\.html$/, '-after.html')); fs.mkdirSync(path.dirname(fp), {recursive:true}); fs.writeFileSync(fp, html1); }
       rec.htmlAfterBytes = html1.length;
       rec.iframesAfter = await page.evaluate(() => Array.from(document.querySelectorAll('iframe[src]')).map(f => f.src));
       rec.videosAfter = await page.evaluate(() => Array.from(document.querySelectorAll('video, video source')).map(v => v.src || v.getAttribute('src') || '').filter(Boolean));
@@ -197,6 +208,7 @@ function findLinks(rec, re, base) {
   for (const site of SITES) {
     const entry = { id: site.id, plain: {}, pages: {} };
     console.log('=== ' + site.id + ' ===');
+    /* plain fetch first: does Cloudflare block an ordinary HTTP client? */
     entry.plain.home = await plainFetch(site.home);
     console.log('plain home:', entry.plain.home.status, entry.plain.home.length, 'challenge=' + entry.plain.home.challenge);
     try {
@@ -226,6 +238,7 @@ function findLinks(rec, re, base) {
           const ep = await inspectPage(browser, site, 'episode', epUrl, site.id + '/episode.html');
           entry.pages.episode = ep;
           console.log('browser episode:', ep.status, ep.title, 'media=' + (ep.mediaSeen || []).length, 'clicked=' + (ep.clicked || []).length);
+          /* probe every candidate media/iframe URL */
           const probes = [];
           for (const u of (ep.mediaSeen || []).slice(0, 40)) {
             const p = await probeMedia(u, epUrl);
@@ -239,11 +252,42 @@ function findLinks(rec, re, base) {
           console.log('playable streams:', entry.playable.length);
         }
       }
+      /* search page too */
       if (site.search) {
         entry.plain.search = await plainFetch(site.search);
         const se = await inspectPage(browser, site, 'search', site.search, site.id + '/search.html');
         entry.pages.search = se;
         console.log('browser search:', se.status, se.title, 'anchors=' + (se.anchors || []).length);
+        if (!entry.pages.series || !entry.pages.episode) {
+          const base = site.home.replace(/\/$/, '');
+          const cand = findLinks(se, /\/(anime|series|titles|tv)\/|\/episode\/|\/watch\//, base)
+            .filter(a => !/\/(anime|series|titles|category|tag|genre)\/?$/.test(a.href));
+          let sUrl = (cand.find(a => /naruto|one-piece|one piece|الحلقة/i.test(a.text + ' ' + a.href)) || cand[0] || {}).href || '';
+          if (sUrl) {
+            entry.discoveredSeries = sUrl.replace(base, '');
+            const sr2 = await inspectPage(browser, site, 'series', sUrl, site.id + '/series.html');
+            entry.pages.series = sr2;
+            console.log('browser series(from search):', sr2.status, sr2.title, 'anchors=' + (sr2.anchors || []).length);
+            const eps = findLinks(sr2, /الحلقة|\/episode\/|\/watch\/|\/ep-|\/episodes\//, base)
+              .filter(a => a.href !== sUrl);
+            const eUrl = (eps[0] || {}).href || '';
+            if (eUrl) {
+              entry.discoveredEpisode = eUrl.replace(base, '');
+              const ep = await inspectPage(browser, site, 'episode', eUrl, site.id + '/episode.html');
+              entry.pages.episode = ep;
+              console.log('browser episode(from search):', ep.status, ep.title, 'media=' + (ep.mediaSeen || []).length, 'clicked=' + (ep.clicked || []).length);
+              const probes = [];
+              for (const u of (ep.mediaSeen || []).slice(0, 40)) {
+                const p = await probeMedia(u, eUrl);
+                probes.push(p);
+                if (p.foundInBody) for (const m of p.foundInBody.slice(0, 3)) probes.push(await probeMedia(m, eUrl));
+              }
+              entry.probes = probes;
+              entry.playable = probes.filter(p => p.playable).map(p => p.url);
+              console.log('playable streams:', entry.playable.length);
+            }
+          }
+        }
       }
     } catch (e) {
       entry.error = String(e && e.stack || e);
