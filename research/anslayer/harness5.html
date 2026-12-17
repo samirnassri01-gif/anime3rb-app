@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>anslayer vqs post</title></head>
+<body>
+<h1>v-qs form post</h1>
+<pre id="out">preparing…</pre>
+<form id="frm" method="POST" action="https://anslayer.com/anime/public/v-qs.php">
+<input type="hidden" name="f" id="f"><input type="hidden" name="e" id="e"><input type="hidden" name="inf" id="inf">
+</form>
+<script>
+(function () {
+  function enc(s) { return new TextEncoder().encode(s); }
+  function b64(bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); }
+  async function aesEcbB64(key16, text) {
+    var data = enc(text);
+    var padLen = 16 - (data.length % 16);
+    var p = new Uint8Array(data.length + padLen);
+    p.set(data); p.fill(padLen, data.length);
+    var outb = new Uint8Array(p.length);
+    var k = await crypto.subtle.importKey('raw', key16, { name: 'AES-CBC' }, false, ['encrypt']);
+    var zero = new Uint8Array(16);
+    for (var off = 0; off < p.length; off += 16) {
+      var block = p.slice(off, off + 16);
+      var c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv: zero }, k, block));
+      outb.set(c.slice(0, 16), off);
+    }
+    return b64(outb);
+  }
+  (async function () {
+    try {
+      var q = {};
+      (location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+      var seed = q.seed || '102.102.223.182';
+      var cert = '44D8B79265DDBB9C887320F64521A76D72F6D7D4';
+      var keyStr = (seed.slice(0, 10) + cert.slice(0, 22)).slice(0, 16);
+      var payload = JSON.stringify({ uhy: 'com.anslayer', dma: 47, mvd: '1.5.10', vko: cert });
+      var a = await aesEcbB64(enc(keyStr), payload);
+      var inf = JSON.stringify({ a: a, b: seed });
+      document.getElementById('f').value = q.f || '';
+      document.getElementById('e').value = q.e || '';
+      document.getElementById('inf').value = inf;
+      document.getElementById('out').textContent = 'submitting f=' + q.f + ' e=' + q.e + ' seed=' + seed;
+      setTimeout(function () { document.getElementById('frm').submit(); }, 300);
+    } catch (e) { document.getElementById('out').textContent = 'ERROR ' + (e && e.stack || e); }
+  }());
+}());
+</script>
+</body></html>
