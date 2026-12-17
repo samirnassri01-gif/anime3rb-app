@@ -1,0 +1,256 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>anslayer harness3</title>
+<style>body{font-family:monospace;background:#111;color:#eee;padding:10px}#out{white-space:pre-wrap;word-break:break-all}</style>
+</head>
+<body>
+<h1>anslayer harness3</h1>
+<div id="status">starting…</div>
+<pre id="out"></pre>
+<script>
+(function () {
+  var API = 'https://anslayer.com/anime/public/';
+  var H = { 'Client-Id': 'android-app2', 'Client-Secret': '7befba6263cc14c90d2f1d6da2c5cf9b251bfbbd', 'Accept': 'application/json' };
+  var out = document.getElementById('out');
+  var statusEl = document.getElementById('status');
+  function log(s) { statusEl.textContent = String(s); }
+  function show(obj) { out.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 1); document.title = 'ready'; }
+  function enc(s) { return new TextEncoder().encode(s); }
+  function dec(u8) { return new TextDecoder().decode(u8); }
+  function b64(bytes) { var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); }
+  function unb64(str) { var bin = atob(String(str).replace(/\s+/g, '')); var a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+  function hex(u8) { var s = ''; for (var i = 0; i < Math.min(u8.length, 24); i++) s += ('0' + u8[i].toString(16)).slice(-2); return s; }
+
+  async function tf(url, opts, ms) {
+    var o = Object.assign({}, opts || {});
+    o.signal = AbortSignal.timeout(ms || 12000);
+    return await fetch(url, o);
+  }
+
+  async function pbkdf2(pw, salt, iter, len) {
+    var k = await crypto.subtle.importKey('raw', enc(pw), 'PBKDF2', false, ['deriveBits']);
+    var b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-1', salt: salt, iterations: iter }, k, len * 8);
+    return new Uint8Array(b);
+  }
+  async function aesEcbB64(key16, text) {
+    var data = enc(text);
+    var padLen = 16 - (data.length % 16);
+    var p = new Uint8Array(data.length + padLen);
+    p.set(data); p.fill(padLen, data.length);
+    var outb = new Uint8Array(p.length);
+    var k = await crypto.subtle.importKey('raw', key16, { name: 'AES-CBC' }, false, ['encrypt']);
+    var zero = new Uint8Array(16);
+    for (var off = 0; off < p.length; off += 16) {
+      var block = p.slice(off, off + 16);
+      var c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv: zero }, k, block));
+      outb.set(c.slice(0, 16), off);
+    }
+    return b64(outb);
+  }
+  async function decryptRNCryptor(b64str, password) {
+    var data = unb64(b64str);
+    if (data.length < 66) throw new Error('short ' + data.length);
+    var salt1 = data.slice(2, 10), salt2 = data.slice(10, 18), iv = data.slice(18, 34);
+    var ct = data.slice(34, data.length - 32), tag = data.slice(data.length - 32);
+    var encKey = await pbkdf2(password, salt1, 10000, 32);
+    var hmacKey = await pbkdf2(password, salt2, 10000, 32);
+    var hk = await crypto.subtle.importKey('raw', hmacKey, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    var ok = await crypto.subtle.verify('HMAC', hk, tag, data.slice(0, data.length - 32));
+    if (!ok) throw new Error('hmac mismatch');
+    var dk = await crypto.subtle.importKey('raw', encKey, { name: 'AES-CBC' }, false, ['decrypt']);
+    var pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: iv }, dk, ct));
+    return dec(pt);
+  }
+  async function makeInf(seed) {
+    var g = String(seed).trim();
+    var cert = '44D8B79265DDBB9C887320F64521A76D72F6D7D4';
+    var keyStr = (g.slice(0, 10) + cert.slice(0, 22)).slice(0, 16);
+    var payload = JSON.stringify({ uhy: 'com.anslayer', dma: 47, mvd: '1.5.10', vko: cert });
+    var a = await aesEcbB64(enc(keyStr), payload);
+    return JSON.stringify({ a: a, b: g });
+  }
+
+  function findEpisodes(det) {
+    function walk(o) {
+      if (!o || typeof o !== 'object') return null;
+      if (Array.isArray(o) && o.length && o[0] && (o[0].episode_id || (o[0].id && o[0].episode_number !== undefined))) return o;
+      for (var k in o) { var r = walk(o[k]); if (r) return r; }
+      return null;
+    }
+    return walk(det) || [];
+  }
+  function officialNum(ep) {
+    var name = String(ep.episode_name || '');
+    var m = /Х╖╖Щё╗╖╗╖╝╖╝╖╗\s*:\s*(\d+)(?:\s*-\s*(\d+))?/.exec(name);
+    if (m) { return { from: Number(m[1]), to: Number(m[2] || m[1]) }; }
+    var n = Number(ep.episode_number);
+    return { from: n, to: n };
+  }
+  function matchEpisode(eps, num) {
+    for (var i = 0; i < eps.length; i++) {
+      var r = officialNum(eps[i]);
+      if (num >= r.from && num <= r.to) return { ep: eps[i], how: 'officialName', range: r };
+    }
+    for (var j = 0; j < eps.length; j++) {
+      if (Number(eps[j].episode_number) === num) return { ep: eps[j], how: 'episode_number' };
+    }
+    return null;
+  }
+
+  function findStrings(o, out) { if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') { for (var k in o) findStrings(o[k], out); } return out; }
+
+  async function probeOne(url, label, depth, seen) {
+    depth = depth || 0; seen = seen || {};
+    if (!url || seen[url]) return null; seen[url] = true;
+    var rec = { url: url, host: '', label: label || '', status: 0, ctype: '', playable: false, kind: '', note: '' };
+    try { rec.host = new URL(url).hostname; } catch (e) {}
+    var res;
+    try {
+      res = await tf(url, { headers: { 'Range': 'bytes=0-2047' }, redirect: 'follow' }, 12000);
+    } catch (e) { rec.note = 'err ' + e; return rec; }
+    rec.status = res.status;
+    rec.ctype = res.headers.get('content-type') || '';
+    try { rec.finalHost = new URL(res.url).hostname; } catch (e) {}
+    var buf;
+    try { buf = new Uint8Array(await res.arrayBuffer()); } catch (e) { rec.note = 'body err ' + e; return rec; }
+    rec.len = res.headers.get('content-length') || '';
+    rec.hex = hex(buf);
+    var text = dec(buf.slice(0, 200000));
+    if (/^#EXTM3U/.test(text.trim())) {
+      rec.kind = 'hls'; rec.playable = res.status === 200 || res.status === 206;
+      var lines = text.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s && s.charAt(0) !== '#'; });
+      rec.lines = lines.length;
+      if (lines.length && depth < 1) {
+        var child = new URL(lines[0], res.url).href;
+        var c = await probeOne(child, label + ' hls-child', depth + 1, seen);
+        if (c) rec.child = { url: c.url, status: c.status, ctype: c.ctype, kind: c.kind, playable: c.playable, note: c.note };
+      }
+      return rec;
+    }
+    if (/video\//i.test(rec.ctype) || text.slice(0, 64).indexOf('ftyp') !== -1) {
+      rec.kind = text.slice(0, 64).indexOf('ftyp') !== -1 ? 'mp4' : 'video';
+      rec.playable = res.status === 200 || res.status === 206;
+      return rec;
+    }
+    if (/html|text\//i.test(rec.ctype) || /<html|<!doctype/i.test(text.slice(0, 200))) {
+      rec.kind = 'html';
+      var links = [];
+      var m; var re = /https?:\/\/[^"'\\\s<>]+?(?:\.m3u8|\.mp4|get_video\?[^"'\\\s<>]*)(?:\?[^"'\\\s<>]*)?/gi;
+      while ((m = re.exec(text)) !== null && links.length < 6) { var u = m[0].replace(/\\\//g, '/').replace(/&amp;/g, '&'); if (links.indexOf(u) === -1) links.push(u); }
+      var mf = text.match(/https?:\/\/download[^"'\\\s<>]+mediafire\.com[^"'\\\s<>]+/i);
+      if (mf && links.indexOf(mf[0]) === -1) links.push(mf[0]);
+      var vid = text.match(/https?:\\?\/\\?\/[^"'\\\s<>]*tapecontent[^"'\\\s<>]*/i);
+      if (vid && links.indexOf(vid[0].replace(/\\\//g, '/')) === -1) links.push(vid[0].replace(/\\\//g, '/'));
+      rec.links = links.slice(0, 5);
+      if (depth < 1) {
+        for (var i = 0; i < links.length && i < 3; i++) await probeOne(links[i], label + ' page-link', depth + 1, seen);
+      }
+      return rec;
+    }
+    rec.kind = 'other';
+    rec.note = 'ct=' + rec.ctype + ' head=' + rec.hex;
+    return rec;
+  }
+
+  async function run(params) {
+    var animeId = params.id;
+    var nums = (params.nums || '1').split(',').map(Number);
+    var doProbe = params.probe === '1';
+    log('details ' + animeId);
+    var r = await tf(API + 'anime/get-anime-details?anime_id=' + encodeURIComponent(animeId) + '&fetch_episodes=Yes&more_info=Yes', { headers: H }, 15000);
+    var det = await r.json();
+    var eps = findEpisodes(det);
+    var outObj = { anime_id: animeId, total: eps.length, episodes: [] };
+
+    var seed = '';
+    var seedNotes = [];
+    try {
+      log('google.php');
+      var gr = await tf(API + 'google.php', { headers: { 'Accept': '*/*' } }, 10000);
+      var gt = await gr.text();
+      seedNotes.push('status ' + gr.status + ' len ' + gt.length + ' body ' + gt.slice(0, 70).replace(/\s+/g, ' '));
+      if (gr.status === 200) { var t = gt.trim(); if (/^[0-9a-f.:]{4,40}$/i.test(t)) seed = t; }
+    } catch (e) { seedNotes.push('err ' + e); }
+    if (!seed) { seed = '84.8.219.65'; seedNotes.push('FALLBACK seed 84.8.219.65'); }
+    outObj.seed = seed; outObj.seedNotes = seedNotes;
+
+    for (var ni = 0; ni < nums.length; ni++) {
+      var num = nums[ni];
+      var hit = matchEpisode(eps, num);
+      var item = { num: num, match: null, records: [], resolved: [], probes: [] };
+      outObj.episodes.push(item);
+      if (!hit) { item.error = 'no episode ' + num; continue; }
+      var ep = hit.ep;
+      item.match = { by: hit.how, episode_id: ep.episode_id, episode_number: ep.episode_number, episode_name: ep.episode_name, range: officialNum(ep) };
+      var recs = (ep.episode_urls || []).slice();
+      item.records = recs.map(function (x) { return { id: x.episode_url_id, server: x.episode_server_name, url: x.episode_url }; });
+      log('ep ' + num + ' -> ' + ep.episode_id + ' (' + ep.episode_name + ') recs ' + recs.length);
+
+      for (var ri = 0; ri < recs.length; ri++) {
+        var rec = recs[ri];
+        var type = String(rec.episode_server_name || '');
+        var url = String(rec.episode_url || '');
+        if (/muilt|multi/i.test(type)) {
+          var tries = [url.replace(/\\/g, '/')];
+          try { var u = new URL(url.replace(/\\/g, '/')); if (u.hostname !== 'anslayer.com') tries.push('https://anslayer.com/anime/public/api/f' + u.search); } catch (e) {}
+          for (var ti = 0; ti < tries.length; ti++) {
+            try {
+              log('muilt ' + tries[ti].slice(0, 60));
+              var mr = await tf(tries[ti], { headers: { 'Accept': 'application/json, text/plain, */*' } }, 12000);
+              var mt = await mr.text();
+              item.muiltRaw = item.muiltRaw || [];
+              item.muiltRaw.push({ url: tries[ti], status: mr.status, body: mt.slice(0, 1200) });
+              var arr = null; try { arr = JSON.parse(mt); } catch (e) {}
+              var list = arr ? findStrings(arr).filter(function (s) { return /^https?:\/\//i.test(s); }) : (mt.match(/https?:\/\/[^\s"']+/g) || []);
+              list.forEach(function (x) { if (!item.resolved.some(function (r) { return r.url === x; })) item.resolved.push({ from: 'muilt', url: x, host: (function () { try { return new URL(x).hostname; } catch (e) { return ''; } })() }); });
+            } catch (e) { item.muiltError = String(e); }
+          }
+        } else if (/cdn/i.test(type)) {
+          try {
+            log('cdn ' + url.slice(0, 50));
+            var vu = new URL(url);
+            var f = vu.searchParams.get('f') || '', e2 = vu.searchParams.get('e') || '';
+            var inf = await makeInf(seed);
+            vu.pathname = vu.pathname.replace(/vq\.php/i, 'v-qs.php');
+            var cr = await tf(vu.href, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'f=' + encodeURIComponent(f) + '&e=' + encodeURIComponent(e2) + '&inf=' + encodeURIComponent(inf) }, 15000);
+            var ct = await cr.text();
+            item.cdnRaw = { status: cr.status, len: ct.length, head: ct.slice(0, 60) };
+            if (cr.status === 200) {
+              try {
+                var plain = await decryptRNCryptor(ct, 'android-app9>E>VBa=X%;[5BX~=Q~K');
+                item.cdnPlain = plain.slice(0, 1500);
+                var parsed = JSON.parse(plain);
+                (Array.isArray(parsed) ? parsed : [parsed]).forEach(function (x) {
+                  var fx = typeof x === 'string' ? x : (x && (x.file || x.url));
+                  if (fx) item.resolved.push({ from: 'cdn', url: fx, host: (function () { try { return new URL(fx).hostname; } catch (e) { return ''; } })() });
+                });
+              } catch (e) { item.cdnError = String(e); }
+            }
+          } catch (e) { item.cdnError = String(e); }
+        }
+      }
+
+      if (doProbe) {
+        log('probing ep ' + num + ' (' + item.resolved.length + ')');
+        var pseen = {};
+        for (var pi = 0; pi < item.resolved.length && pi < 12; pi++) {
+          var r2 = item.resolved[pi];
+          log('probe ' + pi + ' ' + r2.host);
+          var p = await probeOne(r2.url, r2.from + ' ' + r2.host, 0, pseen);
+          if (p) item.probes.push(p);
+        }
+      }
+    }
+    return outObj;
+  }
+
+  (async function main() {
+    try {
+      var h = (location.hash || '').replace(/^#/, '');
+      var params = {};
+      h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); else if (kv) params.mode = kv; });
+      show(await run(params));
+    } catch (e) { show('ERROR ' + (e && e.stack || e)); }
+  }());
+}());
+</script>
+</body></html>
